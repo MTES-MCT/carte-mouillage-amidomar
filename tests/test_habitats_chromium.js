@@ -71,7 +71,7 @@ async function cliquer(page){
                etiquette: li.querySelector('.env-vig-etiquette').textContent.trim() })),
              detail: vig ? vig.querySelector('.env-detail-bloc').innerHTML : '',
              detailCache: vig ? vig.querySelector('.env-detail-bloc').hidden : null,
-             boutons: vig ? vig.querySelectorAll('button').length : 0,
+             boutons: vig ? vig.querySelectorAll('button:not(.env-couche-afficher)').length : 0,
              compte: (env.querySelector('h2.popup-section--vigilance .popup-compte')||{}).textContent || '',
              incertaines: [...env.querySelectorAll('.env-nonverif .env-carte')].map(c=>
                c.querySelector('.env-carte-resume').textContent.replace(/\s+/g,' ').trim()),   // textContent : la ligne est repliée

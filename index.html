@@ -420,6 +420,18 @@
         border-radius:3px; background:#fff; color:#b34000; font-size:12px; font-weight:700; line-height:1.5; }
       #env-block .env-verdict-cartouche--rouge { background:#ce0500; color:#fff; box-shadow:0 0 0 1.5px #fff; }
       #env-block .env-verdict--neutre .env-verdict-cartouche { box-shadow:0 0 0 1px #b34000; }
+      /* v2.65 : pastille de la couche (même dessin que dans le panneau Couches)
+         à côté de ce que le volet annonce, et lien qui coche la couche. */
+      .env-couche { display:inline-flex; gap:2px; vertical-align:-4px; flex-shrink:0; }
+      h2.popup-section .env-couche { margin-left:8px; }
+      .env-couche-afficher { display:block; margin:3px 0 0; padding:0; border:none; background:none; font:inherit;
+                             font-size:12px; font-weight:400; color:#000091; text-decoration:underline;
+                             text-underline-offset:2px; cursor:pointer; text-align:left; }
+      h2.popup-section .env-couche-afficher, .env-zone-couche .env-couche-afficher { display:inline; margin:0 0 0 8px; }
+      .env-couche-afficher[hidden] { display:none !important; }
+      .env-couche-afficher { white-space:nowrap; }
+      .env-couche-afficher:focus-visible { outline:2px solid #000091; outline-offset:2px; }
+      #env-block .env-zone-couche { margin:10px 0 0; font-size:12.5px; color:#3a3a3a; }
       #env-block .env-ligne-etat, #boat-block .env-ligne-etat { margin:4px 0 0; font-size:13px; color:#3a3a3a; }
       #boat-block .voisins-simule { margin:6px 0 0; font-size:12px; color:#666; }
       /* Règle locale : Bleu France pour les trois états */
@@ -1912,6 +1924,37 @@
                     fill="${col}" fill-opacity="0.7" stroke="${col}" stroke-width="1"/>`);
     }
 
+    /* v2.65 : relie une ligne du volet à ce qui est dessiné sur la carte.
+       pictosCouches() rend le ou les pictogrammes de la légende ;
+       lienAfficherCouches() un lien « Afficher sur la carte », visible seulement
+       tant qu'une de ces couches est décochée (majLiensCouches), et qui la coche
+       comme le ferait l'usager dans le panneau Couches. */
+    function pictosCouches(ids) {
+      const cs = ids.map(id => COUCHES.find(c => c.id === id)).filter(Boolean);
+      if (!cs.length) return '';
+      return `<span class="env-couche" title="Sur la carte : ${cs.map(c => c.label).join(', ')}">${cs.map(picto).join('')}</span>`;
+    }
+    function lienAfficherCouches(ids) {
+      return `<button type="button" class="env-couche-afficher" data-couches="${ids.join(',')}" hidden>Afficher sur la carte</button>`;
+    }
+    function majLiensCouches() {
+      document.querySelectorAll('.env-couche-afficher').forEach(b => {
+        b.hidden = b.dataset.couches.split(',').every(id => {
+          const cb = document.getElementById('tg-' + id);
+          return !cb || cb.checked;
+        });
+      });
+    }
+    document.addEventListener('click', e => {
+      const b = e.target.closest('.env-couche-afficher');
+      if (!b) return;
+      b.dataset.couches.split(',').forEach(id => {
+        const cb = document.getElementById('tg-' + id);
+        if (cb && !cb.checked) cb.click();
+      });
+      majLiensCouches();
+    });
+
     /* ---------- Construction des panneaux (v2.52 : ouverts par les boutons) ---------- */
     const groupes = [...new Set(COUCHES.map(c => c.groupe))];
     /* Fonds proposés : les deux de l'ancien sélecteur. Le libellé vient du
@@ -1972,6 +2015,7 @@
       btnCouches.title = t; btnCouches.setAttribute('aria-label', t);
     }
     layerPanel.addEventListener('change', majPastilleCouches);
+    layerPanel.addEventListener('change', majLiensCouches);   // v2.65
     majPastilleCouches();
 
     // Panneau « Sélectionner un territoire » (bouton France, en bas à gauche).
@@ -2002,7 +2046,7 @@
     // (v2.3) est supprimé. La colonne d'eau reste saisie à la main tant qu'une
     // source SHOM interrogeable au clic n'a pas été validée.
     boatBlock.innerHTML = `
-      <h2 class="popup-section popup-section--voisins">Mouillages voisins<span class="popup-badge popup-badge--info popup-compte" id="voisins-badge">À compléter</span></h2>
+      <h2 class="popup-section popup-section--voisins">Mouillages voisins${pictosCouches(['aot'])}${lienAfficherCouches(['aot'])}<span class="popup-badge popup-badge--info popup-compte" id="voisins-badge">À compléter</span></h2>
       <p class="env-ligne-etat" id="voisins-etat"></p>
       <div class="jaune-box" id="proximite-block">
         <div class="proximite-header">
@@ -2786,7 +2830,7 @@
       const info = ninfom ? '<br><br>Information du Shom : '
         + String(ninfom).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])) : '';
       return { titre: nom ? `Zone portuaire : ${nom}` : 'Zone portuaire',
-        sousTitre: 'Ici, la demande se fait auprès du gestionnaire du port.', resume: 'Zone portuaire',
+        sousTitre: 'Ici, la demande se fait auprès du gestionnaire du port.', resume: 'Zone portuaire', couches: ['zonesport'],
         texte: `Vous êtes dans une zone portuaire qui dépend du gestionnaire du port
          (capitainerie). Un mouillage en port est une excellente option pour
          préserver les écosystèmes marins.<br><br>
@@ -2820,7 +2864,7 @@
         : `<br><br>Renseignez-vous sur les places disponibles auprès de son gestionnaire
            ou de la DDTM de votre département.`;
       return { titre: `Zone de mouillages et d’équipements légers : ${titre}`,
-        sousTitre: 'Ici, la demande se fait auprès du gestionnaire de la zone.', resume: 'Zone de mouillages (ZMEL)',
+        sousTitre: 'Ici, la demande se fait auprès du gestionnaire de la zone.', resume: 'Zone de mouillages (ZMEL)', couches: ['zmel'],
         texte: `Vous êtes sur une ZMEL qui dépend de la commune ou du
          gestionnaire local. Les corps-morts y sont installés et entretenus, ce qui
          évite le labourage du fond par les ancres.<br><br>
@@ -2842,6 +2886,8 @@
         `<div class="env-verdict env-verdict--info" role="status" data-resume="${echapper(i.resume)}"><div>` +
           `<span class="env-verdict-titre">${echapper(i.titre)}</span>` +
           `<span class="env-verdict-texte">${echapper(i.sousTitre)}</span></div></div>` +
+        `<p class="env-zone-couche">${pictosCouches(i.couches)} Sur la carte : ${
+           echapper(COUCHES.find(c => c.id === i.couches[0]).label)}${lienAfficherCouches(i.couches)}</p>` +
         `<p class="env-zone-texte">${i.texte}</p><p class="env-zone-note">${echapper(i.note)}</p>`, 'cartes');
       reportBlock.style.display = 'none';
       boatBlock.style.display = 'none';
@@ -3091,6 +3137,7 @@
       envBlock.className = teinte ? 'env-' + teinte : '';
       envBlock.innerHTML = html;
       placerBlocEvitage(teinte === 'cartes');
+      majLiensCouches();   // v2.65
       // v2.27 : les cartes arrivent après des appels réseau. Si l'usager a
       // réduit le panneau entre-temps, le compte de la barre doit suivre.
       if (popup.classList.contains('reduit')) majResumeReduit();
@@ -3108,12 +3155,13 @@
     /* `incertain` : la carte ne constate rien, elle dit que la vérification n'a
        pas pu avoir lieu (hors couverture de la source, ou service injoignable).
        Elle est alors rendue en gris neutre et regroupée à part (v2.28). */
-    function carteEnv({ type, titre, suffixe, complement, consequence, detail, bouton, incertain }) {
+    function carteEnv({ type, titre, suffixe, complement, consequence, detail, bouton, incertain, couches }) {
       const resume =
-        `<span class="env-carte-resume"><strong>${echapper(titre)}</strong>` +
+        `<span class="env-carte-resume">${couches ? pictosCouches(couches) + ' ' : ''}<strong>${echapper(titre)}</strong>` +
         (suffixe ? ` ${echapper(suffixe)}` : '') +
         (complement ? ` — ${echapper(complement)}` : '') +
         (consequence ? `<br><span class="env-carte-consequence">${echapper(consequence)}</span>` : '') +
+        (couches ? lienAfficherCouches(couches) : '') +
         `</span>`;
       const action = detail
         ? `<button type="button" class="env-toggle-bloc" aria-expanded="false"
@@ -3831,6 +3879,10 @@
       // vert — voir plus haut.
       // v2.61 : la section dit toujours quelque chose. Sans fiche de la DDTM
       // (Finistère…), une ligne d'état remplace la carte absente.
+      // v2.65 : pastille des zones autorisées quand la règle locale en dessine.
+      if (/env-zone-lien|env-carte--ddtm-ok|env-carte--ddtm-pro/.test(cartes.join('')))
+        entete = entete.replace('Zone autorisée</h2>',
+          `Zone autorisée${pictosCouches(['zones_aot'])}${lienAfficherCouches(['zones_aot'])}</h2>`);
       return entete + (cartes.length ? cartes.join('')
         : '<p class="env-ligne-etat">Non renseigné : la carte ne connaît pas les règles locales de cette DDTM.</p>');
     }
@@ -4275,6 +4327,7 @@
         .filter(Boolean).join(', ');
       return {
         ordre: 5,
+        couches: ['cultures'],   // v2.65
         nom: `Parcelle de cultures marines à ${Math.round(cm.distance)} m`,
         etiquette: "Rayon d'évitage",
         detail: `<p>Votre rayon d'évitage peut l'atteindre : il serait préférable d'envisager
@@ -4406,20 +4459,21 @@
         res.points.push({
           ordre: protegee ? 2 : 3,
           nom: e === 'herbier' ? 'Herbier marin' : 'Herbier de ' + e,
+          couches: /posidonie/.test(e) ? ['posidonie'] : /zost/.test(e) ? ['zosteres'] : null,   // v2.65
           etiquette: protegee ? 'Espèce protégée' : 'Habitat fragile',
           detail: textes.join(''),
           inventaire: true
         });
       });
       if (hab.maerl) res.points.push({
-        ordre: 3, nom: 'Banc de maërl', etiquette: 'Habitat fragile', inventaire: true,
+        ordre: 3, nom: 'Banc de maërl', couches: ['maerl'], etiquette: 'Habitat fragile', inventaire: true,
         detail: `<p>Le maërl est formé d'algues calcaires qui grandissent de moins d'un
                  millimètre par an : une ancre ou une chaîne qui racle le fond le détruit
                  pour des décennies. Pour mouiller, évitez ces fonds. Ancrez-vous dans
                  les zones sableuses.</p>`
       });
       if (hab.coralligene) res.points.push({
-        ordre: 3, nom: 'Coralligène', etiquette: 'Habitat fragile', inventaire: true,
+        ordre: 3, nom: 'Coralligène', couches: ['coralligene'], etiquette: 'Habitat fragile', inventaire: true,
         // v2.47 : vouvoiement (texte de Nicolas, 19/11/2026), comme le reste de la carte.
         detail: `<p>Le coralligène est un récif construit en plusieurs siècles par des algues
                  calcaires et des animaux fixés : l'ancre et la chaîne le brisent. Pour
@@ -4536,8 +4590,8 @@
           ? 'Aucune zone sensible repérée par les sources qui ont répondu : voir « Non vérifié ici ».'
           : 'Aucune zone sensible ni habitat fragile repéré.'}</p>`;
       const tries = points.slice().sort((a, b) => a.ordre - b.ordre);
-      const liste = tries.map(p => `<li class="env-vig-item"><span class="env-vig-nom">${echapper(p.nom)}${
-          p.sous ? `<span class="env-vig-sous">${echapper(p.sous)}</span>` : ''}</span>
+      const liste = tries.map(p => `<li class="env-vig-item">${p.couches ? pictosCouches(p.couches) : ''}<span class="env-vig-nom">${echapper(p.nom)}${
+          p.sous ? `<span class="env-vig-sous">${echapper(p.sous)}</span>` : ''}${p.couches ? lienAfficherCouches(p.couches) : ''}</span>
           <span class="env-vig-etiquette">${echapper(p.etiquette)}</span></li>`).join('');
       const details = tries.map(p => `<div class="env-vig-detail"><div class="env-vig-detail-entete">
           <span class="env-vig-detail-nom">${echapper(p.nom + (p.sous ? ' — ' + p.sous : ''))}</span>
@@ -4858,7 +4912,7 @@
       if (apb.length) {
         interdit = {
           phrase: 'Vous êtes dans une zone protégée par arrêté de biotope.',
-          carte: carteEnv({ type:'interdit', titre:'Arrêté de protection de biotope',
+          carte: carteEnv({ type:'interdit', titre:'Arrêté de protection de biotope', couches:['apb'],
             consequence:'Mouillage interdit', bouton:'Voir le détail',
             detail: `<p><strong>Vous êtes dans un arrêté de protection de biotope — ${apb.map(echapper).join(', ')}.</strong></p>
                      <p>Cette zone est interdite au mouillage. Veuillez sélectionner un autre emplacement.</p>` })
@@ -4870,7 +4924,7 @@
         const precisions = [cm.commune, cm.espece].filter(Boolean).join(', ');
         interdit = {
           phrase: 'Vous êtes sur une parcelle de cultures marines.',
-          carte: carteEnv({ type:'interdit', titre:'Parcelle de cultures marines',
+          carte: carteEnv({ type:'interdit', titre:'Parcelle de cultures marines', couches:['cultures'],
             consequence:'Mouillage interdit', bouton:'Voir le détail',
             detail: `<p><strong>Vous êtes sur une parcelle de cultures marines${cm.parcelle ? ' — parcelle ' + echapper(cm.parcelle) : ''}.</strong></p>` +
               (precisions ? `<p>${echapper(precisions)}.</p>` : '') +
@@ -4977,6 +5031,7 @@
       if (natura.length) points.push({
         ordre: 1,
         nom: 'Site Natura 2000',
+        couches: ['natura_sic', 'natura_zps'],   // v2.65 : la source ne dit pas lequel des deux
         sous: natura.join(', '),
         etiquette: 'Zone sensible',   // v2.55 (30/11/2026) ; avant : « Étude d’incidence »
         // v2.42 : texte de Nicolas (19/11/2026).

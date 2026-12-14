@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.64 (décembre 2026)  
+**Version:** 2.65 (décembre 2026)  
 **Dernière mise à jour:** 14 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -1632,6 +1632,15 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.65 — 14 décembre 2026
+**Pastilles de couche dans le volet et lien « Afficher sur la carte »**
+- Besoin : rien ne reliait une ligne de la réponse (« Herbier de posidonie », « Site Natura 2000 », « Mouillages voisins »…) à ce qui est dessiné sur la carte ; certaines couches étant décochées par défaut, le volet annonçait un herbier invisible sur la carte.
+- Solution validée par Nicolas le 14/12/2026 (cinquième livraison de la refonte, revue) : à côté de chaque élément de la réponse qui a une couche, la **pastille** de cette couche — le même pictogramme que dans le panneau Couches (`pictosCouches`, qui réutilise `picto`) — et, **tant que la couche est décochée**, un lien « **Afficher sur la carte** » qui coche la case du panneau Couches (`lienAfficherCouches`, `majLiensCouches`). Le lien disparaît une fois la couche affichée et revient si on la décoche.
+- Où : titre « Zone autorisée » (zones autorisées, quand la règle locale en dessine), lignes de la section « Environnement » (site Natura 2000 : deux pastilles, habitats et oiseaux, la source ne disant pas lequel ; herbier de posidonie ou de zostères ; maërl ; coralligène ; parcelle de cultures marines proche), cartes « Mouillage interdit » (arrêté de biotope, cultures marines), titre « Mouillages voisins », réponses port et ZMEL (ligne « Sur la carte : Zones portuaires / ZMEL »).
+- Sans pastille, faute de couche correspondante : ZNIEFF hors mer, faune (oiseaux, phoques), profondeur et fond, herbier d'espèce non précisée.
+- **Le panneau Couches, son bouton et son contenu ne changent pas** (décision du 14/12/2026 de garder les boutons de carte). Option écartée : la « légende de la réponse » de la maquette, qui remplaçait le panneau Couches et ne pouvait pas savoir ce qui est visible pour les couches reçues en images.
+- Tests : TESTS_FONCTIONNELS.md §31 ; nouveau harnais `test_pastilles_couches_chromium.js` ; un contrôle ajouté à `test_zmel_chromium.js` et à `test_zones_portuaires_chromium.js`.
 
 ### v2.64 — 14 décembre 2026
 **L'accueil entre dans le volet : plus de fenêtre au chargement**

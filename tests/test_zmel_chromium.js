@@ -29,6 +29,7 @@ let ok=0,ko=0; const chk=(l,c,d)=>{c?ok++:ko++;console.log((c?'OK   ':'ECHEC')+'
               sous: e.querySelector('.env-verdict--info .env-verdict-texte').textContent,
               texte: e.querySelector('.env-zone-texte').textContent,
               note: e.querySelector('.env-zone-note').textContent,
+              couche: (e.querySelector('.env-zone-couche')||{}).textContent || '', picto: !!e.querySelector('.env-zone-couche svg.layer-dot'),
               fenetre: document.getElementById('modale').classList.contains('ouverte') }; };
    const reel = lire(etel.properties);
    const ancien = lire({ nom_zmel:'Ancienne', lieu_dit_s:'Anse', commune:'Quelque part', nb_postes_:'7' });
@@ -41,6 +42,7 @@ let ok=0,ko=0; const chk=(l,c,d)=>{c?ok++:ko++;console.log((c?'OK   ':'ECHEC')+'
  chk('vraie ZMEL (Étel) : titre « …: Etel - Le Pradic » (commune = nom, omise)', /: Etel - Le Pradic$/.test(r.reel.titre), r.reel.titre);
  chk('vraie ZMEL (Étel, postes « Non renseigné ») : pas de ligne capacité (v2.57)', !/Capacité d'accueil/.test(r.reel.texte), r.reel.texte.slice(-160));
  chk('v2.63 : réponse dans le volet, bandeau bleu, sous-titre « auprès du gestionnaire de la zone », pas de fenêtre', r.reel.sous === 'Ici, la demande se fait auprès du gestionnaire de la zone.' && !r.reel.fenetre, r.reel.sous);
+ chk('v2.65 : ligne « Sur la carte : ZMEL » avec la pastille de la couche', /Sur la carte : ZMEL/.test(r.reel.couche) && r.reel.picto, r.reel.couche);
  chk('note : « Cerema / Géolittoral, millésime 2026 »', /Cerema \/ Géolittoral, millésime 2026/.test(r.reel.note), r.reel.note);
  chk('schéma des fichiers publiés : lieu-dit et capacité 7 lus', /: Ancienne - Anse - Quelque part$/.test(r.ancien.titre) && /Capacité d'accueil : 7 navires\./.test(r.ancien.texte), r.ancien.titre);
  chk('capacité absente : pas de ligne « Capacité d\'accueil »', !/Capacité d'accueil/.test(r.sans.texte));

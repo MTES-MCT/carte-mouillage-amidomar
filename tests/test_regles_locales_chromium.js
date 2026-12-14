@@ -49,7 +49,7 @@ let numdep='83', ok=0,ko=0; const chk=(l,c,d)=>{c?ok++:ko++;console.log((c?'OK  
    return page.evaluate(()=>{
      const g=id=>document.getElementById(id);
      return { report: g('report-block').style.display, masque: g('report-masque').hidden, masqueTxt: g('report-masque').textContent,
-              env: g('env-block').innerHTML.slice(0,4000), resume: g('coords-resume-coords').textContent, coords: g('coords-text').textContent };
+              env: g('env-block').innerHTML.slice(0,8000), resume: g('coords-resume-coords').textContent, coords: g('coords-text').textContent };
    });
  }
  console.log('--- Var, hors zone (43.20, 6.70) ---');

@@ -56,6 +56,7 @@ const cliquer=(page,x,y)=>page.evaluate(async ([x,y])=>{
            sous: v ? v.querySelector('.env-verdict-texte').textContent : '',
            texte: (e.querySelector('.env-zone-texte')||{}).innerHTML || '',
            note: (e.querySelector('.env-zone-note')||{}).textContent || '',
+           couche: ((e.querySelector('.env-zone-couche')||{}).textContent || '').trim(), coucheLien: !!e.querySelector('.env-zone-couche .env-couche-afficher:not([hidden])'),
            sections: [...e.querySelectorAll('h2.popup-section')].filter(vis).length,   // visibles : le bloc « voisins », masqué, vit dans #env-block
            report: vis(document.getElementById('report-block')),
            reduit: p.classList.contains('reduit'),
@@ -112,6 +113,7 @@ const cliquer=(page,x,y)=>page.evaluate(async ([x,y])=>{
   await page.evaluate(()=>document.getElementById('coords-reduire').click()); await page.waitForTimeout(200);
   chk('v2.63 : barre réduite « Zone portuaire »', await page.evaluate(()=>document.querySelector('#coords-resume .coords-resume-compte').textContent)==='Zone portuaire');
   chk('texte : capitainerie et DDTM, sans la phrase sur l\'ancre', /dépend du gestionnaire du port/.test(m.texte) && /capitainerie du\s+port ou de la DDTM/.test(m.texte) && !/ancre/.test(m.texte), m.texte);
+  chk('v2.65 : ligne « Sur la carte : Zones portuaires », lien masqué (couche cochée)', /Sur la carte : Zones portuaires/.test(m.couche) && !m.coucheLien, m.couche);
   chk('note : Shom, 2021, Licence Ouverte, ni capacité ni contact', /Shom, 2021, Informations portuaires, Licence Ouverte/.test(m.note) && /ni capacité d'accueil ni contact/.test(m.note), m.note);
   chk('aucun repère posé', !m.repere);
   m=await cliquer(page,ANON_X,ANON_Y);

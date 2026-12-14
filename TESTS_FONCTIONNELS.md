@@ -3523,3 +3523,25 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 1. **Vérifié en réel sur la version publiée** — 14 déc. 2026, https://mtes-mct.github.io/carte-mouillage-amidomar/, navigateur intégré de l'app Claude (800 px) : au chargement, aucune fenêtre, volet ouvert sur « Où puis-je demander un mouillage ? », « Effacer le point » masqué ; un clic rejoué en mer (`43.2678, 6.6228`) remplace l'accueil par le bandeau « Demande d'autorisation possible dans cette zone » avec son repère ; « Effacer le point » retire le repère et ramène à l'accueil. Aucune erreur JavaScript. Harnais rejoués avant publication : tous au vert sauf les deux instables connus (`test_interface_chromium.js`, 1 à 3 échecs variables sur la liste de recherche ; `test_fond_recherche_chromium.js`, course au chargement, passe en le relançant).
 2. Page du site qui embarque la carte : pas de saut de page à l'arrivée.
 3. Lecture par un lecteur d'écran ; test utilisateur d'un plaisancier novice sur téléphone, sans fenêtre d'accueil.
+
+## 31. Pastilles de couche et « Afficher sur la carte » *(v2.65)*
+
+*Harnais : `test_pastilles_couches_chromium.js` (Playwright). Réseau coupé sauf LIMTM simulé (83) et herbier de posidonie simulé. Point `43.045, 6.155`.*
+
+### 31.1 Couche décochée
+1. La ligne « Herbier de posidonie » porte la pastille verte de sa couche ; son nom est inchangé.
+2. La couche étant décochée par défaut, le lien « Afficher sur la carte » est visible.
+3. Clic : la case « Herbiers de posidonie » du panneau Couches est cochée, le compteur du bouton passe à 10, le lien disparaît.
+4. Case décochée dans le panneau Couches : le lien revient dans le volet.
+
+### 31.2 Titres de section
+1. « Mouillages voisins » : pastille des AOT, pas de lien tant que la couche est cochée ; décochée, le lien apparaît et recoche.
+2. « Zone autorisée » (Var) : pastille des zones autorisées, pas de lien.
+3. « Profondeur et fond » : pas de pastille. Accueil : aucune pastille.
+
+### 31.3 Port et ZMEL
+1. Ligne « Sur la carte : Zones portuaires » / « Sur la carte : ZMEL » avec la pastille (harnais §23 et §27).
+
+### 31.4 Non couvert — à vérifier en réel
+1. Affichage réel de la couche sur la carte après le clic (les harnais tournent sans fond de carte).
+2. Pastilles Natura 2000, maërl, coralligène, arrêté de biotope, cultures marines : même code que l'herbier, non rejouées une à une.

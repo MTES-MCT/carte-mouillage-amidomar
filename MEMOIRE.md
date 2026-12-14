@@ -116,6 +116,12 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **14/12/2026** — Livraison 5 de la refonte (v2.65), **revue avant de
+  la faire** : la maquette remplaçait le panneau Couches par une légende,
+  ce qui contredisait la décision du même jour de garder les boutons de
+  carte. Retenu par Nicolas : des pastilles de couche dans le volet et un
+  lien « Afficher sur la carte ». Leçon : avant de dérouler une livraison
+  de la maquette, la confronter aux décisions prises depuis.
 - **14/12/2026** — Livraison 4 de la refonte (v2.64) : l'accueil est dans
   le volet, la fenêtre « 4 étapes » et ses coches disparaissent. Arbitrages
   de Nicolas : **version courte** (un titre, trois phrases, textes validés) ;
