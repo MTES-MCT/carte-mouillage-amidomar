@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.63 (décembre 2026)  
+**Version:** 2.64 (décembre 2026)  
 **Dernière mise à jour:** 14 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -57,7 +57,28 @@ Le panneau « Mon mouillage » (supprimé en v1.2), le formulaire intégré au p
 
 > **Deux portes d'entrée, une seule carte *(v2.26)*.** L'URL sans paramètre s'adresse à l'usager qui **cherche** un emplacement ; l'URL `?vue=existant` à celui qui en **occupe déjà un** et vient le vérifier. Seule la modale d'accueil change — tout le reste de la carte (clic, popup, couches, copie des coordonnées) est identique dans les deux cas. Voir §8 pour les URL et §3 Étape 0bis pour le contenu de la seconde modale.
 
-### Étape 0 — Orientation (modale d'accueil)
+### Étape 0 — Orientation : accueil dans le volet *(v2.64 ; avant : modale d'accueil)*
+
+> **v2.64 — l'accueil s'affiche dans le volet** (solution validée par Nicolas le 14/12/2026, quatrième livraison de la refonte, version courte). **Ce bloc fait foi** ; la description de la modale qui suit est conservée pour l'historique.
+>
+> À l'ouverture, **aucune fenêtre** : le volet est ouvert (classe `accueil`, fonction `afficherAccueil`) avec, mot pour mot :
+> - titre « **Où puis-je demander un mouillage ?** » ;
+> - « Cliquez un endroit en mer, ou saisissez un lieu ou des coordonnées GPS dans la recherche : la réponse s'affiche ici. » ;
+> - encadré vert « **Un port ou une zone de mouillages organisés (ZMEL) près de chez vous ?** C'est de loin l'option la moins dommageable pour les fonds marins. Cliquez dessus pour savoir comment faire une demande. » (mots de l'ancienne étape 2) ;
+> - note en italique « Vous avez déjà une autorisation, ou vous instruisez un dossier ? Saisissez les coordonnées du mouillage : la carte vérifie la zone, l'environnement et les mouillages voisins. »
+>
+> Comportement :
+> - le premier clic sur la carte (ou une recherche) remplace l'accueil par la réponse ;
+> - « **Effacer le point** », la touche Échap et le bouton « **?** » ramènent à l'accueil (« ? » efface le point en cours et pose le focus sur le titre) : le volet ne disparaît plus ;
+> - sur l'accueil, « Effacer le point » est masqué (il n'y a pas de point) et Échap ne fait rien ; « Réduire » reste, la barre réduite porte le titre de l'accueil ;
+> - **ordinateur** : le volet d'accueil ne prend que la hauteur de son texte, accroché en haut au même endroit que le volet d'une réponse, pour laisser la carte et le sélecteur de territoires dégagés ; **téléphone** : volet du bas, 60 % de l'écran au plus ;
+> - aucun focus posé au chargement (carte embarquée : la page hôte ne défile pas).
+>
+> Version courte choisie : pas de liste des départements avec « Voir les zones » (présente dans la maquette), qui demanderait une liste de zones sans emplacement — évolution possible après test utilisateur.
+>
+> **Décision renversée** : le guide « Choisir un emplacement de mouillage en 4 étapes » et ses **coches de progression** (v2.12, v2.13). `majEtapes`, `copieFaite`, la fenêtre `#guide` et ses styles sont retirés. La consigne « Copiez les coordonnées GPS » n'est plus dans l'accueil : le volet la donne au moment utile.
+>
+> **Non fait** : le panneau permanent à gauche (seconde moitié de cette livraison dans la maquette), suspendu à un test utilisateur.
 - Modale « *Choisir un emplacement de mouillage en 4 étapes* » (v2.12 ; « Fonctionnement de la carte pour un choix d'emplacement de mouillage responsable » auparavant)
 - Quatre étapes numérotées, une seule phrase chacune, l'action en gras :
   1. **Recherchez ou zoomez** sur le secteur qui vous intéresse. Le champ de recherche accepte une commune, un lieu-dit ou des coordonnées GPS (ex. 43.267710, 6.622611).
@@ -70,7 +91,9 @@ Le panneau « Mon mouillage » (supprimé en v1.2), le formulaire intégré au p
 - Se ferme par « Commencer », ✕, Échap, ou clic extérieur
 - Réouvrable via le bouton ❓
 
-### Étape 0bis — Orientation « mouillage existant » *(v2.26)*
+### Étape 0bis — Orientation « mouillage existant » *(v2.26 ; dans le volet depuis la v2.64)*
+
+> **v2.64** : même principe que l'étape 0 — plus de fenêtre, l'accueil est dans le volet, titre « **Visualiser votre mouillage actuel** », suivi des trois consignes ci-dessous en liste numérotée (textes inchangés). Le bouton « Visualiser mon mouillage » disparaît avec la fenêtre.
 
 Affichée **à la place** de la modale ci-dessus quand l'URL porte `?vue=existant`. Elle s'adresse à l'usager qui occupe déjà un emplacement : l'étape « port ou ZMEL » n'a pas de sens pour lui, et son point de départ n'est pas la carte mais une coordonnée qu'il possède déjà.
 
@@ -1609,6 +1632,18 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.64 — 14 décembre 2026
+**L'accueil entre dans le volet : plus de fenêtre au chargement**
+- Besoin : la fenêtre « Choisir un emplacement de mouillage en 4 étapes » couvrait la carte à l'arrivée ; c'était la dernière fenêtre du parcours.
+- Solution validée par Nicolas le 14/12/2026 (version courte, textes validés) : le volet s'ouvre sur « Où puis-je demander un mouillage ? », une consigne, l'encadré ports et ZMEL, une note pour titulaires et instructeurs. Détail au §3, étape 0.
+- « Effacer le point », Échap et « ? » ramènent à l'accueil ; le volet ne disparaît plus.
+- Sur ordinateur, le volet d'accueil a la hauteur de son texte (défaut vu aux tests : en pleine hauteur, il recouvrait le sélecteur de territoires).
+- Vue `?vue=existant` : accueil « Visualiser votre mouillage actuel » avec ses trois consignes.
+- Retirés : fenêtre `#guide`, étapes cochées (`majEtapes`, `copieFaite`). Option écartée : liste des départements dans l'accueil (maquette).
+- Non fait, en attente d'un test utilisateur : le panneau permanent à gauche.
+- À relire côté démarches : le texte d'aide du formulaire de première demande, qui décrit l'ancien écran.
+- Tests : TESTS_FONCTIONNELS.md §30 ; nouveau harnais `test_accueil_chromium.js` (22 contrôles) ; `test_outils_carte_chromium.js`, `test_terre_chromium.js`, `test_detail_deplie_chromium.js` adaptés.
 
 ### v2.63 — 14 décembre 2026
 **Zone portuaire, ZMEL et clic à terre répondent dans le volet**

@@ -49,7 +49,7 @@ let numdep = '83';
             report: vis(document.getElementById('report-block')),
             masque: !document.getElementById('report-masque').hidden,
             masqueTexte: document.getElementById('report-masque').textContent,
-            etape0: (document.getElementById('et-0')||{}).className || '',
+            accueil: document.getElementById('coords-popup').classList.contains('accueil'),
             cercle: src && src._data && src._data.features ? src._data.features.length : -1,
             // v2.63 : le message est un bandeau rouge du volet (titre + phrase), plus la ligne #coords-hint.
             hint: [...document.querySelectorAll('#env-block .env-verdict--non .env-verdict-titre, #env-block .env-verdict--non .env-verdict-texte')].map(x=>x.textContent).join(' '),
@@ -69,7 +69,7 @@ let numdep = '83';
  await aller('43.2678, 6.6228');
  let s = await etat();
  chk('départ : un repère et les coordonnées affichées', s.marqueurs === 1 && s.report && !!s.position, JSON.stringify(s));
- chk('départ : étape « emplacement choisi » cochée', /faite/.test(s.etape0), s.etape0);
+ chk('départ : le volet montre la réponse, pas l\'accueil (v2.64 ; les coches du guide ont disparu)', !s.accueil);
  await clicATerre();
  s = await etat();
  chk('à terre : message « vous êtes à terre »', s.terre && s.hint === A_TERRE, s.hint);
@@ -77,7 +77,6 @@ let numdep = '83';
  chk('à terre : plus aucun repère sur la carte', s.marqueurs === 0, s.marqueurs + ' repère(s)');
  chk('à terre : plus de position retenue', s.position === null, JSON.stringify(s.position));
  chk('à terre : pas de coordonnées', !s.report);
- chk('à terre : étape « emplacement choisi » décochée', !/faite/.test(s.etape0), s.etape0);
  chk('à terre : cercle d\'évitage vide', s.cercle <= 0, String(s.cercle));
  await page.screenshot({path:'/tmp/amidomar_terre_zone.png'});
 

@@ -1,0 +1,114 @@
+// Carte AMIDOMAR — accueil dans le volet (TESTS_FONCTIONNELS.md §30, v2.64 ; remplace la fenêtre « 4 étapes »)
+//   node test_accueil_chromium.js   — Playwright requis
+// Réseau coupé sauf LIMTM simulé (Var 83). Point en mer : 43.2678, 6.6228.
+// Captures : /tmp/amidomar_accueil_*.png
+const { chromium } = require('playwright');
+const http=require('http'), fs=require('fs'), path=require('path');
+const ROOT=path.resolve(__dirname,'..');
+const T={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.geojson':'application/json'};
+const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';
+ const f=path.join(ROOT,p);if(!f.startsWith(ROOT)||!fs.existsSync(f)){r.writeHead(404);return r.end();}
+ r.writeHead(200,{'Content-Type':T[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);});
+const SEL_IN='.cartefacile-ctrl-search__input', SEL_R='.cartefacile-ctrl-search__result';
+let ok=0,ko=0; const chk=(l,c,d)=>{c?ok++:ko++;console.log((c?'OK   ':'ECHEC')+' | '+l+(d?' — '+d:''));};
+const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
+const TITRE='Où puis-je demander un mouillage ?';
+
+async function ouvrir(b, vp, query){
+  const page=await b.newPage({viewport:vp});
+  const pe=[]; page.on('pageerror',e=>pe.push(e.message));
+  await page.route('**/*', async route => {
+    const u = route.request().url();
+    if (u.startsWith('http://127.0.0.1:8760/')) return route.continue();
+    if (u.includes('services.data.shom.fr') && u.includes('LIMTM'))
+      return route.fulfill({status:200,contentType:'application/json',
+        body: /DWITHIN/.test(decodeURIComponent(u)) ? FC([{type:'Feature',properties:{numdep:'83'}}]) : FC([])});
+    return route.abort();
+  });
+  await page.goto('http://127.0.0.1:8760/index.html'+(query||''),{waitUntil:'load'});
+  await page.waitForTimeout(2500);
+  return {page,pe};
+}
+const etat = page => page.evaluate(()=>{
+  const p=document.getElementById('coords-popup'), e=document.getElementById('env-block');
+  const vis = el => !!el && el.offsetParent !== null && el.getBoundingClientRect().height > 0;
+  const t=e.querySelector('.accueil-titre');
+  return { visible:p.classList.contains('visible'), accueil:p.classList.contains('accueil'), reduit:p.classList.contains('reduit'),
+           titre: t ? t.textContent : '', titreVisible: vis(t),
+           texte: (e.querySelector('.accueil-texte')||{}).textContent || '', encadre: (e.querySelector('.accueil-encadre')||{}).textContent || '',
+           note: (e.querySelector('.accueil-note')||{}).textContent || '', liste: e.querySelectorAll('.accueil-liste li').length,
+           fenetre: !!document.getElementById('guide') || document.getElementById('modale').classList.contains('ouverte'),
+           effacer: vis(document.getElementById('coords-fermer')), reduire: vis(document.getElementById('coords-reduire')),
+           report: vis(document.getElementById('report-block')), voisins: vis(document.getElementById('boat-block')),
+           verdict: !!e.querySelector('.env-verdict'), repere: !!document.querySelector('.maplibregl-marker'),
+           focus: document.activeElement ? (document.activeElement.tagName+'.'+document.activeElement.className).slice(0,60) : '',
+           resume: (document.querySelector('#coords-resume .coords-resume-compte')||{}).textContent || '',
+           hauteur: Math.round(p.getBoundingClientRect().height) };
+});
+const aller = async (page, txt) => { await page.fill(SEL_IN,''); await page.click(SEL_IN); await page.type(SEL_IN, txt, {delay:10});
+  await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); };
+
+(async()=>{
+  await new Promise(r=>srv.listen(8760,r));
+  const b=await chromium.launch();
+
+  console.log('--- §30.1  Au chargement ---');
+  let {page,pe} = await ouvrir(b,{width:1440,height:900});
+  let s = await etat(page);
+  chk('aucune fenêtre : le volet est ouvert sur l\'accueil', s.visible && s.accueil && !s.fenetre && s.titreVisible, JSON.stringify(s));
+  chk('titre « Où puis-je demander un mouillage ? »', s.titre === TITRE, s.titre);
+  chk('consigne : cliquer en mer ou saisir un lieu / des coordonnées', /Cliquez un endroit en mer/.test(s.texte) && /la réponse s'affiche ici/.test(s.texte), s.texte);
+  chk('encadré ports et ZMEL, mots de l\'ancienne étape 2', /Un port ou une zone de mouillages organisés \(ZMEL\) près de\s+chez vous \?/.test(s.encadre) && /de loin l'option la moins dommageable pour les fonds marins/.test(s.encadre), s.encadre);
+  chk('note pour le titulaire et l\'instructeur', /vous instruisez un dossier/.test(s.note), s.note);
+  chk('pas de point : « Effacer le point » masqué, « Réduire » présent', !s.effacer && s.reduire);
+  chk('ni coordonnées à copier, ni section voisins, ni bandeau, ni repère', !s.report && !s.voisins && !s.verdict && !s.repere);
+  chk('le focus n\'est pas pris au chargement', !/accueil-titre|coords/.test(s.focus), s.focus);
+  chk('ordinateur : l\'accueil ne prend que la hauteur de son texte et laisse le bouton des territoires dégagé', s.hauteur < 450 && await page.evaluate(()=>{const p=document.getElementById('coords-popup').getBoundingClientRect(), t=document.getElementById('btn-territoires').getBoundingClientRect(); return p.bottom < t.top - 150;}), s.hauteur+' px');
+  await page.screenshot({path:'/tmp/amidomar_accueil_ordinateur.png'});
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  chk('Échap sur l\'accueil : rien ne se ferme', (await etat(page)).accueil);
+
+  console.log('--- §30.2  Réduire ---');
+  await page.click('#coords-reduire'); await page.waitForTimeout(300);
+  s = await etat(page);
+  chk('barre réduite au titre de l\'accueil', s.reduit && s.resume === TITRE, s.resume);
+  await page.click('#coords-resume'); await page.waitForTimeout(300);
+
+  console.log('--- §30.3  Un emplacement remplace l\'accueil, « Effacer le point » y ramène ---');
+  await aller(page,'43.2678, 6.6228');
+  s = await etat(page);
+  chk('réponse affichée : plus d\'accueil, bandeau, « Effacer le point » visible', !s.accueil && s.hauteur > 500 && !s.titre && s.verdict && s.effacer, JSON.stringify(s));
+  await page.click('#coords-fermer'); await page.waitForTimeout(300);
+  s = await etat(page);
+  chk('« Effacer le point » : repère retiré, retour à l\'accueil', s.accueil && s.titre === TITRE && !s.repere && !s.verdict && !s.report && !s.voisins, JSON.stringify(s));
+  await aller(page,'43.2678, 6.6228');
+  await page.click('#coords-reduire'); await page.waitForTimeout(200);
+  await page.click('#guide-rouvrir'); await page.waitForTimeout(300);
+  s = await etat(page);
+  chk('« ? » : retour à l\'accueil déplié, focus sur le titre', s.accueil && !s.reduit && !s.repere && /accueil-titre/.test(s.focus), s.focus);
+  chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / '));
+  await page.close();
+
+  console.log('--- §30.4  Vue « mouillage existant » ---');
+  ({page,pe} = await ouvrir(b,{width:1440,height:900},'?vue=existant'));
+  s = await etat(page);
+  chk('titre « Visualiser votre mouillage actuel », trois consignes', s.accueil && s.titre === 'Visualiser votre mouillage actuel' && s.liste === 3, s.titre+' / '+s.liste);
+  chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / '));
+  await page.close();
+
+  console.log('--- §30.5  Téléphone et carte embarquée ---');
+  ({page,pe} = await ouvrir(b,{width:390,height:844}));
+  s = await etat(page);
+  chk('téléphone : accueil dans le volet du bas, 60 % de l\'écran au plus', s.accueil && s.hauteur > 0 && s.hauteur <= Math.round(844*0.6)+1, s.hauteur+' px');
+  chk('téléphone : pas de débordement horizontal', await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+  chk('téléphone : la recherche et les boutons de carte restent cliquables', await page.evaluate(()=>['guide-rouvrir','btn-fond','btn-couches'].every(id=>{const el=document.getElementById(id), r=el.getBoundingClientRect(); const d=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2); return d===el || el.contains(d);})));
+  await page.screenshot({path:'/tmp/amidomar_accueil_telephone.png'});
+  await page.close();
+  ({page,pe} = await ouvrir(b,{width:1000,height:700},'?embed'));
+  s = await etat(page);
+  chk('carte embarquée (?embed) : accueil dans le volet, focus non pris, page non défilée', s.accueil && !/accueil-titre/.test(s.focus) && await page.evaluate(()=>scrollY===0), s.focus);
+  chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / '));
+
+  console.log('RESULTAT §30 (Chromium) : '+ok+' OK, '+ko+' ECHEC');
+  await b.close(); srv.close(); process.exit(ko?1:0);
+})();

@@ -101,6 +101,13 @@
          la hauteur d'écran au plus (piste D). Seul le contenu change, il défile
          à l'intérieur. La barre réduite garde sa taille d'une ligne. */
       #coords-popup:not(.reduit) { height:var(--panneau-hauteur-max, calc(100% - 80px)); }
+      /* v2.64 : sur ordinateur, l'accueil ne prend que la hauteur de son texte,
+         accroché en haut au même endroit que le panneau d'une réponse — il laisse
+         la carte et le sélecteur de territoires (en bas à gauche) dégagés. */
+      @media (min-width:701px) {
+        #coords-popup.accueil:not(.reduit) { height:auto; bottom:auto;
+          top:calc(100% - 40px - var(--panneau-hauteur-max, calc(100% - 80px))); }
+      }
       @media (max-width:700px) {
         #coords-popup:not(.reduit) { height:min(var(--panneau-hauteur-max, calc(100% - 80px)), 60vh); }
       }
@@ -749,65 +756,19 @@
       .disclaimer { font-size:11px; color:#666; font-style:italic; line-height:1.4; margin-top:9px;
                     border-top:1px solid #eee; padding-top:7px; }
 
-      /* ---------- Panneau « Comment procéder » ----------
-         Quatre étapes numérotées, une phrase chacune, l'essentiel en gras
-         (v2.12). L'étape 2 (port ou ZMEL) est mise en avant en vert : c'est
-         l'issue préférable. Les étapes 3 et 4 ne concernent que l'usager
-         pour qui aucun port ni ZMEL ne convient. */
-      /* Couleurs système « information » du DSFR : le panneau de gauche informe,
-         les blocs de droite pilotent. La distinction se voit avant d'être lue. */
-      .etape.encours .puce { box-shadow:0 0 0 3px #e8edff; }
-
-      .etapes { list-style:none; margin:0; padding:0; counter-reset:e; }
-      .etape { display:flex; gap:9px; align-items:flex-start; padding:6px 0; position:relative; }
-      /* Filet vertical reliant les puces, pour lire la séquence d'un coup d'œil. */
-      .etape:not(:last-child)::before { content:''; position:absolute; left:10px; top:26px; bottom:-2px;
-                                        width:2px; background:#e0e0e0; }
-      .etape.faite:not(:last-child)::before { background:#18753c; }
-      .puce { flex-shrink:0; width:22px; height:22px; border-radius:50%; display:flex;
-              align-items:center; justify-content:center; font-size:11px; font-weight:700;
-              background:#e0e0e0; color:#666; z-index:1; }
-      .etape-txt { font-size:12.5px; line-height:1.35; color:#767676; padding-top:3px; }
-      .etape.encours .puce { background:#003189; color:#fff; box-shadow:0 0 0 3px #dfe6fb; }
-      .etape.encours .etape-txt { color:#1a1a1a; font-weight:700; }
-      .etape.faite .puce { background:#18753c; color:#fff; }
-      .etape.faite .etape-txt { color:#3a3a3a; }
-
-      /* ---------- Modale « Fonctionnement de la carte » ---------- */
-      #guide { position:fixed; inset:0; z-index:3100; display:none;
-               align-items:center; justify-content:center; background:rgba(0,0,0,.45); padding:20px; }
-      #guide.ouverte { display:flex; }
-      #guide-carte { background:#fff; border-radius:8px; max-width:560px; width:100%;
-                     max-height:calc(100% - 40px); overflow-y:auto; position:relative;
-                     box-shadow:0 8px 40px rgba(0,0,0,.35); padding:24px 28px 26px; }
-      #guide-fermer { position:absolute; top:10px; right:10px; width:34px; height:34px; border:none;
-                      background:none; font-size:24px; line-height:1; color:#666; cursor:pointer;
-                      border-radius:4px; }
-      #guide-fermer:hover { background:#f0f0f0; color:#000; }
-      #guide-titre { margin:0 40px 16px 0; font-size:19px; font-weight:700; color:#003189;
-                     line-height:1.3; }
-      .guide-inter { margin:16px 0 10px; font-size:13.5px; color:#1e1e1e; line-height:1.5; }
-      #guide .etapes { margin:0; }
-      #guide .etape { padding:7px 0; }
-      #guide .etape:not(:last-child)::before { top:29px; }
-      #guide .puce { width:24px; height:24px; font-size:12px; }
-      #guide .etape-txt { font-size:13px; line-height:1.45; }
-      #guide .etape-txt { color:#3a3a3a; font-weight:400; }
-      #guide .etape-txt strong { color:#1a1a1a; }
-      /* Étapes 1 et 2 : consignes fixes, sans état à suivre. */
-      #guide .etape.fixe .puce { background:#003189; color:#fff; }
-      #guide .etape.verte { background:#dffee6; border-left:3px solid #18753c; border-radius:3px;
-                            padding:10px 12px 10px 9px; margin:4px 0 0 -12px; }
-      #guide .etape.verte .puce { background:#18753c; }
-      #guide .etape.fixe::before { display:none; }
-      #guide-commencer { display:block; margin:18px 0 0 auto; background:#000091; color:#fff;
-                         border:none; padding:8px 22px; font-size:14px; font-weight:500;
-                         font-family:inherit; cursor:pointer; }
-      #guide-commencer:hover { background:#1212ff; }
-      /* Bouton de réouverture : sans lui, la marche à suivre serait perdue
-         dès la première fermeture. */
-      /* v2.52 : le « ? » est un bouton de carte de 48 px (.amd-btn), à
-         gauche de la recherche, à la place du bouton menu de cartes.gouv.fr. */
+      /* ---------- v2.64 : accueil dans le volet ----------
+         Remplace la fenêtre « 4 étapes » du chargement (décision de Nicolas,
+         14/12/2026). Le volet est ouvert dès l'arrivée ; le premier clic sur la
+         carte y met la réponse. Pas de point : « Effacer le point » est masqué. */
+      #env-block .accueil-titre { margin:0 0 8px; font-size:18px; font-weight:700; color:#000091; line-height:1.25; }
+      #env-block .accueil-titre:focus { outline:none; }
+      #env-block .accueil-texte { margin:0 0 12px; font-size:14px; line-height:1.5; color:#1e1e1e; }
+      #env-block .accueil-encadre { margin:0 0 12px; padding:10px 12px; font-size:13.5px; line-height:1.5; color:#1e1e1e;
+                                    background:#dffee6; border-left:3px solid #18753c; border-radius:3px; }
+      #env-block .accueil-note { margin:0; font-size:12.5px; line-height:1.5; color:#3a3a3a; font-style:italic; }
+      #env-block .accueil-liste { margin:0 0 4px; padding-left:20px; font-size:13.5px; line-height:1.5; color:#1e1e1e; }
+      #env-block .accueil-liste li { margin-bottom:8px; }
+      #coords-popup.accueil #coords-fermer { display:none; }
 
       /* ---------- Modale ports et ZMEL ---------- */
       #modale { position:fixed; inset:0; z-index:3000; display:none;
@@ -854,15 +815,6 @@
 
     <div id="map-wrap">
       <div id="map"></div>
-    </div>
-
-    <div id="guide" role="dialog" aria-modal="true" aria-labelledby="guide-titre">
-      <div id="guide-carte">
-        <button id="guide-fermer" aria-label="Fermer">&times;</button>
-        <h2 id="guide-titre">Choisir un emplacement de mouillage en 4 étapes</h2>
-        <div id="guide-corps"></div>
-        <button id="guide-commencer" type="button">Commencer</button>
-      </div>
     </div>
 
     <div id="modale" role="dialog" aria-modal="true" aria-labelledby="modale-titre">
@@ -1750,7 +1702,7 @@
 
     // 1. « ? » à gauche de la recherche (même rôle qu'avant : revoir le guide).
     const rouvrir = boutonCarte('guide-rouvrir', 'Revoir le fonctionnement de la carte', 'aide');
-    rouvrir.addEventListener('click', () => ouvrirGuide());
+    rouvrir.addEventListener('click', () => { fermerPopupCoordonnees(); afficherAccueil({ focus:true }); });   // v2.64
     const ctrlAide = controleCarte('', [rouvrir]);
     map.addControl(ctrlAide.ctrl, 'top-left');
     {
@@ -2083,84 +2035,38 @@
     contenuPopup.insertBefore(boatBlock, contenuPopup.firstChild);
     contenuPopup.insertBefore(envBlock, boatBlock);
 
-    /* La marche à suivre s'ouvre en modale au chargement : elle explique avant
-       que l'usager n'agisse, puis lui rend l'écran. Une phrase par étape,
-       l'action en gras. Les étapes fixes sont des consignes ; l'étape et-0 (et
-       et-1 dans la vue par défaut) suit l'état réel du parcours — rouvrir la
-       modale en cours de route montre où l'on en est.
-
+    /* v2.64 : l'accueil s'affiche dans le volet, plus dans une fenêtre.
        Deux portes d'entrée, une seule carte et un seul index.html :
-       - URL sans paramètre : « Choisir un emplacement de mouillage en 4 étapes »,
-         pour l'usager qui cherche un nouvel emplacement ;
+       - URL sans paramètre : « Où puis-je demander un mouillage ? », pour
+         l'usager qui cherche un nouvel emplacement ;
        - URL ?vue=existant : « Visualiser votre mouillage actuel », pour l'usager
          qui occupe déjà un emplacement et vient vérifier son dispositif.
        Toute autre valeur, ou l'absence de paramètre, retombe sur la vue par
-       défaut : le comportement historique de la carte est inchangé. Le
-       paramètre reste dans la barre d'adresse après fermeture de la modale,
-       l'URL est donc partageable telle quelle dans un document de démarche. */
+       défaut. Le paramètre reste dans la barre d'adresse : l'URL est
+       partageable telle quelle dans un document de démarche. */
     const vueExistant = new URLSearchParams(location.search).get('vue') === 'existant';
-    /* Numéro affiché sur la puce de l'étape et-0 : 3ᵉ étape dans la vue par
-       défaut, 2ᵉ dans la vue « mouillage existant ». */
-    const guideDecalage = vueExistant ? 2 : 3;
-
-    if (vueExistant) {
-      document.getElementById('guide-titre').textContent = 'Visualiser votre mouillage actuel';
-      document.getElementById('guide-commencer').textContent = 'Visualiser mon mouillage';
-      document.getElementById('guide-corps').innerHTML = `
-      <ol class="etapes">
-        <li class="etape fixe">
-          <span class="puce">1</span>
-          <span class="etape-txt"><strong>Récupérez les coordonnées GPS</strong> de
-            votre mouillage actuel (dans le formulaire de demande de poursuite ou
-            dans votre arrêté d'AOT), au format décimal
-            (ex.&nbsp;43.267710,&nbsp;6.622611).</span>
-        </li>
-        <li class="etape" id="et-0">
-          <span class="puce">2</span>
-          <span class="etape-txt"><strong>Collez-les dans le champ de recherche</strong>
-            en haut de la carte, puis validez : la carte se centre sur votre
-            emplacement.</span>
-        </li>
-        <li class="etape fixe">
-          <span class="puce">3</span>
-          <span class="etape-txt"><strong>Vérifiez les données contextuelles</strong>
-            affichées — interdictions, recommandations, mouillages voisins — pour
-            savoir si votre dispositif actuel est adapté au site.</span>
-        </li>
-      </ol>`;
-    } else {
-    document.getElementById('guide-corps').innerHTML = `
-      <ol class="etapes">
-        <li class="etape fixe">
-          <span class="puce">1</span>
-          <span class="etape-txt"><strong>Recherchez ou zoomez</strong> sur le
-            secteur qui vous intéresse. Le champ de recherche accepte une
-            commune, un lieu-dit ou des coordonnées GPS
-            (ex.&nbsp;43.267710,&nbsp;6.622611).</span>
-        </li>
-        <li class="etape fixe verte">
-          <span class="puce">2</span>
-          <span class="etape-txt"><strong>Regardez d'abord si un port ou une ZMEL
-            vous convient</strong> : c'est de loin l'option la moins dommageable
-            pour les fonds marins. Cliquez dessus pour savoir comment faire une
-            demande.</span>
-        </li>
-      </ol>
-      <p class="guide-inter">Si aucun port ni ZMEL ne convient :</p>
-      <ol class="etapes" start="3">
-        <li class="etape" id="et-0">
-          <span class="puce">3</span>
-          <span class="etape-txt"><strong>Cliquez sur l'emplacement</strong> où
-            vous souhaitez mouiller : la carte vous indique les interdictions,
-            les recommandations et les mouillages voisins trop proches.</span>
-        </li>
-        <li class="etape" id="et-1">
-          <span class="puce">4</span>
-          <span class="etape-txt"><strong>Copiez les coordonnées GPS</strong> et
-            collez-les dans votre formulaire de demande d'AOT mouillage.</span>
-        </li>
-      </ol>`;
-    }
+    const ACCUEIL_TITRE = vueExistant ? 'Visualiser votre mouillage actuel' : 'Où puis-je demander un mouillage ?';
+    const ACCUEIL_HTML = vueExistant
+      ? `<h2 class="accueil-titre" tabindex="-1">${ACCUEIL_TITRE}</h2>
+         <ol class="accueil-liste">
+           <li><strong>Récupérez les coordonnées GPS</strong> de votre mouillage actuel (dans le
+             formulaire de demande de poursuite ou dans votre arrêté d'AOT), au format décimal
+             (ex.&nbsp;43.267710,&nbsp;6.622611).</li>
+           <li><strong>Collez-les dans le champ de recherche</strong> en haut de la carte, puis
+             validez : la carte se centre sur votre emplacement.</li>
+           <li><strong>Vérifiez les données contextuelles</strong> affichées — interdictions,
+             recommandations, mouillages voisins — pour savoir si votre dispositif actuel est
+             adapté au site.</li>
+         </ol>`
+      : `<h2 class="accueil-titre" tabindex="-1">${ACCUEIL_TITRE}</h2>
+         <p class="accueil-texte">Cliquez un endroit en mer, ou saisissez un lieu ou des coordonnées
+           GPS dans la recherche : la réponse s'affiche ici.</p>
+         <p class="accueil-encadre"><strong>Un port ou une zone de mouillages organisés (ZMEL) près de
+           chez vous ?</strong> C'est de loin l'option la moins dommageable pour les fonds marins.
+           Cliquez dessus pour savoir comment faire une demande.</p>
+         <p class="accueil-note">Vous avez déjà une autorisation, ou vous instruisez un dossier ?
+           Saisissez les coordonnées du mouillage : la carte vérifie la zone, l'environnement et
+           les mouillages voisins.</p>`;
 
     /* ---------- Changement de fond de carte (v2.36) ----------
        setStyle() remplace tout le style : sans précaution, il emporte nos
@@ -2212,23 +2118,6 @@
 
     // Plus de bouton ici : l'usager clique directement les ports et ZMEL sur la
     // carte, ou leur pictogramme dans la légende.
-
-    /* Les étapes suivent l'état réel du parcours : elles guident, elles ne
-       décorent pas. */
-    let copieFaite = false;
-    function majEtapes() {
-      // et-0 = emplacement choisi (clic ou recherche), et-1 = coordonnées copiées.
-      // La vue ?vue=existant s'arrête à la vérification : pas d'étape et-1, et la
-      // puce de et-0 porte le numéro 2 au lieu de 3 (guideDecalage).
-      const etats = vueExistant ? [ !!position ] : [ !!position, copieFaite ];
-      const encours = etats.indexOf(false);
-      etats.forEach((fait, i) => {
-        const li = document.getElementById('et-' + i);
-        if (!li) return;
-        li.className = 'etape' + (fait ? ' faite' : (i === encours ? ' encours' : ''));
-        li.querySelector('.puce').textContent = fait ? '✓' : (i + guideDecalage);
-      });
-    }
 
     /* v2.32 : les couches s'ouvraient repliées pour laisser voir la carte
        d'abord. v2.52 : même principe — les panneaux sont fermés au départ,
@@ -2473,23 +2362,22 @@
       return { loa, prof, r: rayonEvitage(loa, prof) };
     }
 
-    /* ---------- Ouverture et réouverture de la marche à suivre ---------- */
-    const guide = document.getElementById('guide');
-    /* Le focus n'est posé que lorsque l'usager ouvre lui-même le guide. À
-       l'ouverture automatique, le poser ferait défiler la page qui embarque la
-       carte en iframe jusqu'à celle-ci : le visiteur d'amidomar.beta.gouv.fr
-       atterrissait au milieu de la page au lieu du haut. preventScroll évite le
-       même saut lors d'une réouverture au clic. */
-    function ouvrirGuide(options) {
-      guide.classList.add('ouverte');
-      if (!(options && options.sansFocus))
-        document.getElementById('guide-fermer').focus({ preventScroll: true });
+    /* ---------- v2.64 : accueil dans le volet ----------
+       Affiché au chargement, par le bouton « ? » et après « Effacer le point ».
+       Le focus n'est posé que si l'usager l'a demandé (« ? ») : au chargement,
+       le poser ferait défiler la page qui embarque la carte en iframe. */
+    function afficherAccueil(options) {
+      popup.classList.remove('terre', 'info', 'alerte', 'reduit');
+      btnReduire.setAttribute('aria-expanded', 'true');
+      barreResume.setAttribute('aria-expanded', 'true');
+      hint.textContent = '';
+      afficherEnvironnement(ACCUEIL_HTML, 'accueil');
+      reportBlock.style.display = 'none';
+      boatBlock.style.display = 'none';
+      popup.classList.add('visible', 'accueil');
+      popup.scrollTop = 0;
+      if (options && options.focus) envBlock.querySelector('.accueil-titre').focus({ preventScroll: true });
     }
-    function fermerGuide()  { guide.classList.remove('ouverte'); }
-    document.getElementById('guide-fermer').addEventListener('click', fermerGuide);
-    document.getElementById('guide-commencer').addEventListener('click', fermerGuide);
-    guide.addEventListener('click', e => { if (e.target === guide) fermerGuide(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerGuide(); });
 
     /* Le bouton « ? » qui rouvre ce guide est créé avec les autres boutons
        de carte (v2.52), à gauche de la recherche. */
@@ -2536,7 +2424,6 @@
     setTimeout(auRedimensionnement, 400);
     setTimeout(auRedimensionnement, 1500);
 
-    ouvrirGuide({ sansFocus: true });   // la carte s'ouvre sur ses explications, sans voler le focus
 
     /* ---------- Géométrie : cercle en mètres ---------- */
     function cercle(lon, lat, rayonM, pts = 72) {
@@ -3078,7 +2965,9 @@
       const nb = envBlock.querySelectorAll('.env-vig-item').length;
       const verdictNon = !!envBlock.querySelector('.env-verdict--non, .env-verdict--pro');
       let texte, classe = '';
-      if (popup.classList.contains('terre')) {
+      if (popup.classList.contains('accueil')) {
+        texte = ACCUEIL_TITRE; classe = 'rien';   // v2.64
+      } else if (popup.classList.contains('terre')) {
         texte = 'Vous êtes à terre'; classe = 'interdit';
       } else if (envBlock.classList.contains('env-rouge')) {
         // v2.48 : même libellé que le bandeau (décision de Nicolas, 19/11/2026).
@@ -4885,6 +4774,7 @@
       // détails — les laisser derrière une barre d'une ligne serait les cacher.
       // (arbitrage de Nicolas, 15/10/2026, après relecture UX)
       verifEnCours = true;
+      popup.classList.remove('accueil');   // v2.64 : une réponse remplace l'accueil
 
       // Le point précédent est effacé dès maintenant, AVANT le test terre / mer
       // (v2.54). Jusqu'ici, ce nettoyage venait après : un clic à terre sortait
@@ -4897,7 +4787,6 @@
       position = null;
       // v2.13 : tout nouveau clic remet les étapes 3 et 4 à zéro — l'ancien
       // emplacement n'est plus choisi, et ses coordonnées copiées ne valent plus.
-      copieFaite = false;
       reportBlock.style.display = 'none';
       masquerCoordonnees(null);   // v2.33
       majBoutonDN(null);          // v2.45
@@ -5196,7 +5085,6 @@
       proximiteComplete = false;
       replierAuto = true;
       clearTimeout(repliTimer);
-      copieFaite = false;
       copyBtn.textContent = 'Copier'; copyBtn.classList.remove('copied');
       copyZone.textContent = 'Copier'; copyZone.classList.remove('copied');
       reportBlock.style.display = 'none';
@@ -5204,7 +5092,7 @@
       majBoutonDN(null);          // v2.45
       boatBlock.style.display = 'none';
       afficherEnvironnement('', '');
-      popup.classList.remove('visible', 'info', 'alerte', 'terre');
+      popup.classList.remove('visible', 'info', 'alerte', 'terre', 'accueil');
       // v2.27 : le panneau repart déplié à la prochaine ouverture — l'état
       // réduit vaut pour l'emplacement qu'on vient d'abandonner, pas pour le
       // suivant. aria-expanded est remis à jour sans passer par reduirePopup(),
@@ -5215,10 +5103,16 @@
       verifEnCours = false;
       recalculer();
     }
-    document.getElementById('coords-fermer').addEventListener('click', fermerPopupCoordonnees);
+    // v2.64 : effacer le point ramène à l'accueil, le volet ne disparaît plus.
+    document.getElementById('coords-fermer').addEventListener('click', () => { fermerPopupCoordonnees(); afficherAccueil(); });
+    // La carte s'ouvre sur son accueil, sans voler le focus. Appel placé ici, après la
+    // déclaration de tout ce que la fonction lit (popup, boutons du volet).
+    afficherAccueil();
     document.addEventListener('keydown', e => {
       // v2.44 : dans une vue détail, Échap ramène d'abord à la synthèse.
-      if (e.key === 'Escape' && popup.classList.contains('visible')) fermerPopupCoordonnees();
+      if (e.key === 'Escape' && popup.classList.contains('visible') && !popup.classList.contains('accueil')) {
+        fermerPopupCoordonnees(); afficherAccueil();
+      }
     });
 
     /* v2.61 : état de la section « Mouillages voisins » pour le point courant.
@@ -5252,8 +5146,6 @@
         if (classe) popup.classList.add(classe);
         hint.innerHTML = html;
       };
-      majEtapes();
-
       const saisie = lireSaisieEvitage();
 
       if (!position || !formNavireRequis) {
@@ -5377,7 +5269,6 @@
     function brancherCopie(bouton, source, validerEtape) {
       bouton.addEventListener('click', () => {
         const marquerCopie = () => {
-          if (validerEtape) { copieFaite = true; majEtapes(); }
           bouton.textContent = 'Copié !'; bouton.classList.add('copied');
           setTimeout(() => { bouton.textContent = 'Copier'; bouton.classList.remove('copied'); }, 2000);
         };

@@ -116,6 +116,15 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **14/12/2026** — Livraison 4 de la refonte (v2.64) : l'accueil est dans
+  le volet, la fenêtre « 4 étapes » et ses coches disparaissent. Arbitrages
+  de Nicolas : **version courte** (un titre, trois phrases, textes validés) ;
+  pas de liste des départements dans l'accueil pour l'instant ; le **panneau
+  permanent à gauche attend un test utilisateur**. Piège : un volet toujours
+  ouvert recouvre ce qu'il y a dessous (sélecteur de territoires) — sur
+  ordinateur l'accueil a donc la hauteur de son texte. Reste à faire côté
+  démarches : relire le texte d'aide du formulaire de première demande, qui
+  décrit l'ancien écran.
 - **14/12/2026** — Livraison 3 de la refonte (v2.63) : zone portuaire, ZMEL
   et clic à terre répondent **dans le volet** (bandeau bleu pour port et
   ZMEL, rouge à terre), plus dans une fenêtre. Arbitrage de Nicolas :

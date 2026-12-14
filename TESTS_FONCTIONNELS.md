@@ -3490,3 +3490,36 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 *Dernière exécution : 8 déc. 2026, en local servi en HTTP (Chromium) — §29.1 à §29.4 : 25 OK, 0 échec. Harnais rejoués : tous au vert, sauf `test_interface_chromium.js` (§10.9bis « virgule ambiguë », et parfois §10.8) et `test_fond_recherche_chromium.js` (démarrage avant chargement du fond), instables avec le réseau ouvert : mêmes échecs constatés le même jour sur la version publiée précédente (3 passages sur 3 pour §10.9bis), donc sans lien avec la v2.58. Version publiée : vérifiée le 8 déc. 2026 (dcb42c4) — 94 zones chargées, statut ✓, plus de pastilles de ports ; clic dans le port de Douarnenez (`48.0990, -4.3250`) : « Zone portuaire : Port de Douarnenez » et la note Shom, couche cochée puis décochée ; console : seulement les 404 de tuiles hors emprise déjà documentés. Essai local sur le vrai flux le même jour : « Port de Brest » à `48.38, -4.47` ; à Saint-Tropez, l'ancienne position de pastille tombe à terre (pas de zone Shom).*
 
 *v2.59 — 8 déc. 2026, en local servi en HTTP (Chromium) : §29 à 28 OK, 0 échec (3 contrôles ajoutés). Autres harnais au vert, sauf §10.9bis (instabilité connue). Version publiée : vérifiée le 8 déc. 2026 (c8f5d3c) — « Informations portuaires » décochée, 94 zones ; clic à Concarneau (`47.873, -3.909`) : « Zone portuaire : Port de Concarneau », sans ligne « Information du Shom ».*
+
+## 30. Accueil dans le volet *(v2.64 ; remplace la fenêtre « 4 étapes »)*
+
+*Harnais : `test_accueil_chromium.js` (Playwright). Réseau coupé sauf LIMTM simulé (83). Dernière exécution : 14 déc. 2026, en local servi en HTTP (Chromium) — 22 OK, 0 échec.*
+
+> Les tests plus anciens de ce document qui parlent de la « modale d'accueil », du bouton « Commencer » ou des étapes cochées (`et-0`, `et-1`) décrivent les versions antérieures à la v2.64.
+
+### 30.1 Au chargement
+1. Aucune fenêtre ; le volet est ouvert sur l'accueil, titre « Où puis-je demander un mouillage ? ».
+2. Consigne, encadré ports et ZMEL (mots de l'ancienne étape 2), note pour le titulaire et l'instructeur.
+3. « Effacer le point » masqué, « Réduire » présent ; ni coordonnées, ni section voisins, ni bandeau, ni repère.
+4. Le focus n'est pas pris. Échap ne ferme rien.
+5. Ordinateur : le volet a la hauteur de son texte et laisse le bouton des territoires dégagé.
+
+### 30.2 Réduire
+1. La barre réduite porte le titre de l'accueil.
+
+### 30.3 Emplacement, puis retour
+1. Un emplacement remplace l'accueil (bandeau, « Effacer le point » visible, volet en pleine hauteur).
+2. « Effacer le point » retire le repère et ramène à l'accueil.
+3. « ? » depuis un volet réduit : accueil déplié, repère retiré, focus sur le titre.
+
+### 30.4 Vue « mouillage existant »
+1. `?vue=existant` : titre « Visualiser votre mouillage actuel », trois consignes.
+
+### 30.5 Téléphone et carte embarquée
+1. 390 × 844 : accueil dans le volet du bas, 60 % de l'écran au plus, pas de débordement, recherche et boutons de carte cliquables.
+2. `?embed` : accueil dans le volet, focus non pris, page non défilée.
+
+### 30.6 Non couvert — à vérifier en réel
+1. Version publiée : accueil au chargement, premier clic en mer, « Effacer le point ».
+2. Page du site qui embarque la carte : pas de saut de page à l'arrivée.
+3. Lecture par un lecteur d'écran ; test utilisateur d'un plaisancier novice sur téléphone, sans fenêtre d'accueil.

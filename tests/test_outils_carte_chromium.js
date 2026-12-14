@@ -56,7 +56,8 @@ const IDS = ['guide-rouvrir','btn-fond','btn-couches','btn-plein-ecran','btn-zoo
    res.popup = p.classList.contains('visible') ? R(p) : null;
    res.recherche = R(document.querySelector('.cartefacile-ctrl-search'));
    res.echelle = R(document.querySelector('.maplibregl-ctrl-scale'));
-   res.guideOuvert = document.getElementById('guide').classList.contains('ouverte');
+   res.guideOuvert = p.classList.contains('accueil') && !document.getElementById('guide');   // v2.64 : l'accueil est dans le volet
+   res.focusAccueil = !!document.activeElement && document.activeElement.classList.contains('accueil-titre');
    res.panneaux = Object.fromEntries(['fond-panel','layer-panel','territoires-panel'].map(id => { const e = document.getElementById(id); return [id, e.hidden ? null : R(e)]; }));
    res.anciens = { geoloc: !!document.querySelector('.maplibregl-ctrl-geolocate'), boussole: !!document.querySelector('.maplibregl-ctrl-compass'),
                    zoomMapLibre: !!document.querySelector('.maplibregl-ctrl-zoom-in'), colonne: !!document.getElementById('panels-droite') };
@@ -126,7 +127,7 @@ const IDS = ['guide-rouvrir','btn-fond','btn-couches','btn-plein-ecran','btn-zoo
  chk('second clic : sortie du plein écran', await page.evaluate(()=>!document.fullscreenElement));
  await page.click('#guide-rouvrir'); await page.waitForTimeout(400);
  s = await etat();
- chk('« ? » rouvre le guide', s.guideOuvert);
+ chk('« ? » ramène à l\'accueil dans le volet, focus sur son titre (v2.64)', s.guideOuvert && s.focusAccueil);
  await page.evaluate(()=>{const g=document.getElementById('guide-fermer');if(g)g.click();}); await page.waitForTimeout(300);
 
  console.log('--- §24.4  Sélecteur de territoires ---');

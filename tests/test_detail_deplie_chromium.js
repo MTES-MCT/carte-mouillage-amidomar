@@ -91,7 +91,7 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  chk('le détail porte l\'étiquette du point', await page.evaluate(()=>/Espèce protégée/.test(document.querySelector('.env-vigilance .env-detail-bloc').textContent)));
  await page.screenshot({path:'/tmp/amidomar_deplie_environnement.png'});
  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
- chk('Échap efface le point, comme partout ailleurs dans le panneau', await page.evaluate(()=>!document.getElementById('coords-popup').classList.contains('visible')));
+ chk('Échap efface le point et ramène à l\'accueil (v2.64)', await page.evaluate(()=>document.getElementById('coords-popup').classList.contains('accueil') && !document.querySelector('.maplibregl-marker')));
 
  console.log('--- §22.5  Lien du bandeau et nouveau clic ---');
  await aller('43.045, 6.155');
