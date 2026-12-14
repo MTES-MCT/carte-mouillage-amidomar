@@ -116,6 +116,14 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **14/12/2026** — v2.67 : zones autorisées en **hachures Bleu France**
+  (décision de Nicolas, après démonstration ; renverse l'aplat orange).
+  Sa question de départ : garder assez de contraste pour une version
+  accessible. Principe retenu : le contraste se règle par la **forme du
+  tracé** (hachures, trait foncé doublé de blanc), aucune teinte seule ne
+  tenant à la fois sur la photo et sur le plan. Fond par défaut : la photo
+  reste. Les autres couches (ZMEL, cultures marines, zones portuaires) ont
+  le même défaut de contraste sur la photo : non traité, à proposer.
 - **14/12/2026** — Livraison 6 de la refonte (v2.66), réduite au repère,
   qui prend la couleur de la réponse. Nicolas a demandé à **voir avant de
   valider** : une démonstration dans le navigateur intégré, sur la carte en

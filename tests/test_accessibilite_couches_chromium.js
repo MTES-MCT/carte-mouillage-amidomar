@@ -46,20 +46,22 @@ const DESSUS = ['aot-cercles-fill','aot-cercles-line','aot-points-c',
     sous: map.getStyle().layers.findIndex(l => l.id === 'zones_aot-halo') + 1 ===
           map.getStyle().layers.findIndex(l => l.id === 'zones_aot-line'),
     contour: JSON.stringify(map.getPaintProperty('zones_aot-line', 'line-color')) }));
-  chk('couche zones_aot-halo blanche, 3,5 px', z.halo === '#ffffff' && z.w === 3.5, z.halo + ' ' + z.w);
+  chk('couche zones_aot-halo blanche, 5 px, opaque (v2.67 ; avant : 3,5 px à 80 %)', z.halo === '#ffffff' && z.w === 5 && await page.evaluate(()=>map.getPaintProperty('zones_aot-halo','line-opacity')) === 1, z.halo + ' ' + z.w);
   chk('liseré juste sous le contour', z.sous);
-  chk('contour orange #b34000 conservé (gris pour les professionnels)', z.contour.includes('#b34000') && z.contour.includes('#6a6a6a'));
+  chk('contour Bleu France #000091, 2 px (gris pour les professionnels) — v2.67, avant : orange #b34000', z.contour.includes('#000091') && !z.contour.includes('#b34000') && z.contour.includes('#6a6a6a') && await page.evaluate(()=>map.getPaintProperty('zones_aot-line','line-width')) === 2);
 
   console.log('--- §25.3  ZMEL hachurées ---');
   const h = await page.evaluate(() => ({
     pat: map.getPaintProperty('zmel-fill', 'fill-pattern'), img: map.hasImage('hachure-zmel'),
     ligne: map.getPaintProperty('zmel-line', 'line-color'),
     legende: !!document.querySelector('#layer-panel svg pattern[id="hach-zmel"]'),
-    autres: map.getPaintProperty('zones_aot-fill', 'fill-pattern') }));
+    autres: JSON.stringify(map.getPaintProperty('zones_aot-fill', 'fill-pattern')), imgZ: map.hasImage('hachure-zones_aot') && map.hasImage('hachure-zones_aot-pro'),
+    legendeZ: (document.querySelector('#layer-panel svg pattern[id="hach-zones_aot"] line')||{getAttribute(){return ''}}).getAttribute('stroke') }));
   chk('zmel-fill en motif hachure-zmel, image chargée', h.pat === 'hachure-zmel' && h.img, h.pat);
   chk('contour ZMEL plein #f9a825 conservé', h.ligne === '#f9a825');
   chk('vignette de légende ZMEL hachurée', h.legende);
-  chk('zones AOT restent en aplat (pas de motif)', h.autres === undefined, String(h.autres));
+  chk('v2.67 : zones AOT hachurées — motif Bleu France, motif gris pour les professionnels, images chargées', /hachure-zones_aot-pro/.test(h.autres) && /"hachure-zones_aot"/.test(h.autres) && /professionnels/.test(h.autres) && h.imgZ, h.autres);
+  chk('v2.67 : vignette de légende des zones AOT hachurée en Bleu France', h.legendeZ === '#000091', h.legendeZ);
 
   console.log('--- §25.4  Cercle du plaisancier : tirets en cas de chevauchement ---');
   const c = await page.evaluate(async () => {
@@ -89,10 +91,11 @@ const DESSUS = ['aot-cercles-fill','aot-cercles-line','aot-points-c',
   await page.waitForTimeout(2500);
   const apres = await page.evaluate(() => { const ids = map.getStyle().layers.map(l => l.id);
     return { fin: ids.slice(-6), halo: ids.includes('zones_aot-halo'), pat: map.getPaintProperty('zmel-fill', 'fill-pattern'),
-             img: map.hasImage('hachure-zmel') }; });
+             img: map.hasImage('hachure-zmel'), imgZ: map.hasImage('hachure-zones_aot') && map.hasImage('hachure-zones_aot-pro') }; });
   chk('Simple : couches de travail toujours dessus', JSON.stringify(apres.fin) === JSON.stringify(DESSUS), apres.fin.join(','));
   chk('Simple : liseré des zones AOT présent', apres.halo);
   chk('Simple : hachures ZMEL toujours là (motif et image)', apres.pat === 'hachure-zmel' && apres.img);
+  chk('Simple : hachures des zones AOT toujours là (images)', apres.imgZ);
 
   chk('aucune pageerror', pe.length === 0, pe.join(' | '));
   console.log('RESULTAT §25 (Chromium) : ' + ok + ' OK, ' + ko + ' ECHEC');

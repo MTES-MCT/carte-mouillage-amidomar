@@ -1279,13 +1279,17 @@
         note:"Cadastre conchylicole des DDTM, en WFS et WMS sur GéoIDE : Finistère (1 406 parcelles, juin 2026), Ille-et-Vilaine (2 194, mars 2024), Charente-Maritime (13 391 surfaciques et 1 254 linéaires, février 2023). Une parcelle au point cliqué interdit le mouillage. Pas de flux exploitable ailleurs : Manche (WFS en panne), Morbihan, Vendée, Loire-Atlantique, Gironde (fichier à télécharger seulement)." },
 
       { groupe:'Usages de la mer',
-        id:'zones_aot', label:'Zones de mouillage autorisées (AOT)', couleur:'#b34000',
-        picto:'polygone', lisere:true, statut:'local',
+        // v2.67 : hachures Bleu France sur fond blanc translucide, contour doublé
+        // d'un liseré blanc opaque (avant : aplat orange, couleur de « l'attention »,
+        // sous le contraste de 3:1 sur la photo aérienne).
+        id:'zones_aot', label:'Zones de mouillage autorisées (AOT)', couleur:'#000091',
+        picto:'polygone', lisere:true, hachure:true, hachureFond:true, statut:'local',
         geojson:'data/zones-aot.geojson', visible:true,
         // v2.33 : une zone réservée uniquement aux professionnels (propriété
         // `public` = 'professionnels') est dessinée en gris — elle existe, mais
-        // pas pour ce public. Les autres gardent l'orange des règles locales.
-        couleurExpr:['case', ['==', ['get','public'], 'professionnels'], '#6a6a6a', '#b34000'],
+        // pas pour ce public. Les autres sont en Bleu France (v2.67 ; avant : orange).
+        couleurExpr:['case', ['==', ['get','public'], 'professionnels'], '#6a6a6a', '#000091'],
+        couleurPro:'#6a6a6a',
         attribution:'DDTM du Var / SML-BLO, cartes n°1 à 52, octobre 2022 – mai 2023 ; DDTM du Morbihan, couche SIG des zones de mouillage individuel, 2026',
         note:"Zones où une AOT de mouillage individuel reste délivrable. Var : 57 zones sur 16 communes, de Bandol à Saint-Raphaël (cartes n°1 à 26 et 31 à 52 de la DDTM 83, relevées à la main sur PDF, à faire confirmer par elle ; cartes n°23 à 25 et 27 à 30 non transmises). Morbihan : 8 zones sur 4 communes (Lorient, Lanester, Riantec, Hœdic), importées de la couche SIG de la DDTM 56 (v2.38) et réduites le 20 nov. 2026 sur ses réponses (v2.50). Orange : zone ouverte à tous ; gris : zone réservée uniquement aux professionnels. Même teinte orange que la carte « Règles locales » du popup : c'est la même nature d'information, ce que l'administration autorise." },
 
@@ -2677,6 +2681,22 @@
             /* v2.53 : les ZMEL sont hachurées (motif dessiné ici, sans fichier
                image) : en aplat orange, elles se confondaient avec les aires
                marines protégées et Natura 2000. Contour plein inchangé. */
+            /* v2.67 : variante « hachureFond » (zones AOT) — traits plus épais sur
+               un fond blanc translucide, pour rester lisible sur la mer sombre de
+               la photo comme sur le plan ; une seconde image, grise, pour les
+               zones réservées aux professionnels. */
+            if (c.hachure && c.hachureFond && !map.hasImage('hachure-' + c.id)) {
+              const motif = col => {
+                const n = 16, cv = document.createElement('canvas'); cv.width = cv.height = n;
+                const g = cv.getContext('2d');
+                g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(0,0,n,n);
+                g.strokeStyle = col; g.lineWidth = 3; g.lineCap = 'square';
+                [-n, 0, n].forEach(o => { g.beginPath(); g.moveTo(o,n); g.lineTo(o+n,0); g.stroke(); });
+                return g.getImageData(0,0,n,n);
+              };
+              map.addImage('hachure-' + c.id, motif(c.couleur), { pixelRatio:2 });
+              if (c.couleurPro) map.addImage('hachure-' + c.id + '-pro', motif(c.couleurPro), { pixelRatio:2 });
+            }
             if (c.hachure && !map.hasImage('hachure-' + c.id)) {
               const cv = document.createElement('canvas'); cv.width = cv.height = 8;
               const g = cv.getContext('2d'); g.strokeStyle = c.couleur; g.lineWidth = 2;
@@ -2686,17 +2706,20 @@
             }
             map.addLayer({ id:c.id+'-fill', type:'fill', source:c.id,
               layout:{ visibility: c.visible ? 'visible':'none' },
-              paint: c.hachure ? { 'fill-pattern':'hachure-' + c.id }
+              paint: c.hachure ? { 'fill-pattern': c.couleurPro
+                                     ? ['case', ['==', ['get','public'], 'professionnels'], 'hachure-' + c.id + '-pro', 'hachure-' + c.id]
+                                     : 'hachure-' + c.id }
                                : { 'fill-color':c.couleurExpr || c.couleur, 'fill-opacity':c.opacite || 0.35 } });
             /* v2.53 : liseré blanc sous le contour (zones AOT) — l'orange seul
-               n'atteignait pas le contraste de 3:1 sur la mer sombre (WCAG 1.4.11). */
+               n'atteignait pas le contraste de 3:1 sur la mer sombre (WCAG 1.4.11).
+               v2.67 : liseré opaque et plus large (5 px), contour Bleu France de 2 px. */
             if (c.lisere)
               map.addLayer({ id:c.id+'-halo', type:'line', source:c.id,
                 layout:{ visibility: c.visible ? 'visible':'none' },
-                paint:{ 'line-color':'#ffffff', 'line-width':3.5, 'line-opacity':0.8 } });
+                paint:{ 'line-color':'#ffffff', 'line-width':5, 'line-opacity':1 } });
             map.addLayer({ id:c.id+'-line', type:'line', source:c.id,
               layout:{ visibility: c.visible ? 'visible':'none' },
-              paint:{ 'line-color':c.couleurExpr || c.couleur, 'line-width':1.5 } });
+              paint:{ 'line-color':c.couleurExpr || c.couleur, 'line-width': c.lisere ? 2 : 1.5 } });
             st.textContent = vide ? '○' : (secours ? '≈' : '✓');
             st.className = 'layer-status ' + (vide ? 'st-wait' : 'st-ok');
             st.title = vide ? 'Fichier présent mais vide — à compléter'
