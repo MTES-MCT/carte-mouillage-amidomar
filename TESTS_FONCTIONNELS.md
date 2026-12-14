@@ -3558,5 +3558,5 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 4. « Effacer le point » retire le repère ; le suivant prend la couleur de sa réponse.
 
 ### Non couvert — à vérifier en réel
-1. Lisibilité du repère vert et du repère gris sur la photo aérienne (les harnais tournent sans fond de carte).
+1. **Vérifié en réel sur la version publiée** — 14 déc. 2026, https://mtes-mct.github.io/carte-mouillage-amidomar/, navigateur intégré de l'app Claude : `43.045, 6.155` → bandeau rouge « Nouvelle demande d'autorisation impossible dans cette zone », repère rouge `#ce0500` ; `43.2678, 6.6228` → bandeau vert, repère vert `#18753c`, lisible sur la photo aérienne. Aucune erreur JavaScript. Le repère gris (une à deux secondes pendant la vérification) n'a pas été regardé à l'œil sur la photo. Série complète rejouée avant publication : au vert, hors un contrôle de l'instable connu `test_interface_chromium.js`.
 2. Bandeau réservé aux professionnels (gris foncé) : même code, non rejoué.
