@@ -3543,5 +3543,5 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 1. Ligne « Sur la carte : Zones portuaires » / « Sur la carte : ZMEL » avec la pastille (harnais §23 et §27).
 
 ### 31.4 Non couvert — à vérifier en réel
-1. Affichage réel de la couche sur la carte après le clic (les harnais tournent sans fond de carte).
+1. **Vérifié en réel sur la version publiée** — 14 déc. 2026, https://mtes-mct.github.io/carte-mouillage-amidomar/, navigateur intégré de l'app Claude, point `43.045, 6.155` : pastilles sur « Zone autorisée », « Site Natura 2000 » (deux pastilles) et « Mouillages voisins », aucun lien tant que les couches sont cochées ; couche Natura 2000 habitats décochée dans le panneau Couches → le lien « Afficher sur la carte » apparaît sur la ligne, compteur à 8 ; clic sur le lien → case recochée, calque de nouveau visible sur la carte, compteur à 9, lien disparu. Aucune erreur JavaScript. Ce jour-là, le service réel ne signalait pas d'herbier à ce point : le lien sur une couche décochée par défaut n'a été vu que dans le harnais. Série complète rejouée avant publication : au vert, hors les deux instables connus (`test_interface_chromium.js`, `test_fond_recherche_chromium.js`).
 2. Pastilles Natura 2000, maërl, coralligène, arrêté de biotope, cultures marines : même code que l'herbier, non rejouées une à une.
