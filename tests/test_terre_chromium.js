@@ -51,7 +51,9 @@ let numdep = '83';
             masqueTexte: document.getElementById('report-masque').textContent,
             etape0: (document.getElementById('et-0')||{}).className || '',
             cercle: src && src._data && src._data.features ? src._data.features.length : -1,
-            hint: hint.textContent,
+            // v2.63 : le message est un bandeau rouge du volet (titre + phrase), plus la ligne #coords-hint.
+            hint: [...document.querySelectorAll('#env-block .env-verdict--non .env-verdict-titre, #env-block .env-verdict--non .env-verdict-texte')].map(x=>x.textContent).join(' '),
+            ligne: hint.textContent,
             terre: document.getElementById('coords-popup').classList.contains('terre') };
  });
  // Clic « à terre » : on garde le vrai geste (clic souris sur la carte, donc le
@@ -71,6 +73,7 @@ let numdep = '83';
  await clicATerre();
  s = await etat();
  chk('à terre : message « vous êtes à terre »', s.terre && s.hint === A_TERRE, s.hint);
+ chk('à terre : bandeau rouge, l\'ancienne ligne de texte est vide (v2.63)', s.ligne === '', s.ligne);
  chk('à terre : plus aucun repère sur la carte', s.marqueurs === 0, s.marqueurs + ' repère(s)');
  chk('à terre : plus de position retenue', s.position === null, JSON.stringify(s.position));
  chk('à terre : pas de coordonnées', !s.report);

@@ -116,6 +116,13 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **14/12/2026** — Livraison 3 de la refonte (v2.63) : zone portuaire, ZMEL
+  et clic à terre répondent **dans le volet** (bandeau bleu pour port et
+  ZMEL, rouge à terre), plus dans une fenêtre. Arbitrage de Nicolas :
+  **version simple** — bandeau, texte, note, sans les quatre sections —
+  parce que la demande n'y relève pas de la DDTM. Principe à retenir : ne
+  pas afficher une ligne de vérification là où la carte ne vérifie rien.
+  Les repères de couleur de la maquette attendent la livraison « styles ».
 - **14/12/2026** — Refonte de la carte engagée, en six livraisons validées une
   à une (maquette dans l'artefact « Refonte carte AMIDOMAR »). Principe posé
   par Nicolas le 10/12 : lecture la plus simple possible pour l'instructeur

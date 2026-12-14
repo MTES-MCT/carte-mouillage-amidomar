@@ -47,10 +47,19 @@ async function ouvrir(b, shomOk, etel) {
 // Clic carte : le même chemin que map.on('click').
 const cliquer=(page,x,y)=>page.evaluate(async ([x,y])=>{
   fermerModale(); await traiterPointCarte({lng:x,lat:y}, map.project([x,y]));
-  return { ouverte: document.getElementById('modale').classList.contains('ouverte'),
-           titre: document.getElementById('modale-titre').textContent,
-           texte: document.getElementById('modale-texte').innerHTML,
-           note: document.getElementById('modale-note').textContent,
+  // v2.63 : la réponse est dans le volet (bandeau bleu), plus dans une fenêtre.
+  const e=document.getElementById('env-block'), v=e.querySelector('.env-verdict--info'), p=document.getElementById('coords-popup');
+  const vis=el=>!!el && el.offsetParent!==null;
+  return { ouverte: p.classList.contains('visible') && vis(v),
+           fenetre: document.getElementById('modale').classList.contains('ouverte'),
+           titre: v ? v.querySelector('.env-verdict-titre').textContent : '',
+           sous: v ? v.querySelector('.env-verdict-texte').textContent : '',
+           texte: (e.querySelector('.env-zone-texte')||{}).innerHTML || '',
+           note: (e.querySelector('.env-zone-note')||{}).textContent || '',
+           sections: [...e.querySelectorAll('h2.popup-section')].filter(vis).length,   // visibles : le bloc « voisins », masqué, vit dans #env-block
+           report: vis(document.getElementById('report-block')),
+           reduit: p.classList.contains('reduit'),
+           resume: (document.querySelector('#coords-resume .coords-resume-compte')||{}).textContent || '',
            repere: !!marker };
 },[x,y]);
 
@@ -97,11 +106,16 @@ const cliquer=(page,x,y)=>page.evaluate(async ([x,y])=>{
 
   console.log('--- §29.2  Clic dans une zone portuaire ---');
   let m=await cliquer(page,PORT_X,PORT_Y);
-  chk('fenêtre ouverte, titre « Zone portuaire : Port de Douarnenez » (nom français)', m.ouverte && m.titre==='Zone portuaire : Port de Douarnenez', m.titre);
+  chk('réponse dans le volet, titre « Zone portuaire : Port de Douarnenez » (nom français)', m.ouverte && m.titre==='Zone portuaire : Port de Douarnenez', m.titre);
+  chk('v2.63 : bandeau bleu, sous-titre « auprès du gestionnaire du port », aucune fenêtre', m.sous==='Ici, la demande se fait auprès du gestionnaire du port.' && !m.fenetre, m.sous);
+  chk('v2.63 : version simple — ni sections, ni coordonnées à copier', m.sections===0 && !m.report, JSON.stringify({sections:m.sections,report:m.report}));
+  await page.evaluate(()=>document.getElementById('coords-reduire').click()); await page.waitForTimeout(200);
+  chk('v2.63 : barre réduite « Zone portuaire »', await page.evaluate(()=>document.querySelector('#coords-resume .coords-resume-compte').textContent)==='Zone portuaire');
   chk('texte : capitainerie et DDTM, sans la phrase sur l\'ancre', /dépend du gestionnaire du port/.test(m.texte) && /capitainerie du\s+port ou de la DDTM/.test(m.texte) && !/ancre/.test(m.texte), m.texte);
   chk('note : Shom, 2021, Licence Ouverte, ni capacité ni contact', /Shom, 2021, Informations portuaires, Licence Ouverte/.test(m.note) && /ni capacité d'accueil ni contact/.test(m.note), m.note);
   chk('aucun repère posé', !m.repere);
   m=await cliquer(page,ANON_X,ANON_Y);
+  chk('v2.63 : une nouvelle réponse redéplie le volet réduit', m.ouverte && !m.reduit);
   chk('zone sans nom : titre « Zone portuaire »', m.titre==='Zone portuaire', m.titre);
   chk('information du Shom ajoutée, HTML neutralisé', /Information du Shom : Limite du port &lt;b&gt;de&lt;\/b&gt; Larvor/.test(m.texte), m.texte);
 
@@ -111,7 +125,7 @@ const cliquer=(page,x,y)=>page.evaluate(async ([x,y])=>{
 
   console.log('--- §29.3  Priorité et couche décochée ---');
   m=await cliquer(page,etel[0],etel[1]);
-  chk('ZMEL dans une zone portuaire : la fenêtre ZMEL l\'emporte', /^Zone de mouillages et d’équipements légers : Etel - Le Pradic/.test(m.titre), m.titre);
+  chk('ZMEL dans une zone portuaire : la réponse ZMEL l\'emporte', /^Zone de mouillages et d’équipements légers : Etel - Le Pradic/.test(m.titre), m.titre);
   await page.evaluate(()=>{ for (const id of ['tg-zonesport','tg-zmel']) { const cb=document.getElementById(id); if (cb.checked) cb.click(); } });
   const vis=await page.evaluate(()=>[map.getLayoutProperty('zonesport-fill','visibility'),map.getLayoutProperty('zmel-fill','visibility')]);
   chk('les deux couches sont bien masquées', vis[0]==='none' && vis[1]==='none', vis.join(','));

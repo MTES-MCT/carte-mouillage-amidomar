@@ -23,12 +23,16 @@ let ok=0,ko=0; const chk=(l,c,d)=>{c?ok++:ko++;console.log((c?'OK   ':'ECHEC')+'
  const r = await page.evaluate(async () => {
    const d = await (await fetch('data/zmel.geojson')).json();
    const etel = d.features.find(f => f.properties.nom_zmel === 'Etel' && f.properties.lieu_dit_s === 'Le Pradic');
-   const lire = () => ({ titre: document.getElementById('modale-titre').textContent,
-                         texte: document.getElementById('modale-texte').textContent,
-                         note: document.getElementById('modale-note').textContent });
-   modaleZmel(etel.properties); const reel = lire();
-   modaleZmel({ nom_zmel:'Ancienne', lieu_dit_s:'Anse', commune:'Quelque part', nb_postes_:'7' }); const ancien = lire();
-   modaleZmel({ nom_zmel:'Sans capacité', commune:'Ailleurs', nb_postes_:null }); const sans = lire();
+   // v2.63 : la ZMEL répond dans le volet ; on lit ce que le volet affiche (repondreZone).
+   const lire = z => { repondreZone(infosZmel(z)); const e=document.getElementById('env-block');
+     return { titre: e.querySelector('.env-verdict--info .env-verdict-titre').textContent,
+              sous: e.querySelector('.env-verdict--info .env-verdict-texte').textContent,
+              texte: e.querySelector('.env-zone-texte').textContent,
+              note: e.querySelector('.env-zone-note').textContent,
+              fenetre: document.getElementById('modale').classList.contains('ouverte') }; };
+   const reel = lire(etel.properties);
+   const ancien = lire({ nom_zmel:'Ancienne', lieu_dit_s:'Anse', commune:'Quelque part', nb_postes_:'7' });
+   const sans = lire({ nom_zmel:'Sans capacité', commune:'Ailleurs', nb_postes_:null });
    return { n: d.features.length, src: !!map.getSource('zmel'), fill: !!map.getLayer('zmel-fill'), line: !!map.getLayer('zmel-line'),
             reel, ancien, sans };
  });
@@ -36,6 +40,7 @@ let ok=0,ko=0; const chk=(l,c,d)=>{c?ok++:ko++;console.log((c?'OK   ':'ECHEC')+'
  chk('source et couches zmel / zmel-fill / zmel-line présentes', r.src && r.fill && r.line);
  chk('vraie ZMEL (Étel) : titre « …: Etel - Le Pradic » (commune = nom, omise)', /: Etel - Le Pradic$/.test(r.reel.titre), r.reel.titre);
  chk('vraie ZMEL (Étel, postes « Non renseigné ») : pas de ligne capacité (v2.57)', !/Capacité d'accueil/.test(r.reel.texte), r.reel.texte.slice(-160));
+ chk('v2.63 : réponse dans le volet, bandeau bleu, sous-titre « auprès du gestionnaire de la zone », pas de fenêtre', r.reel.sous === 'Ici, la demande se fait auprès du gestionnaire de la zone.' && !r.reel.fenetre, r.reel.sous);
  chk('note : « Cerema / Géolittoral, millésime 2026 »', /Cerema \/ Géolittoral, millésime 2026/.test(r.reel.note), r.reel.note);
  chk('schéma des fichiers publiés : lieu-dit et capacité 7 lus', /: Ancienne - Anse - Quelque part$/.test(r.ancien.titre) && /Capacité d'accueil : 7 navires\./.test(r.ancien.texte), r.ancien.titre);
  chk('capacité absente : pas de ligne « Capacité d\'accueil »', !/Capacité d'accueil/.test(r.sans.texte));

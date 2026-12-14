@@ -3412,7 +3412,9 @@ qui est dessiné en son centre (rien par-dessus). Réécrit pour la v2.52 (37 v�
 
 ---
 
-## 26. Un clic à terre efface le point précédent *(v2.54)*
+## 26. Un clic à terre efface le point précédent *(v2.54 ; bandeau rouge v2.63)*
+
+> **v2.63** — le message « Attention, vous êtes à terre. » / « Positionnez votre mouillage sur une étendue d'eau. » est lu dans le **bandeau rouge** du volet (`.env-verdict--non`), et la ligne `#coords-hint` doit être vide. *Dernière exécution : 14 déc. 2026, Chromium en local — 14 OK, 0 échec.*
 
 *Pourquoi ce test : jusqu'à la v2.53, la branche « à terre » sortait avant la
 remise à zéro du point précédent — repère, cercle, phrase de masquage et coches
@@ -3436,7 +3438,9 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 - Le vrai verdict « à terre » (fond de carte et Shom réels) : vérifié en réel à Riantec — Stervins (voir « Dernière exécution »).
 - L'estran reconnu par le Shom comme domaine maritime : chemin inchangé, couvert par les tests réels du §10.
 
-## 27. ZMEL au millésime 2026 de Géolittoral *(v2.56)*
+## 27. ZMEL au millésime 2026 de Géolittoral *(v2.56 ; réponse dans le volet v2.63)*
+
+> **v2.63** — le harnais lit la réponse dans le volet (`repondreZone(infosZmel(…))`) : bandeau bleu, sous-titre « Ici, la demande se fait auprès du gestionnaire de la zone. », aucune fenêtre ouverte ; titre, capacité et note inchangés. *Dernière exécution : 14 déc. 2026 — 9 OK, 0 échec.*
 
 1. `data/zmel.geojson` : 701 features, toutes dans l'emprise métropole + Antilles, en degrés ; mêmes champs que le jeu précédent ; identique à `data/zmel-reel.geojson` ; aucune adresse e-mail dans les attributs.
 2. Carte servie en HTTP : la couche `zmel` charge les 701 contours (pas le jeu `SECOURS`) ; hachures conservées ; une ZMEL de Loire-Atlantique et une des Antilles sont dessinées.
@@ -3464,6 +3468,7 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 4. Plus de source ni de couche `ports-pts`, plus de `modalePort` ni de `portsData`.
 
 ### 29.2 Clic dans une zone portuaire
+> **v2.63** — là où les points ci-dessous disent « fenêtre », lire « volet ». Contrôles ajoutés : bandeau bleu et sous-titre « Ici, la demande se fait auprès du gestionnaire du port. », aucune fenêtre ; ni section ni coordonnées à copier ; barre réduite « Zone portuaire » ; une nouvelle réponse redéplie le volet réduit. *Dernière exécution : 14 déc. 2026 — §29 à 32 OK, 0 échec.*
 1. Zone nommée : fenêtre « Zone portuaire : Port de Douarnenez » (nom français `nobjnm` préféré à `objnam`), texte « …dépend du gestionnaire du port (capitainerie)… » et « …auprès de la capitainerie du port ou de la DDTM… », **sans** la phrase sur l'ancre ; note « Limites de port : Shom, 2021, Informations portuaires, Licence Ouverte. Le Shom ne diffuse ni capacité d'accueil ni contact. » ; aucun repère.
 2. Zone sans nom : titre « Zone portuaire » ; « Information du Shom : … » ajoutée, HTML échappé.
 3. *(v2.59)* Zone sans nom dont la note est « Limite du port de Concarneau » : titre « Zone portuaire : Port de Concarneau », pas de ligne « Information du Shom ».

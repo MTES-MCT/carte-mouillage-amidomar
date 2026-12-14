@@ -398,6 +398,12 @@
       #env-block .env-verdict--non, #env-block .env-verdict--pro {
         --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm0-11.4L9.2 7.8 7.8 9.2l2.8 2.8-2.8 2.8 1.4 1.4 2.8-2.8 2.8 2.8 1.4-1.4-2.8-2.8 2.8-2.8-1.4-1.4L12 10.6Z'/%3E%3C/svg%3E"); }
       #env-block .env-verdict--non { background:#ce0500; }
+      /* v2.63 : réponse « zone portuaire » / « ZMEL » — information, pas refus. */
+      #env-block .env-verdict--info { background:#0063cb;
+        --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm-1-11v6h2v-6h-2Zm0-4v2h2V7h-2Z'/%3E%3C/svg%3E"); }
+      #env-block .env-zone-texte { margin:10px 0 0; font-size:13.5px; line-height:1.55; color:#1e1e1e; }
+      #env-block .env-zone-texte strong { color:#18753c; }
+      #env-block .env-zone-note { margin:12px 0 0; font-size:11px; color:#666; font-style:italic; }
       #env-block .env-verdict--pro { background:#3a3a3a; }
       #env-block .env-verdict--neutre { background:#f6f6f6; color:#161616; border:1px solid #929292;
         --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm-1-11v6h2v-6h-2Zm0-4v2h2V7h-2Z'/%3E%3C/svg%3E"); }
@@ -2814,7 +2820,7 @@
             p.appendChild(bulle);
             const ouvrir = ev => {
               ev.preventDefault(); ev.stopPropagation();
-              modaleZmel(null);
+              const i = infosZmel(null); ouvrirModale(i.titre, i.texte, i.note);   // v2.63 : seule fenêtre restante
             };
             p.addEventListener('click', ouvrir);
             p.addEventListener('keydown', ev => { if (ev.key==='Enter'||ev.key===' ') ouvrir(ev); });
@@ -2884,7 +2890,7 @@
        une information du Shom en français, ajoutée telle quelle.
        v2.59 : sans nom, une note « Limite du port de X » (Concarneau, Larvor)
        donne le titre « Port de X », et n'est alors pas répétée dessous. */
-    function modaleZonePort(z) {
+    function infosZonePort(z) {
       let nom = z && (z.nobjnm || z.objnam);
       let ninfom = z && z.ninfom;
       const limite = !nom && ninfom && /^Limite du port d(e |')(.+?)\.?$/.exec(String(ninfom).trim());
@@ -2892,16 +2898,17 @@
       // Texte d'un service tiers inséré dans du HTML : échappé.
       const info = ninfom ? '<br><br>Information du Shom : '
         + String(ninfom).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])) : '';
-      ouvrirModale(nom ? `Zone portuaire : ${nom}` : 'Zone portuaire',
-        `Vous êtes dans une zone portuaire qui dépend du gestionnaire du port
+      return { titre: nom ? `Zone portuaire : ${nom}` : 'Zone portuaire',
+        sousTitre: 'Ici, la demande se fait auprès du gestionnaire du port.', resume: 'Zone portuaire',
+        texte: `Vous êtes dans une zone portuaire qui dépend du gestionnaire du port
          (capitainerie). Un mouillage en port est une excellente option pour
          préserver les écosystèmes marins.<br><br>
          Renseignez-vous sur les places disponibles auprès de la capitainerie du
          port ou de la DDTM de votre département.${info}`,
-        "Limites de port : Shom, 2021, Informations portuaires, Licence Ouverte. "
-        + "Le Shom ne diffuse ni capacité d'accueil ni contact.");
+        note: "Limites de port : Shom, 2021, Informations portuaires, Licence Ouverte. "
+        + "Le Shom ne diffuse ni capacité d'accueil ni contact." };
     }
-    function modaleZmel(z) {
+    function infosZmel(z) {
       // Noms de champs des vraies ZMEL (Cerema/CACEM, v2.9) : nom_zmel, lieu_dit_s,
       // commune, nb_postes_ (nombre total de postes, en texte dans la donnée source).
       // Repli sur nom/commune/nb_postes pour l'ancien fichier fictif data/zmel.geojson,
@@ -2925,14 +2932,35 @@
            <a href="mailto:${z.mailto}">${z.mailto}</a>.`
         : `<br><br>Renseignez-vous sur les places disponibles auprès de son gestionnaire
            ou de la DDTM de votre département.`;
-      ouvrirModale(`Zone de mouillages et d’équipements légers : ${titre}`,
-        `Vous êtes sur une ZMEL qui dépend de la commune ou du
+      return { titre: `Zone de mouillages et d’équipements légers : ${titre}`,
+        sousTitre: 'Ici, la demande se fait auprès du gestionnaire de la zone.', resume: 'Zone de mouillages (ZMEL)',
+        texte: `Vous êtes sur une ZMEL qui dépend de la commune ou du
          gestionnaire local. Les corps-morts y sont installés et entretenus, ce qui
          évite le labourage du fond par les ancres.<br><br>
          C'est un très bon projet. S'y installer est <strong>nettement moins dommageable</strong>
          qu'un mouillage individuel.${postes}${contact}`,
-        "Zone officielle (Cerema / Géolittoral, millésime 2026, licence CC-BY). Capacité d'accueil arrondie au "
-        + "total ; aucun contact e-mail direct n'est disponible dans cette source.");
+        note: "Zone officielle (Cerema / Géolittoral, millésime 2026, licence CC-BY). Capacité d'accueil arrondie au "
+        + "total ; aucun contact e-mail direct n'est disponible dans cette source." };
+    }
+    /* v2.63 : zone portuaire et ZMEL répondent dans le volet, sous un bandeau
+       bleu, au lieu d'une fenêtre au milieu de l'écran (décision de Nicolas,
+       14/12/2026 ; renverse « fenêtre au clic » de la v2.58). Version simple :
+       bandeau, texte, note — pas les quatre sections, la demande ne relevant
+       pas de la DDTM. Ni repère ni coordonnées, comme avant. */
+    function repondreZone(i) {
+      popup.classList.remove('terre', 'info', 'alerte');
+      hint.textContent = '';
+      verifEnCours = false;
+      afficherEnvironnement(
+        `<div class="env-verdict env-verdict--info" role="status" data-resume="${echapper(i.resume)}"><div>` +
+          `<span class="env-verdict-titre">${echapper(i.titre)}</span>` +
+          `<span class="env-verdict-texte">${echapper(i.sousTitre)}</span></div></div>` +
+        `<p class="env-zone-texte">${i.texte}</p><p class="env-zone-note">${echapper(i.note)}</p>`, 'cartes');
+      reportBlock.style.display = 'none';
+      boatBlock.style.display = 'none';
+      popup.classList.add('visible');
+      deplierSiReduit();   // une réponse, pas un détail : ne pas la laisser derrière la barre
+      popup.scrollTop = 0;
     }
 
     /* ---------- Marqueur, calcul, conflits ---------- */
@@ -3061,6 +3089,8 @@
         // disparaître l'alerte et la barre annonçait sereinement « 2 points à
         // vérifier ». Elle prime sur le compte.
         texte = 'Recoupement possible'; classe = 'interdit';
+      } else if (envBlock.querySelector('.env-verdict--info')) {
+        texte = envBlock.querySelector('.env-verdict--info').dataset.resume; classe = 'rien';   // v2.63
       } else if (verifEnCours) {
         texte = 'Vérification en cours…'; classe = 'rien';
       } else if (verdictNon) {
@@ -4840,10 +4870,10 @@
       // ni AOT individuel, ni marqueur, ni popup de coordonnées n'ont de sens
       // sur ces zones. v2.58 : reconnues sur leurs contours chargés, couche
       // cochée ou non (décision de Nicolas, 08/12/2026) ; la ZMEL passe avant.
+      // v2.63 : la réponse s'affiche dans le volet (repondreZone), après
+      // l'effacement du point précédent ci-dessous.
       const zmelIci = zoneAuPoint(lngLat, 'zmel');
-      if (zmelIci) { modaleZmel(zmelIci.properties); return; }
-      const portIci = zoneAuPoint(lngLat, 'zonesport');
-      if (portIci) { modaleZonePort(portIci.properties); return; }
+      const portIci = !zmelIci && zoneAuPoint(lngLat, 'zonesport');
 
       // v2.27 : le panneau réduit RESTE réduit quand l'usager clique un nouveau
       // point, et seule la barre se met à jour. Première écriture : il se
@@ -4874,6 +4904,9 @@
       boatBlock.style.display = 'none';
       recalculer();               // v2.54 : vide le cercle d'évitage et met les étapes à jour
 
+      if (zmelIci) { repondreZone(infosZmel(zmelIci.properties)); return; }
+      if (portIci) { repondreZone(infosZonePort(portIci.properties)); return; }
+
       // La détection locale est instantanée mais classe plages, dunes et marais
       // comme de la terre. Elle ne vaut donc plus qu'en première instance : son
       // verdict « à terre » est soumis au trait terre-mer du Shom, qui place
@@ -4889,7 +4922,12 @@
         if (!ttm || !ttm.surDPM) {
           // Terre confirmée par le Shom, ou service indisponible : on conserve le
           // comportement d'avant, qui est le comportement prudent.
-          hint.textContent = "Attention, vous êtes à terre. Positionnez votre mouillage sur une étendue d'eau.";
+          // v2.63 : mêmes mots, en bandeau rouge comme les autres réponses.
+          hint.textContent = '';
+          afficherEnvironnement('<div class="env-verdict env-verdict--non" role="status"><div>' +
+            '<span class="env-verdict-titre">Attention, vous êtes à terre.</span>' +
+            "<span class=\"env-verdict-texte\">Positionnez votre mouillage sur une étendue d'eau.</span></div></div>", 'cartes');
+          boatBlock.style.display = 'none';
           verifEnCours = false;
           deplierSiReduit();   // verdict : ne pas le laisser derrière une barre d'une ligne
           return;

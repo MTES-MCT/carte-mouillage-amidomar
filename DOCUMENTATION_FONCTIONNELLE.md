@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.62 (décembre 2026)  
+**Version:** 2.63 (décembre 2026)  
 **Dernière mise à jour:** 14 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -129,7 +129,9 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 | C5 | Tout autre point sur l'eau *(v2.19 : une information absente n'affiche plus rien — pas de carte « aucun zonage détecté », et pas de bloc du tout si aucune carte n'a lieu d'être)* | Marqueur, puis popup en deux parties *(v2.16)* : « Contexte environnemental » (une carte repliable par information) et « À reporter dans le formulaire de demande » (nom de la zone et coordonnées, chacun avec son bouton « Copier ») |
 | C6 | Point C5 situé à moins de 100 m d'une AOT existante | Même popup que C5, plus un bloc de proximité, qui se réduit au résultat une fois le calcul fait (v2.7), avec repli différé automatique après une pause de frappe (v2.8) |
 
-#### C1 — Zone portuaire *(v2.58, remplace « Port de plaisance »)*
+#### C1 — Zone portuaire *(v2.58, remplace « Port de plaisance » ; dans le volet depuis la v2.63)*
+
+> **v2.63 — la réponse s'affiche dans le volet** (solution validée par Nicolas le 14/12/2026, troisième livraison de la refonte). Plus de fenêtre au milieu de l'écran : le volet s'ouvre sur un **bandeau bleu** (`#0063cb`, pictogramme d'information) « **Zone portuaire : {nom}** » (ou « Zone portuaire ») / « Ici, la demande se fait auprès du gestionnaire du port. », puis le texte et la note de source ci-dessous. Version simple, choisie par Nicolas : **pas les quatre sections** (la demande ne relève pas de la DDTM, et la carte ne vérifie rien dans un port), ni repère, ni coordonnées à copier. Barre réduite : « Zone portuaire ». Le point précédent est effacé. Renverse la partie « fenêtre au clic » de la décision du 08/12/2026 (v2.58) ; le reste de cette décision tient (pas de point, zone reconnue même couche décochée, ZMEL prioritaire). Ce qui suit décrit les textes, **inchangés** ; seul le contenant change.
 - Zone déclenchante : un polygone de la couche « Zones portuaires » (Shom, `hrbare_polygon`, §5), **que la couche soit cochée ou non** (décision de Nicolas, 08/12/2026). Le pictogramme de la légende n'ouvre rien.
 - Titre : « Zone portuaire : {nobjnm} » (nom français), repli sur `objnam` (souvent en anglais) ; « Zone portuaire » seul quand le Shom ne donne aucun nom (55 zones sur 94). *(v2.59)* Sans nom, une note `ninfom` « Limite du port de X » donne le titre « Zone portuaire : Port de X » et n'est alors pas répétée dans le texte (Concarneau, Larvor).
 - Corps : « Vous êtes dans une zone portuaire qui dépend du gestionnaire du port (capitainerie). Un mouillage en port est une excellente option pour préserver les écosystèmes marins. » puis « Renseignez-vous sur les places disponibles auprès de la capitainerie du port ou de la DDTM de votre département. » (texte validé par Nicolas le 08/12/2026, sans la phrase « le navire est amarré à un équipement fixe, sans ancre qui laboure le fond »).
@@ -138,7 +140,9 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 - Variables : `nobjnm`, `objnam`, `ninfom`.
 - *Retiré en v2.58* : l'ancienne fenêtre « Port de plaisance : {nom} — Commune : {commune} », ouverte par 6 pastilles vertes (`data/ports-plaisance.geojson`, Port-Haliguen, Tréboul, Moulin Blanc, Port Saint-Pierre, Saint-Tropez, Cavalaire). Les ports sont réels, mais les places disponibles et les contacts étaient **inventés** : retirés à la demande de Nicolas (08/12/2026). **Conséquence** : Saint-Tropez, Hyères, Cavalaire et Port-Haliguen n'ont pas de zone chez le Shom (ni de ZMEL : un port n'est pas une ZMEL) ; un clic dans ces ports place donc un point comme en mer, avec le verdict habituel du département.
 
-#### C2 — ZMEL
+#### C2 — ZMEL *(dans le volet depuis la v2.63)*
+
+> **v2.63 — la réponse s'affiche dans le volet** (solution validée par Nicolas le 14/12/2026, troisième livraison de la refonte). Même présentation que la zone portuaire : bandeau bleu « **Zone de mouillages et d'équipements légers : {titre}** » / « Ici, la demande se fait auprès du gestionnaire de la zone. », puis le texte et la note. Barre réduite : « Zone de mouillages (ZMEL) ». **Seule fenêtre conservée** : celle du pictogramme ZMEL de la légende (« Places disponibles »), qui ne porte sur aucun emplacement. Ce qui suit décrit les textes, **inchangés** ; seul le contenant change.
 - Titre *(v2.9)* : « Zone de mouillages et d'équipements légers : {nom_zmel} - {lieu_dit_s} - {commune} », en ne gardant que les parties renseignées et différentes de `nom_zmel` (« cette zone » à la place de `nom_zmel` si le nom manque, par exemple au clic depuis la légende).
 - Corps *(v2.9)* : « Vous êtes sur une ZMEL qui dépend de la commune ou du gestionnaire local. Les corps-morts y sont installés et entretenus, ce qui évite le labourage du fond par les ancres. C'est un très bon projet. S'y installer est **nettement moins dommageable** qu'un mouillage individuel. »
   - si une capacité est renseignée (`nb_postes_`, repli `nb_postes` pour l'ancien schéma fictif ; *v2.57* : les valeurs « Non renseigné » et « Non concerné » comptent comme absentes) : « Capacité d'accueil : {n} navires. » — affichée telle quelle, sans mise en forme du pluriel (la donnée source `nb_postes_` est un nombre total agrégé, en texte)
@@ -146,7 +150,9 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 - Note *(v2.10, source mise à jour en v2.56)* : « Zone officielle (Cerema / Géolittoral, millésime 2026, licence CC-BY). Capacité d'accueil arrondie au total ; aucun contact e-mail direct n'est disponible dans cette source. »
 - Variables : `nom_zmel` (repli `nom`), `lieu_dit_s`, `commune` (repli `nom_commune`), `nb_postes_` (repli `nb_postes`), `mailto`.
 
-#### C3 — Clic à terre
+#### C3 — Clic à terre *(bandeau rouge depuis la v2.63)*
+
+> **v2.63 — la réponse s'affiche dans le volet** (solution validée par Nicolas le 14/12/2026, troisième livraison de la refonte). Les mêmes mots, en **bandeau rouge** comme les autres réponses négatives : titre « **Attention, vous êtes à terre.** », phrase « Positionnez votre mouillage sur une étendue d'eau. ». La ligne de texte `#coords-hint` ne sert plus qu'à « Vérification de l'emplacement… » pendant l'attente du trait terre-mer. Ce qui suit décrit les textes, **inchangés** ; seul le contenant change.
 - Popup rouge : « Attention, vous êtes à terre. Positionnez votre mouillage sur une étendue d'eau. » Pas de coordonnées, pas de marqueur. Détection : voir §4.4.
 - *(v2.54)* Le point **précédent** est effacé : repère, cercle d'évitage, phrase « Coordonnées GPS non proposées… » et coches du guide d'étapes disparaissent, comme avec « Effacer le point ». Seule l'alerte reste. Un clic dans une ZMEL ou une zone portuaire, lui, ne touche pas au point choisi (sa fiche s'ouvre par-dessus).
 
@@ -1603,6 +1609,17 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.63 — 14 décembre 2026
+**Zone portuaire, ZMEL et clic à terre répondent dans le volet**
+- Besoin : la carte répondait de trois façons (volet en mer, fenêtre au milieu de l'écran pour un port ou une ZMEL, simple ligne de texte à terre). L'usager et l'instructeur doivent trouver la réponse au même endroit, sous la même forme.
+- Solution validée par Nicolas le 14/12/2026, en **version simple** : bandeau + texte + note, sans les quatre sections (option « avec les quatre lignes » de la maquette écartée : dans un port ou une ZMEL la demande ne relève pas de la DDTM, et la carte n'y vérifie rien).
+- Zone portuaire et ZMEL : bandeau bleu, sous-titres nouveaux « Ici, la demande se fait auprès du gestionnaire du port. » / « … du gestionnaire de la zone. » ; textes d'explication et notes de source inchangés. Ni repère, ni coordonnées. Le point précédent est effacé, le volet réduit se redéplie.
+- Clic à terre : même phrase, en bandeau rouge.
+- Biotope et cultures marines : déjà dans le volet depuis la v2.48, inchangés.
+- Code : `modaleZonePort` / `modaleZmel` deviennent `infosZonePort` / `infosZmel` (titre, sous-titre, texte, note) ; `repondreZone` les affiche. La fenêtre ne sert plus qu'au pictogramme ZMEL de la légende.
+- Décision renversée : « fenêtre au clic » (v2.58, 08/12/2026, et ZMEL depuis l'origine). Repères de couleur de la maquette (flèche bleue, croix rouge) : non faits, renvoyés à la livraison sur les styles de carte.
+- Tests : TESTS_FONCTIONNELS.md §26, §27 et §29 ; harnais `test_zones_portuaires_chromium.js` (32), `test_zmel_chromium.js` (9), `test_terre_chromium.js` (14).
 
 ### v2.62 — 14 décembre 2026
 **Les détails se déplient sous leur ligne : la vue détail disparaît**
