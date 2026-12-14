@@ -3302,7 +3302,7 @@ LIMTM simulé (83) et un herbier de posidonie simulé. Dernière exécution : 14
 
 ### 22.8 Non couvert — à vérifier en réel
 1. Lecture au lecteur d'écran des états « déplié / replié ».
-2. Sur la version publiée : déplier « Voir les zones » dans le Var et « Voir ce que ça implique » sur un vrai point de vigilance.
+2. **Vérifié en réel sur la version publiée** — 14 déc. 2026, https://mtes-mct.github.io/carte-mouillage-amidomar/, navigateur intégré de l'app Claude (800 px de large), point `43.045, 6.155` (Var, hors zone) : « Voir les règles locales » du bandeau déplie la liste des zones et devient « Masquer les règles locales », le bouton de la carte devient « Masquer les zones » ; « Voir ce que ça implique » déplie le détail d'un vrai point de vigilance et devient « Masquer ce que ça implique » ; second clic sur le lien du bandeau : replié. Aucun reste de la vue détail, aucune erreur JavaScript en console.
 
 ## 23. Bouton « Commencer une première demande pour cet emplacement » *(v2.45)*
 
