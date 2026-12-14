@@ -104,15 +104,6 @@
       @media (max-width:700px) {
         #coords-popup:not(.reduit) { height:min(var(--panneau-hauteur-max, calc(100% - 80px)), 60vh); }
       }
-      /* v2.49 (piste D) : sur téléphone, le détail glisse depuis la droite et
-         la synthèse revient depuis la gauche — on voit qu'on entre dans un
-         détail puis qu'on en ressort, sans que le volet bouge. */
-      @keyframes env-glisse-entree { from { transform:translateX(32px); opacity:0; } }
-      @keyframes env-glisse-retour { from { transform:translateX(-32px); opacity:0; } }
-      @media (max-width:700px) and (prefers-reduced-motion: no-preference) {
-        #env-block.glisse-entree { animation:env-glisse-entree .25s ease-out; }
-        #env-block.glisse-retour { animation:env-glisse-retour .25s ease-out; }
-      }
       /* Fermeture explicite du popup par l'usager : désélectionne le point. */
       /* v2.27 : les deux issues du popup sont regroupees dans un meme bandeau
          d'actions, en haut a droite. Les positionner separement en absolu
@@ -455,37 +446,19 @@
       #env-block .env-nonverif > summary b { font-weight:700; }
       #env-block .env-nonverif-corps { padding:0 8px 8px; }
       #env-block .env-nonverif-corps .env-carte { margin-bottom:6px; background:#fff; }
-      /* ---------- v2.44 : vue détail avec retour (option A, validée le 19/11/2026) ----------
-         « Voir les zones » (règle locale) et « Ce que ça implique » (vigilance)
-         n'allongent plus le panneau : ils en changent la vue. Le reste du panneau
-         est masqué, le détail choisi prend toute la place, sous « ← Retour à la
-         synthèse de l'emplacement », un rappel du verdict et un titre. Le contenu
-         reste dans #env-block : styles et écouteurs (recadrage sur une zone)
-         inchangés. Les détails courts (profondeur, fond) restent en accordéon. */
-      #coords-popup.en-vue #coords-contenu > :not(#env-block) { display:none !important; }
-      #coords-popup.en-vue #env-block > :not(.env-vue-entete):not(.env-vue-active) { display:none !important; }
-      #coords-popup.en-vue #env-block .env-vue-active { background:none; border:none; padding:0; margin:0; }
-      #coords-popup.en-vue #env-block .env-vue-active > .env-carte-entete,
-      #coords-popup.en-vue #env-block .env-vue-active > .env-vig-liste,
-      #coords-popup.en-vue #env-block .env-vue-active > .env-toggle-bloc { display:none; }
-      #coords-popup.en-vue #env-block .env-vue-active > .env-detail-bloc { padding:0; border-top:none; margin-top:0; }
-      #env-block .env-vue-entete { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
-      #env-block .env-vue-retour { align-self:flex-start; background:none; border:none; padding:2px 0 8px; font:inherit;
-                                   font-size:13px; font-weight:700; color:#000091; cursor:pointer; text-align:left;
-                                   text-decoration:underline; text-underline-offset:2px; }
-      #env-block .env-vue-retour:focus-visible { outline:2px solid #000091; outline-offset:2px; }
-      #env-block .env-vue-rappel { margin:0; font-size:12px; font-weight:700; border-radius:4px; padding:6px 10px; }
-      #env-block .env-vue-rappel--ok     { background:#18753c; color:#fff; }
-      #env-block .env-vue-rappel--non    { background:#ce0500; color:#fff; }
-      #env-block .env-vue-rappel--pro    { background:#3a3a3a; color:#fff; }
-      #env-block .env-vue-rappel--neutre { background:#f6f6f6; color:#161616; border:1px solid #929292; }
-      #env-block .env-vue-titre { margin:2px 0 0; font-size:16px; font-weight:700; color:#161616; }
-      /* Les boutons qui ouvrent une vue portent un chevron. */
+      /* ---------- v2.62 : le détail se déplie sous sa ligne ----------
+         Remplace la vue détail de la v2.44 (décision de Nicolas, 14/12/2026) :
+         « Voir… » déplie le détail dans la carte elle-même, « Masquer… » le
+         replie. Le chevron et le filet à gauche disent à quoi le détail tient. */
       #env-block .env-carte--ddtm .env-toggle-bloc::after, #env-block .env-carte--ddtm-ok .env-toggle-bloc::after,
-      #env-block .env-carte--ddtm-pro .env-toggle-bloc::after, #env-block .env-vigilance .env-toggle-bloc::after { content:' ›'; }
-      /* Vigilance en vue détail : un encadré par point, avec son étiquette. */
-      #coords-popup.en-vue #env-block .env-vig-detail { border-left:4px solid #b34000; background:#fff4f3;
-                                                       border-radius:0 4px 4px 0; padding:8px 10px; }
+      #env-block .env-carte--ddtm-pro .env-toggle-bloc::after, #env-block .env-vigilance .env-toggle-bloc::after,
+      #env-block .env-carte--interdit .env-toggle-bloc::after, #env-block .env-verdict-lien::after { content:' ▾'; }
+      #env-block .env-carte--ouverte .env-toggle-bloc::after,
+      #env-block .env-verdict-lien[aria-expanded="true"]::after { content:' ▴'; }
+      #env-block .env-carte--ouverte > .env-detail-bloc { border-left:3px solid #000091; padding-left:10px; margin-left:2px; }
+      #env-block .env-vigilance.env-carte--ouverte > .env-detail-bloc { border-left-color:#b34000; }
+      #env-block .env-carte--interdit.env-carte--ouverte > .env-detail-bloc { border-left-color:#ce0500; }
+      #env-block .env-carte--ouverte .env-vig-detail + .env-vig-detail { margin-top:10px; }
       #env-block .env-vig-detail-entete { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:3px; }
       #env-block .env-vig-detail-entete .env-vig-detail-nom { margin:0; color:#161616; }
       /* ---------- Bloc « navire », affiché seulement à proximité d'une AOT ---------- */
@@ -2978,7 +2951,6 @@
     let replierAuto = true;         // v2.8 : repli automatique encore actif ; désarmé dès que l'usager
                                      //   rouvre « Détails » volontairement, pour ne plus le lui refermer.
     const popup = document.getElementById('coords-popup');
-    let vueOuverte = null;   // v2.44 : { carte, declencheur, defilement } quand une vue détail est ouverte
     const coordsText = document.getElementById('coords-text');
     const copyBtn = document.getElementById('copy-btn');
     const hint = document.getElementById('coords-hint');
@@ -3197,9 +3169,6 @@
     }
 
     function afficherEnvironnement(html, teinte) {
-      // v2.44 : le détail porte sur un emplacement — un nouveau contenu ferme la vue.
-      vueOuverte = null;
-      popup.classList.remove('en-vue');
       envBlock.className = teinte ? 'env-' + teinte : '';
       envBlock.innerHTML = html;
       placerBlocEvitage(teinte === 'cartes');
@@ -3241,16 +3210,21 @@
       // v2.23 : nom de zone → recadrage de la carte. Traité avant le repli des
       // cartes, et sans le refermer : l'usager regarde la zone tout en gardant
       // la liste ouverte pour passer à la suivante.
-      // v2.41 : « Voir les règles locales » du bandeau ouvre le détail de la
-      // carte de la DDTM (là où est dit le caractère provisoire) et l'amène à l'écran.
-      // v2.44 : il ouvre désormais la vue détail de la règle locale.
-      if (e.target.closest('.env-vue-retour')) { fermerVue(); return; }
+      // v2.62 : « Voir les règles locales » (ou « Voir le détail de la zone »)
+      // du bandeau déplie le détail de la carte visée, sous sa ligne, et
+      // l'amène à l'écran ; un second clic le replie.
       const versRegle = e.target.closest('.env-verdict-lien');
       if (versRegle && envBlock.contains(versRegle)) {
-        // v2.48 : « Voir le détail de la zone » ouvre la carte de l'interdiction.
-        ouvrirVue(envBlock.querySelector(versRegle.dataset.cible === 'interdit'
-          ? '.env-carte--interdit'
-          : '.env-carte--ddtm, .env-carte--ddtm-ok, .env-carte--ddtm-pro'), versRegle);
+        const cible = carteDuBandeau(versRegle);
+        const detailCible = cible && cible.querySelector('.env-detail-bloc');
+        if (!detailCible) return;
+        const ouvrir = detailCible.hidden;
+        basculerDetail(cible, ouvrir);
+        if (ouvrir) {
+          const titre = cible.previousElementSibling;
+          (titre && titre.matches('h2, .popup-rattachement') ? titre : cible).scrollIntoView({ block:'nearest' });
+          cible.scrollIntoView({ block:'nearest' });
+        }
         return;
       }
       const lien = e.target.closest('.env-zone-lien');
@@ -3260,77 +3234,40 @@
       }
       const btn = e.target.closest('.env-toggle-bloc');
       if (!btn || !envBlock.contains(btn)) return;
-      // v2.44 : règle locale et points de vigilance s'ouvrent en vue détail.
-      const carteVue = btn.closest('.env-carte--ddtm, .env-carte--ddtm-ok, .env-carte--ddtm-pro, .env-vigilance, .env-carte--interdit');
-      if (carteVue) { ouvrirVue(carteVue, btn); return; }
-      const detail = btn.closest('.env-carte').querySelector('.env-detail-bloc');
+      // v2.62 : tous les détails se déplient sous leur ligne.
+      const carte = btn.closest('.env-carte');
+      const detail = carte && carte.querySelector('.env-detail-bloc');
       if (!detail) return;
-      const ouvrir = detail.hidden;
-      detail.hidden = !ouvrir;
-      btn.setAttribute('aria-expanded', String(ouvrir));
-      btn.textContent = ouvrir ? 'Masquer' : btn.dataset.libelle;
+      basculerDetail(carte, detail.hidden);
     });
 
-    /* v2.44 : vue détail. Le panneau masque tout sauf la carte choisie, dont le
-       détail prend la place ; en tête, le lien de retour (libellé choisi par
-       Nicolas le 19/11/2026), le verdict en rappel et un titre. Le retour rend
-       le panneau tel qu'il a été quitté (défilement, saisies) et remet le focus
-       sur le bouton qui a ouvert la vue. */
-    function ouvrirVue(carte, declencheur) {
-      if (!carte) return;
+    /* v2.62 : carte que vise le lien du bandeau (règle locale, ou interdiction
+       au point depuis la v2.48). */
+    function carteDuBandeau(lien) {
+      return envBlock.querySelector(lien.dataset.cible === 'interdit'
+        ? '.env-carte--interdit'
+        : '.env-carte--ddtm, .env-carte--ddtm-ok, .env-carte--ddtm-pro');
+    }
+    /* v2.62 : « Voir X » devient « Masquer X » ; un libellé qui ne commence pas
+       par « Voir » devient « Masquer » tout court (comportement d'avant). */
+    function libelleMasquer(libelle) {
+      return /^Voir /.test(libelle) ? 'Masquer ' + libelle.slice(5) : 'Masquer';
+    }
+    /* v2.62 : déplie ou replie le détail d'une carte, sous sa ligne. Le bouton
+       de la carte et, s'il la vise, le lien du bandeau disent le même état. */
+    function basculerDetail(carte, ouvrir) {
       const detail = carte.querySelector('.env-detail-bloc');
       if (!detail) return;
-      fermerVue({ silencieux:true });
-      const estVigilance = carte.classList.contains('env-vigilance');
-      const rattachement = ((envBlock.querySelector('.popup-rattachement') || {}).textContent || '')
-        .split(':').slice(1).join(':').replace(/\s+/g, ' ').trim();
-      // v2.48 : la carte d'interdiction (APB, cultures marines) garde son nom.
-      const titre = estVigilance
-        ? `Points de vigilance (${carte.querySelectorAll('.env-vig-item').length})`
-        : carte.classList.contains('env-carte--interdit')
-          ? carte.querySelector('.env-carte-resume strong').textContent
-        : (detail.querySelector('.env-zone-lien') ? 'Zones autorisées' : 'Règles locales')
-          + (rattachement ? ' — ' + rattachement : '');
-      const v = envBlock.querySelector('.env-verdict');
-      const classeV = v ? (/env-verdict--(\w+)/.exec(v.className) || [])[1] : '';
-      const entete = document.createElement('div');
-      entete.className = 'env-vue-entete';
-      entete.innerHTML = `<button type="button" class="env-vue-retour">← Retour à la synthèse de l'emplacement</button>` +
-        (v ? `<p class="env-vue-rappel env-vue-rappel--${classeV}">Votre emplacement : ${
-               echapper(v.querySelector('.env-verdict-titre').textContent)}</p>` : '') +
-        `<h2 class="env-vue-titre">${echapper(titre)}</h2>`;
-      vueOuverte = { carte, declencheur, defilement: popup.scrollTop };
-      envBlock.insertBefore(entete, envBlock.firstChild);
-      carte.classList.add('env-vue-active');
-      detail.hidden = false;
-      popup.classList.add('en-vue');
-      glisserVue('entree');
-      popup.scrollTop = 0;
-      entete.querySelector('.env-vue-retour').focus({ preventScroll:true });
-    }
-    /* v2.49 (piste D) : relance l'animation de glissement du contenu. Le CSS ne
-       l'applique que sur téléphone et si l'usager n'a pas demandé à réduire les
-       animations ; ailleurs, la classe est sans effet. */
-    function glisserVue(sens) {
-      envBlock.classList.remove('glisse-entree', 'glisse-retour');
-      void envBlock.offsetWidth;   // force le navigateur à rejouer l'animation
-      envBlock.classList.add('glisse-' + sens);
-    }
-    envBlock.addEventListener('animationend', () => envBlock.classList.remove('glisse-entree', 'glisse-retour'));
-    function fermerVue(opts) {
-      popup.classList.remove('en-vue');
-      if (!vueOuverte) return;
-      const { carte, declencheur, defilement } = vueOuverte;
-      vueOuverte = null;
-      const entete = envBlock.querySelector('.env-vue-entete');
-      if (entete) entete.remove();
-      carte.classList.remove('env-vue-active');
-      const d = carte.querySelector('.env-detail-bloc');
-      if (d) d.hidden = true;
-      if (opts && opts.silencieux) return;
-      popup.scrollTop = defilement;
-      glisserVue('retour');
-      if (declencheur && document.contains(declencheur)) declencheur.focus({ preventScroll:true });
+      detail.hidden = !ouvrir;
+      carte.classList.toggle('env-carte--ouverte', ouvrir);
+      const boutons = [carte.querySelector('.env-toggle-bloc')];
+      const lien = envBlock.querySelector('.env-verdict-lien');
+      if (lien && carteDuBandeau(lien) === carte) boutons.push(lien);
+      boutons.filter(Boolean).forEach(b => {
+        if (!b.dataset.libelle) b.dataset.libelle = b.textContent;
+        b.setAttribute('aria-expanded', String(ouvrir));
+        b.textContent = ouvrir ? libelleMasquer(b.dataset.libelle) : b.dataset.libelle;
+      });
     }
 
     /* Ligne « Nom de la zone » du bloc à reporter. Seul un site Natura 2000
@@ -4017,8 +3954,8 @@
            // détail de la règle locale, que ce lien ouvre. v2.42 : toutes les DDTM.
            // v2.48 : lien vers le détail de l'interdiction au point (data-cible).
            (lien === 'interdit'
-             ? '<button type="button" class="env-verdict-lien" data-cible="interdit">Voir le détail de la zone</button>'
-             : lien ? '<button type="button" class="env-verdict-lien">Voir les règles locales</button>' : '') +
+             ? '<button type="button" class="env-verdict-lien" data-cible="interdit" aria-expanded="false">Voir le détail de la zone</button>'
+             : lien ? '<button type="button" class="env-verdict-lien" aria-expanded="false">Voir les règles locales</button>' : '') +
         `</div></div>`;
       const local = verdictLocal(dep, messages, zones, lngLat);
       if (interdit && (!local || (local[0] !== 'non' && local[0] !== 'pro')))
@@ -4692,7 +4629,7 @@
              <div class="env-carte env-vigilance">
                <ul class="env-vig-liste">${liste}</ul>
                <button type="button" class="env-toggle-bloc" aria-expanded="false"
-                       data-libelle="Ce que ça implique">Ce que ça implique</button>
+                       data-libelle="Voir ce que ça implique">Voir ce que ça implique</button>
                <div class="env-detail-bloc" hidden>${details}${avert}</div>
              </div>`;
     }
@@ -5214,7 +5151,6 @@
        ports/ZMEL (avec overlay), la carte reste cliquable derrière ce popup
        et un clic ailleurs a déjà son propre sens (choisir un autre point). */
     function fermerPopupCoordonnees() {
-      fermerVue({ silencieux:true });   // v2.44
       if (marker) { marker.remove(); marker = null; }
       position = null;
       // v2.3 : les valeurs du calcul d'évitage sont conservées à la fermeture.
@@ -5244,7 +5180,6 @@
     document.getElementById('coords-fermer').addEventListener('click', fermerPopupCoordonnees);
     document.addEventListener('keydown', e => {
       // v2.44 : dans une vue détail, Échap ramène d'abord à la synthèse.
-      if (e.key === 'Escape' && popup.classList.contains('en-vue')) { fermerVue(); return; }
       if (e.key === 'Escape' && popup.classList.contains('visible')) fermerPopupCoordonnees();
     });
 

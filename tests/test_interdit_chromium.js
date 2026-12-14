@@ -56,9 +56,8 @@ const PHRASE_APB='Vous êtes dans une zone protégée par arrêté de biotope.';
             ordre: [...e.children].map(c => c.className.split(' ')[0]).join(' > '),
             reportVisible: vis(document.getElementById('report-block')),
             marqueur: !!document.querySelector('.maplibregl-marker'),
-            enVue: p.classList.contains('en-vue'),
-            vueTitre: (e.querySelector('.env-vue-titre')||{}).textContent || '',
-            vueRappel: (e.querySelector('.env-vue-rappel')||{}).textContent || '',
+            verdictVisible: vis(e.querySelector('.env-verdict')),
+            detailDDTM: vis(e.querySelector('.env-carte--ddtm .env-detail-bloc, .env-carte--ddtm-ok .env-detail-bloc, .env-carte--ddtm-pro .env-detail-bloc')),
             detailVisible: vis(e.querySelector('.env-carte--interdit .env-detail-bloc')),
             detailTexte: ((e.querySelector('.env-carte--interdit .env-detail-bloc'))||{}).textContent || '',
             resume: (document.querySelector('#coords-resume .coords-resume-compte')||{}).textContent || '' };
@@ -76,17 +75,17 @@ const PHRASE_APB='Vous êtes dans une zone protégée par arrêté de biotope.';
  await page.screenshot({path:'/tmp/amidomar_interdit_zone.png'});
  await page.locator('#env-block .env-verdict-lien').click(); await page.waitForTimeout(300);
  s = await etat();
- chk('le lien ouvre la vue détail de l\'interdiction', s.enVue && s.detailVisible && s.vueTitre === 'Arrêté de protection de biotope', JSON.stringify({enVue:s.enVue,detail:s.detailVisible,titre:s.vueTitre}));
- chk('rappel « Votre emplacement : Nouvelle demande… »', s.vueRappel === 'Votre emplacement : ' + TITRE, s.vueRappel);
+ // v2.62 : le détail se déplie sous sa ligne, le bandeau reste à l'écran.
+ chk('le lien déplie le détail de l\'interdiction sous sa carte, bandeau toujours là', s.detailVisible && s.verdictVisible && s.lien === 'Masquer le détail de la zone', JSON.stringify({detail:s.detailVisible,lien:s.lien}));
  chk('le détail nomme l\'arrêté et garde le texte d\'avant', s.detailTexte.includes('APB de test') && s.detailTexte.includes('interdite au mouillage'), s.detailTexte);
  await page.screenshot({path:'/tmp/amidomar_interdit_vue.png'});
- await page.locator('#env-block .env-vue-retour').click(); await page.waitForTimeout(300);
+ await page.locator('#env-block .env-verdict-lien').click(); await page.waitForTimeout(300);
  s = await etat();
- chk('retour à la synthèse', !s.enVue && !s.detailVisible);
+ chk('second clic : détail replié, lien redevenu « Voir le détail de la zone »', !s.detailVisible && s.lien === 'Voir le détail de la zone', s.lien);
  await page.locator('#env-block .env-carte--interdit .env-toggle-bloc').click(); await page.waitForTimeout(300);
  s = await etat();
- chk('« Voir le détail » de la carte ouvre la même vue', s.enVue && s.vueTitre === 'Arrêté de protection de biotope');
- await page.locator('#env-block .env-vue-retour').click(); await page.waitForTimeout(300);
+ chk('« Voir le détail » de la carte déplie le même détail, le lien du bandeau suit', s.detailVisible && s.lien === 'Masquer le détail de la zone', s.lien);
+ await page.locator('#env-block .env-carte--interdit .env-toggle-bloc').click(); await page.waitForTimeout(300);
 
  console.log('--- §21.4b  Var, hors zone + APB : la règle locale prime ---');
  await aller('43.045, 6.155');
@@ -99,8 +98,8 @@ const PHRASE_APB='Vous êtes dans une zone protégée par arrêté de biotope.';
  await page.screenshot({path:'/tmp/amidomar_interdit_horszone.png'});
  await page.locator('#env-block .env-verdict-lien').click(); await page.waitForTimeout(300);
  s = await etat();
- chk('le lien ouvre la règle locale (pas l\'APB)', s.enVue && /^Zones autorisées|^Règles locales/.test(s.vueTitre), s.vueTitre);
- await page.locator('#env-block .env-vue-retour').click(); await page.waitForTimeout(300);
+ chk('le lien déplie la règle locale (pas l\'APB)', s.detailDDTM && !s.detailVisible && s.lien === 'Masquer les règles locales', s.lien);
+ await page.locator('#env-block .env-verdict-lien').click(); await page.waitForTimeout(300);
 
  console.log('--- §21.4c  Barre réduite ---');
  await page.locator('#coords-reduire').click(); await page.waitForTimeout(300);

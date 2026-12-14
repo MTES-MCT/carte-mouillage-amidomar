@@ -19,7 +19,7 @@ fonctionnalité correspondante a réellement disparu.
 `harness_integrite.js` (§6), `test_recherche_gps.js` (§10.1 à 4bis),
 `test_interface_chromium.js` (§10.5 à 9bis, Playwright requis),
 `test_donnees_aot.py` (§16), `test_regles_locales.js` et
-`test_regles_locales_chromium.js` (§17), `test_fond_recherche_chromium.js` (§2 et §18, v2.36), `test_habitats_chromium.js` (§20, v2.39), `test_faune_chromium.js` (§20 bis, v2.43), `test_vue_detail_chromium.js` (§22, v2.44), `test_outils_carte_chromium.js` (§24, refait en v2.52), `test_terre_chromium.js` (§26, v2.54), `stub.js` et `tirage_aot.js`. Leur `README.md`
+`test_regles_locales_chromium.js` (§17), `test_fond_recherche_chromium.js` (§2 et §18, v2.36), `test_habitats_chromium.js` (§20, v2.39), `test_faune_chromium.js` (§20 bis, v2.43), `test_detail_deplie_chromium.js` (§22, v2.44), `test_outils_carte_chromium.js` (§24, refait en v2.52), `test_terre_chromium.js` (§26, v2.54), `stub.js` et `tirage_aot.js`. Leur `README.md`
 dit ce qu'ils ne couvrent pas. **Les réécrire de zéro n'est plus nécessaire** :
 les compléter l'est.
 
@@ -3265,47 +3265,45 @@ c. Chromium, 43.045, 6.155 (Var, hors zone) + APB : phrase de la DDTM, lien « V
 d. Non couvert : parcelle de cultures marines (même chemin de code, textes « Parcelle de cultures marines » / « Vous êtes sur une parcelle de cultures marines. »), à vérifier sur un vrai point (§ cultures marines, test 1).
 - Rendu à 390 px.
 
-## 22. Vue détail avec retour *(v2.44 ; panneau fixe v2.49)*
+## 22. Détail déplié sous sa ligne *(v2.62 ; remplace la vue détail des v2.44 et v2.49)*
 
-*Harnais : `test_vue_detail_chromium.js` (Playwright). Point 43.045, 6.155 (Var, hors zone),
-Shom LIMTM simulé (83), OFB simulé (un herbier de posidonie), reste du réseau coupé.
-Dernière exécution : 20 nov. 2026 — 24/24.*
+*Harnais : `test_detail_deplie_chromium.js` (Playwright ; ex `test_vue_detail_chromium.js`). Point 43.045, 6.155 (Var, hors zone),
+LIMTM simulé (83) et un herbier de posidonie simulé. Dernière exécution : 14 déc. 2026, en local servi en HTTP (Chromium) — 23 OK, 0 échec.*
 
-### 22.1 Synthèse
-1. Pas de vue ouverte ; bandeau, règles locales, points de vigilance et « À reporter » visibles.
-2. Le bouton « Voir les zones » porte le chevron « › ».
+### 22.1 Synthèse, tout replié
+1. Verdict, « Zone autorisée », « Environnement » visibles ; aucun détail déplié.
+2. Libellés « Voir les zones », « Voir ce que ça implique », « Voir les règles locales », tous `aria-expanded="false"` ; chevron ▾.
 
-### 22.2 Vue « Voir les zones »
-1. Lien « ← Retour à la synthèse de l'emplacement ».
-2. Rappel « Votre emplacement : Nouvelle demande d'autorisation impossible… » *(v2.48)*.
-3. Titre « Zones autorisées — Var (83) ».
-4. Liste des zones visible ; vigilance, bandeau et « À reporter » masqués.
-5. Focus sur le lien de retour.
-6. Clic sur une zone : la vue reste ouverte.
+### 22.2 « Voir les zones » déplie sous la carte
+1. La liste des zones apparaît dans la carte de la règle locale (classe `env-carte--ouverte`) ; le reste du panneau reste là.
+2. Bouton « Masquer les zones », lien du bandeau « Masquer les règles locales », `aria-expanded="true"`, chevron ▴.
+3. Filet à gauche du détail (3 px). Aucun reste de la vue détail (lien de retour, rappel). Le panneau ne bouge pas.
+4. Clic sur une zone : la carte se recadre, la liste reste dépliée.
 
-### 22.3 Retour
-1. Synthèse rétablie, lien de retour disparu.
-2. Défilement rétabli, focus sur « Voir les zones ».
+### 22.3 « Masquer les zones » replie
+1. Liste repliée ; libellés et `aria-expanded` revenus à l'état initial, bandeau compris.
 
-### 22.4 Vue « Ce que ça implique » et Échap
-1. Titre « Points de vigilance (1) », détail visible, règles masquées, étiquette « Espèce protégée » dans le détail.
-2. Échap ramène à la synthèse sans effacer le point ; focus sur « Ce que ça implique ».
+### 22.4 « Voir ce que ça implique »
+1. Le détail de l'environnement se déplie sous sa liste ; « Zone autorisée » reste visible ; bouton « Masquer ce que ça implique ».
+2. Le lien du bandeau n'est pas touché. Le détail porte l'étiquette du point (« Espèce protégée »).
+3. Échap efface le point (plus de sens particulier dans un détail).
 
-### 22.5 Bandeau et nouvel emplacement
-1. « Voir les règles locales » ouvre la vue « Zones autorisées — Var (83) ».
-2. Un nouvel emplacement ferme la vue.
+### 22.5 Lien du bandeau et nouvel emplacement
+1. « Voir les règles locales » déplie la carte de la règle et l'amène à l'écran ; second clic : replié.
+2. Un nouvel emplacement repart replié.
 
-### 22.6 Le panneau ne bouge pas *(v2.49)*
-1. Ordinateur (1440 × 900) : à l'ouverture de « Voir les zones » puis au retour, bord haut et hauteur du panneau identiques ; le panneau commence sous la recherche.
-2. Téléphone (390 × 844) : volet d'au plus 60 % de la hauteur d'écran.
-3. Téléphone : « Ce que ça implique » fait glisser le détail depuis la droite (animation `env-glisse-entree`), le volet ne bouge pas.
-4. Téléphone : le retour fait revenir la synthèse depuis la gauche (`glisse-retour`), volet immobile.
-5. Contre-épreuve faite le 20/11/2026 : sur la v2.48, les points 1 à 4 échouent (bord haut déplacé de 72 px sur ordinateur, de 309 px sur téléphone).
+### 22.6 Téléphone (390 × 844)
+1. Volet à 60 % de l'écran au plus ; le détail se déplie sans que le volet bouge ; pas de débordement horizontal.
 
-### 22.7 Non couvert — à vérifier en réel
-- Restauration du défilement sur un panneau qui défile réellement *(vérifié en local le 19/11/2026, voir « Dernière exécution »)*.
-- Téléphone réel : glissement et hauteur du volet quand le clavier est ouvert.
-- Côtes-d'Armor : vue « Règles locales — Côtes-d'Armor (22) » avec le lien vers la liste d'attente.
+### 22.7 Interdiction au point (`test_interdit_chromium.js`, 16 OK le 14 déc. 2026)
+1. « Voir le détail de la zone » déplie le détail de l'APB sous sa carte, le bandeau reste affiché, le lien devient « Masquer le détail de la zone » ; second clic : replié.
+2. « Voir le détail » de la carte déplie le même détail, le lien du bandeau suit.
+3. Hors zone + APB : le lien du bandeau déplie la règle locale, pas l'APB.
+
+### 22.8 Non couvert — à vérifier en réel
+1. Lecture au lecteur d'écran des états « déplié / replié ».
+2. Sur la version publiée : déplier « Voir les zones » dans le Var et « Voir ce que ça implique » sur un vrai point de vigilance.
+
 ## 23. Bouton « Commencer une première demande pour cet emplacement » *(v2.45)*
 
 *Harnais : `test_preremplissage_dn_chromium.js` (Chromium, réseau coupé, services simulés ; la page est servie avec des clés DN fictives `champ_GPS`…). Dernière exécution : 19 nov. 2026 — 29/29.*

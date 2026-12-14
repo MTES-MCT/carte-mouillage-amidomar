@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.61 (décembre 2026)  
+**Version:** 2.62 (décembre 2026)  
 **Dernière mise à jour:** 14 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -190,7 +190,12 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 > - *v2.34 « Mouillages voisins avant les points de vigilance »* : l'ordre est maintenant Zone autorisée, Environnement, Mouillages voisins, Profondeur et fond.
 > - *v2.28 « Non vérifié ici » replié en bas du panneau* : remonté sous le bandeau.
 >
-> **Pas encore fait** (livraison suivante, validée dans le même accord) : les liens « Voir… » qui déplient le détail **sous leur ligne** avec « Masquer… », à la place de la vue détail de la v2.44. En v2.61 la vue détail fonctionne comme avant.
+> **v2.62 — le détail se déplie sous sa ligne** (décision de Nicolas, 14/12/2026 ; avis unanime des experts consultés sur la maquette). **Remplace la vue détail de la v2.44 et le glissement de la v2.49**, décrits plus bas pour l'historique.
+> - Un bouton « **Voir…** » déplie le détail **dans sa carte**, juste sous la ligne qu'il précise ; le reste du panneau ne bouge pas et reste lisible. Le même bouton devient « **Masquer…** » et replie. Libellés : « Voir les zones » / « Masquer les zones », « Voir ce que ça implique » / « Masquer ce que ça implique » (ex « Ce que ça implique »), « Voir le détail » / « Masquer le détail » ; un bouton dont le libellé ne commence pas par « Voir » (« Que faire ici », « En savoir plus »…) devient « Masquer », comme avant.
+> - **Ce qui montre le lien entre le détail et sa ligne** : le chevron du bouton (▾ replié, ▴ déplié) et un **filet vertical à gauche du détail**, à la couleur de la carte (Bleu France pour la règle locale, orange pour l'environnement, rouge pour une interdiction).
+> - **Le lien du bandeau fonctionne de la même façon** : « Voir les règles locales » (ou « Voir le détail de la zone ») déplie la carte visée et l'amène à l'écran ; il devient « Masquer les règles locales » et replie au second clic. Lien du bandeau et bouton de la carte disent toujours le même état (`basculerDetail`, `aria-expanded`).
+> - Disparaissent : le lien « ← Retour à la synthèse de l'emplacement », le rappel « Votre emplacement : … », le titre de vue, le glissement sur téléphone, et le sens particulier d'Échap dans une vue (Échap efface le point, comme ailleurs). Un nouvel emplacement repart replié.
+> - Décision renversée : *v2.44 « un détail n'allonge plus le panneau, il en change la vue »*. Contrepartie assumée : la liste des zones du Var allonge le panneau quand elle est dépliée ; il défile.
 
 > **v2.40 — repasse UX du panneau** (validée par Nicolas le 18/11/2026, maquettes dans l'artefact « Panneau du point AMIDOMAR », version 3). Le panneau se lit dans cet ordre, chaque partie sous un intitulé de 14 px en gras avec pictogramme, séparée de la précédente par un filet :
 >
@@ -1598,6 +1603,16 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.62 — 14 décembre 2026
+**Les détails se déplient sous leur ligne : la vue détail disparaît**
+- Deuxième livraison de la refonte, validée par Nicolas le 14/12/2026 (maquette « Refonte carte AMIDOMAR » : « le mettre à la ligne comme Voir les règles locales », lien visuel avec la ligne, « Masquer… » pour replier, même fonctionnement pour le lien du bandeau).
+- « Voir les zones », « Voir ce que ça implique » (ex « Ce que ça implique »), « Voir le détail » déplient le détail dans leur carte et deviennent « Masquer… ». Chevron ▾ / ▴ et filet à gauche du détail, à la couleur de la carte.
+- Le lien du bandeau (« Voir les règles locales », « Voir le détail de la zone ») déplie la carte visée, l'amène à l'écran, et devient « Masquer… ».
+- Retirés du code : `ouvrirVue`, `fermerVue`, `glisserVue`, les styles `.en-vue` / `.env-vue-*` et les animations de glissement. Ajoutés : `basculerDetail`, `carteDuBandeau`, `libelleMasquer`.
+- Décision renversée : v2.44 (vue détail avec retour) et son complément v2.49 (glissement sur téléphone). Le panneau de hauteur fixe de la v2.49 est conservé.
+- Aucune donnée ni texte de règle modifié. Détail au §4.0, cas C5, bloc v2.62.
+- Tests : TESTS_FONCTIONNELS.md §22 réécrit ; harnais `test_vue_detail_chromium.js` renommé `test_detail_deplie_chromium.js` (23 contrôles) ; `test_interdit_chromium.js` adapté (16 contrôles).
 
 ### v2.61 — 14 décembre 2026
 **Panneau du point : quatre sections fixes, « Non vérifié ici » sous le bandeau, cartouches « zone sensible » et « risque de collision »**

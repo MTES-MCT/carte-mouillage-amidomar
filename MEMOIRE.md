@@ -124,7 +124,8 @@
   dans le bandeau en **cartouche rouge**, comme la zone sensible, **dès
   maintenant** sur les positions simulées, mention « positions simulées »
   gardée (10/12) ; (2) le détail se **déplie sous sa ligne** (« Voir… » /
-  « Masquer… »), plus de vue détail à part — à faire, livraison suivante ;
+  « Masquer… »), plus de vue détail à part —
+  livré en v2.62 le 14/12, la vue détail de la v2.44 est retirée ;
   (3) « Profondeur et fond » est une quatrième ligne de ce que la carte a
   vérifié ; (4) les boutons de carte (fonds, couches, plein écran, zoom,
   échelle) restent ceux de la version en ligne ; (5) futur bouton « Débuter
