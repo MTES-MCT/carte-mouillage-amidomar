@@ -116,6 +116,9 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **14/12/2026** — Préférence de Nicolas (v2.69) : une pastille ou une
+  légende se place **à droite du nom**, jamais à gauche — à gauche, elle
+  désaligne la ligne par rapport aux lignes voisines qui n'en ont pas.
 - **14/12/2026** — v2.68 : panneau permanent à gauche sur grand écran.
   Nicolas a relevé que la **structure** de la maquette n'était pas
   appliquée alors que j'annonçais les six livraisons « traitées » : ne plus

@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.68 (décembre 2026)  
+**Version:** 2.69 (décembre 2026)  
 **Dernière mise à jour:** 14 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -1633,6 +1633,12 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.69 — 14 décembre 2026
+**Pastilles de couche à droite du nom**
+- Demande de Nicolas du 14/12/2026 (capture à l'appui) : dans la section « Environnement », la pastille était à gauche du nom (« Site Natura 2000 »), ce qui décalait cette ligne par rapport aux lignes sans pastille (« ZNIEFF »).
+- La pastille suit désormais le nom, à sa droite, sur la même ligne — comme dans les titres de section. Même règle pour les cartes « Mouillage interdit » (arrêté de biotope, cultures marines). Le lien « Afficher sur la carte » reste sous le nom.
+- Tests : un contrôle ajouté à `test_pastilles_couches_chromium.js` (§31.1).
 
 ### v2.68 — 14 décembre 2026
 **Panneau permanent à gauche sur grand écran**

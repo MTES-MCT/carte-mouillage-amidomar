@@ -438,7 +438,8 @@
       /* v2.65 : pastille de la couche (même dessin que dans le panneau Couches)
          à côté de ce que le volet annonce, et lien qui coche la couche. */
       .env-couche { display:inline-flex; gap:2px; vertical-align:-4px; flex-shrink:0; }
-      h2.popup-section .env-couche { margin-left:8px; }
+      /* v2.69 : la pastille suit le nom (à sa droite), partout — titres de section, lignes « Environnement », cartes d'interdiction. */
+      h2.popup-section .env-couche, .env-vig-nom .env-couche, .env-carte-resume .env-couche { margin-left:8px; }
       .env-couche-afficher { display:block; margin:3px 0 0; padding:0; border:none; background:none; font:inherit;
                              font-size:12px; font-weight:400; color:#000091; text-decoration:underline;
                              text-underline-offset:2px; cursor:pointer; text-align:left; }
@@ -3237,7 +3238,7 @@
        Elle est alors rendue en gris neutre et regroupée à part (v2.28). */
     function carteEnv({ type, titre, suffixe, complement, consequence, detail, bouton, incertain, couches }) {
       const resume =
-        `<span class="env-carte-resume">${couches ? pictosCouches(couches) + ' ' : ''}<strong>${echapper(titre)}</strong>` +
+        `<span class="env-carte-resume"><strong>${echapper(titre)}</strong>${couches ? pictosCouches(couches) : ''}` +
         (suffixe ? ` ${echapper(suffixe)}` : '') +
         (complement ? ` — ${echapper(complement)}` : '') +
         (consequence ? `<br><span class="env-carte-consequence">${echapper(consequence)}</span>` : '') +
@@ -4670,7 +4671,7 @@
           ? 'Aucune zone sensible repérée par les sources qui ont répondu : voir « Non vérifié ici ».'
           : 'Aucune zone sensible ni habitat fragile repéré.'}</p>`;
       const tries = points.slice().sort((a, b) => a.ordre - b.ordre);
-      const liste = tries.map(p => `<li class="env-vig-item">${p.couches ? pictosCouches(p.couches) : ''}<span class="env-vig-nom">${echapper(p.nom)}${
+      const liste = tries.map(p => `<li class="env-vig-item"><span class="env-vig-nom">${echapper(p.nom)}${p.couches ? pictosCouches(p.couches) : ''}${
           p.sous ? `<span class="env-vig-sous">${echapper(p.sous)}</span>` : ''}${p.couches ? lienAfficherCouches(p.couches) : ''}</span>
           <span class="env-vig-etiquette">${echapper(p.etiquette)}</span></li>`).join('');
       const details = tries.map(p => `<div class="env-vig-detail"><div class="env-vig-detail-entete">

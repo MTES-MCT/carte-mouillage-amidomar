@@ -3531,7 +3531,7 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 *Harnais : `test_pastilles_couches_chromium.js` (Playwright). Réseau coupé sauf LIMTM simulé (83) et herbier de posidonie simulé. Point `43.045, 6.155`.*
 
 ### 31.1 Couche décochée
-1. La ligne « Herbier de posidonie » porte la pastille verte de sa couche ; son nom est inchangé.
+1. La ligne « Herbier de posidonie » porte la pastille verte de sa couche ; son nom est inchangé. *(v2.69)* La pastille est **à droite du nom**, sur la même ligne.
 2. La couche étant décochée par défaut, le lien « Afficher sur la carte » est visible.
 3. Clic : la case « Herbiers de posidonie » du panneau Couches est cochée, le compteur du bouton passe à 10, le lien disparaît.
 4. Case décochée dans le panneau Couches : le lien revient dans le volet.

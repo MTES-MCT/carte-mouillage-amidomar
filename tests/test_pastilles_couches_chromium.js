@@ -55,6 +55,7 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  let s = await lire();
  chk('la ligne « Herbier de posidonie » porte la pastille de sa couche (vert #33a02c)', s.ligne && s.picto === '#33a02c' && /posidonie/i.test(s.titre), JSON.stringify(s));
  chk('le nom de la ligne est inchangé', s.nom === 'Herbier de posidonie', s.nom);
+ chk('v2.69 : la pastille est à droite du nom, sur la même ligne', await page.evaluate(()=>{const li=[...document.querySelectorAll('#env-block .env-vig-item')].find(x=>/posidonie/i.test(x.textContent)); const n=li.querySelector('.env-vig-nom'), c=n.querySelector('.env-couche'); if(!c) return false; const r=document.createRange(); r.selectNodeContents(n.childNodes[0]); const t=r.getBoundingClientRect(), q=c.getBoundingClientRect(); return q.left >= t.right && Math.abs((q.top+q.bottom)/2-(t.top+t.bottom)/2) < 6;}));
  chk('couche décochée par défaut : lien « Afficher sur la carte » visible', !s.coche && s.lienVisible && s.lienTexte === 'Afficher sur la carte');
  await page.screenshot({path:'/tmp/amidomar_pastilles.png'});
  await page.click('.env-vig-item .env-couche-afficher'); await page.waitForTimeout(400);
