@@ -3483,6 +3483,7 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 2. Clic à Douarnenez : pas de fenêtre de zone portuaire. Aucune erreur de page.
 
 ### 29.5 À vérifier en réel (version publiée)
+> **v2.63 — vérifié en réel sur la version publiée**, 14 déc. 2026, https://mtes-mct.github.io/carte-mouillage-amidomar/, navigateur intégré de l'app Claude (800 px), clics rejoués par `traiterPointCarte` : port de Douarnenez (`48.0990, -4.3250`) → volet, bandeau bleu « Zone portuaire : Port de Douarnenez » / « Ici, la demande se fait auprès du gestionnaire du port. », texte et note, aucune fenêtre, ni repère ni coordonnées ; ZMEL d'Étel - Le Pradic → bandeau bleu « Zone de mouillages et d'équipements légers : Etel - Le Pradic » / « … du gestionnaire de la zone. » ; point à terre (`48.2, -3.0`) → bandeau rouge « Attention, vous êtes à terre. ». Aucune erreur JavaScript. Ce jour-là la couche « cultures marines » était en ✗ (service injoignable), sans lien avec ces réponses. **Pas vérifié** : un vrai clic à la souris, et le rendu sur un vrai téléphone.
 1. La couche charge les 94 zones du vrai flux (statut ✓) ; un vrai clic dans le port de Douarnenez (`48.0990, -4.3250`) ouvre « Zone portuaire : Port de Douarnenez ».
 2. Un clic dans le port de Saint-Tropez place un point comme en mer (pas de zone chez le Shom).
 
