@@ -3520,6 +3520,6 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 2. `?embed` : accueil dans le volet, focus non pris, page non défilée.
 
 ### 30.6 Non couvert — à vérifier en réel
-1. Version publiée : accueil au chargement, premier clic en mer, « Effacer le point ».
+1. **Vérifié en réel sur la version publiée** — 14 déc. 2026, https://mtes-mct.github.io/carte-mouillage-amidomar/, navigateur intégré de l'app Claude (800 px) : au chargement, aucune fenêtre, volet ouvert sur « Où puis-je demander un mouillage ? », « Effacer le point » masqué ; un clic rejoué en mer (`43.2678, 6.6228`) remplace l'accueil par le bandeau « Demande d'autorisation possible dans cette zone » avec son repère ; « Effacer le point » retire le repère et ramène à l'accueil. Aucune erreur JavaScript. Harnais rejoués avant publication : tous au vert sauf les deux instables connus (`test_interface_chromium.js`, 1 à 3 échecs variables sur la liste de recherche ; `test_fond_recherche_chromium.js`, course au chargement, passe en le relançant).
 2. Page du site qui embarque la carte : pas de saut de page à l'arrivée.
 3. Lecture par un lecteur d'écran ; test utilisateur d'un plaisancier novice sur téléphone, sans fenêtre d'accueil.
