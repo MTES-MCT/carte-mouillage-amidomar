@@ -2732,6 +2732,13 @@
           // Mémorisées pour la recherche de recoupement avec le mouillage envisagé.
           aotPositions = pts.map(f => ({ p:f.geometry.coordinates,
             loa:(f.properties && f.properties.longueur_navire) || 9 }));
+          // v2.61 : un point posé avant la fin du chargement est revérifié.
+          aotChargees = true;
+          if (position && boatBlock.style.display === 'block') {
+            majVoisins();
+            if (formNavireRequis && dernierePromesseProfondeur) lancerEstimationColonne(dernierePromesseProfondeur);
+            recalculer();
+          }
           map.getSource('aot-points').setData({ type:'FeatureCollection', features:pts });
           map.getSource('aot-cercles').setData({ type:'FeatureCollection', features: pts.map(f => {
             const loa = (f.properties && f.properties.longueur_navire) || CONFIG.longueurAutres;
@@ -2958,6 +2965,8 @@
     /* ---------- Marqueur, calcul, conflits ---------- */
     let marker = null, position = null;
     let aotPositions = [];          // mouillages existants, pour le recoupement
+    let aotChargees = false;        // v2.61 : vrai une fois le fichier (ou le jeu de secours) lu
+    let dernierePromesseProfondeur = null;   // v2.61 : pour l'estimation de colonne si les positions arrivent après le clic
     let aotVisibles = true;         // suit la case « AOT de mouillage existantes » — n'influence plus
                                     // rien : la vérification de proximité est silencieuse (C6).
     let formNavireRequis = false;   // le bloc « navire » n'est montré qu'à moins de 100 m d'une AOT
@@ -5054,13 +5063,7 @@
       // v2.61 : la section « Mouillages voisins » est toujours affichée et dit
       // son état (renverse « au-delà de 100 m, rien ne s'affiche ») ; seul le
       // formulaire reste réservé au cas où un voisin est à moins de 100 m.
-      const voisinsProches = aotPositions.map(a => distanceM(position, a.p)).filter(d => d < 100);
-      formNavireRequis = voisinsProches.length > 0;
-      boatBlock.style.display = 'block';
-      document.getElementById('proximite-block').hidden = !formNavireRequis;
-      document.getElementById('voisins-etat').textContent = formNavireRequis
-        ? `${voisinsProches.length} à moins de 100 m, le plus proche à ${Math.round(Math.min(...voisinsProches))} m.`
-        : 'Aucun à moins de 100 m.';
+      majVoisins();
       // v2.5 : plus d'action sur la colonne de droite, le formulaire est dans la modale.
       // v2.6 : estimation de la colonne d'eau, sans attendre (en parallèle des zonages).
       proximiteComplete = false;   // v2.7 : nouveau point → le résultat, s'il est déjà là, se replie
@@ -5069,6 +5072,7 @@
       /* v2.29 : une seule interrogation de la profondeur par clic. La promesse
          alimente l'estimation de colonne d'eau ET le peloton des zonages. */
       const promesseProfondeur = interrogerProfondeur([lngLat.lng, lngLat.lat]);
+      dernierePromesseProfondeur = promesseProfondeur;
       if (formNavireRequis) lancerEstimationColonne(promesseProfondeur);
       else jetonEstimation++;
       recalculer();   // message de proximité affiché sans attendre les zonages
@@ -5243,6 +5247,22 @@
       if (e.key === 'Escape' && popup.classList.contains('en-vue')) { fermerVue(); return; }
       if (e.key === 'Escape' && popup.classList.contains('visible')) fermerPopupCoordonnees();
     });
+
+    /* v2.61 : état de la section « Mouillages voisins » pour le point courant.
+       Tant que les positions ne sont pas chargées, la section le dit au lieu
+       d'affirmer « Aucun » ; elle est rejouée à la fin du chargement. */
+    function majVoisins() {
+      if (!position) return;
+      const proches = aotPositions.map(a => distanceM(position, a.p)).filter(d => d < 100);
+      formNavireRequis = proches.length > 0;
+      boatBlock.style.display = 'block';
+      document.getElementById('proximite-block').hidden = !formNavireRequis;
+      document.getElementById('voisins-etat').textContent =
+        !aotChargees ? 'Vérification en cours…'
+        : formNavireRequis
+          ? `${proches.length} à moins de 100 m, le plus proche à ${Math.round(Math.min(...proches))} m.`
+          : 'Aucun à moins de 100 m.';
+    }
 
     function recalculer() {
       const bloc   = document.getElementById('proximite-block');

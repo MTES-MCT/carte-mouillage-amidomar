@@ -131,7 +131,9 @@
   ma demande » avec coordonnées et nom de zone copiables dessous (livraison
   à part). Livraison 1 = v2.61. Piège : une maquette validée ne dit pas le
   poids du chantier — lire le code avant d'annoncer « rien de structurel »,
-  et découper en versions publiables.
+  et découper en versions publiables. Autre piège (v2.61) : une section qui
+  « dit toujours son état » ne doit pas affirmer « aucun » quand sa donnée
+  n'est pas encore chargée — prévoir l'état « vérification en cours ».
 - **14/12/2026** — Le dépôt a été transféré le 11/12/2026 à l'organisation
   **`MTES-MCT`** (`MTES-MCT/carte-mouillage-amidomar`) ; la carte est publiée
   sur https://mtes-mct.github.io/carte-mouillage-amidomar/ et l'ancienne

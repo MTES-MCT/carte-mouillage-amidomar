@@ -99,12 +99,43 @@ async function sansVoisin(b){
   chk('sans voisin : aucune pageerror', pe.length===0, pe.slice(0,2).join(' / '));
   await page.close();
 }
+// v2.61 : si le fichier des positions arrive après le clic, la section dit « Vérification en cours… » puis se met à jour seule.
+async function chargementTardif(b){
+  const page=await b.newPage({viewport:{width:1440,height:900}});
+  const pe=[]; page.on('pageerror',e=>pe.push(e.message));
+  let lacher; const retenue=new Promise(r=>lacher=r);
+  await page.route('**/*', async route => {
+    const u = route.request().url();
+    if (u.includes('aot-existantes.geojson')) { await retenue; return route.continue(); }
+    if (u.startsWith('http://127.0.0.1:8744/')) return route.continue();
+    if (u.includes('services.data.shom.fr') && u.includes('LIMTM'))
+      return route.fulfill({status:200,contentType:'application/json',
+        body: /DWITHIN/.test(decodeURIComponent(u)) ? FC([{type:'Feature',properties:{numdep:'83'}}]) : FC([])});
+    return route.abort();
+  });
+  await page.goto('http://127.0.0.1:8744/index.html',{waitUntil:'load'});
+  await page.waitForTimeout(2500);
+  await page.evaluate(()=>{const g=document.getElementById('guide-fermer');if(g)g.click();});
+  await page.fill(SEL_IN,''); await page.click(SEL_IN); await page.type(SEL_IN,'43.2678, 6.6228',{delay:10});
+  await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000);
+  const etat=()=>page.evaluate(()=>({t:document.getElementById('voisins-etat').textContent,
+    form:document.getElementById('proximite-block').offsetParent!==null,
+    cart:(document.querySelector('#env-block .env-verdict-cartouche--collision')||{}).textContent||null}));
+  let e=await etat();
+  chk('chargement tardif : « Vérification en cours… » tant que les positions manquent, jamais « Aucun »', e.t==='Vérification en cours…' && !e.form, JSON.stringify(e));
+  lacher(); await page.waitForTimeout(2500);
+  e=await etat();
+  chk('chargement tardif : la section se met à jour seule (état chiffré, formulaire, cartouche)', /^\d+ à moins de 100 m/.test(e.t) && e.form && /à vérifier/.test(e.cart||''), JSON.stringify(e));
+  chk('chargement tardif : aucune pageerror', pe.length===0, pe.slice(0,2).join(' / '));
+  await page.close();
+}
 (async()=>{
   await new Promise(r=>srv.listen(8744,r));
   const b=await chromium.launch();
   console.log('--- Avec contexte environnemental (nature du fond simulée) ---'); await cas(b,true,'avec contexte');
   console.log('--- Sans contexte établi ---');                               await cas(b,false,'sans contexte');
   console.log('--- Sans voisin à moins de 100 m (v2.61) ---');               await sansVoisin(b);
+  console.log('--- Positions chargées après le clic (v2.61) ---');           await chargementTardif(b);
   console.log('RESULTAT §15 (Chromium) : '+ok+' OK, '+ko+' ECHEC');
   await b.close(); srv.close();
 })();

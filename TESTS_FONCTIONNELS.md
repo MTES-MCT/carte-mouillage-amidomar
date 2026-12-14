@@ -2836,6 +2836,11 @@ inerte) : 12/12.** Syntaxe, exécution réelle de la phase synchrone sans except
 >    moins de 100 m. », ni formulaire, ni badge, ni cartouche ; « Environnement »
 >    dit son état ; les quatre sections sont là ; aucune erreur de page.
 >
+> 15.g **Positions chargées après le clic** (fichier retenu par le harnais) —
+>    « Vérification en cours… », jamais « Aucun » ; à l'arrivée du fichier, état
+>    chiffré, formulaire et cartouche apparaissent seuls. *Ajouté le 14 déc. 2026
+>    après un défaut vu à la vérification en ligne — harnais à 33 OK.*
+>
 > L'ancrage de `placerBlocEvitage` est désormais `h2.popup-section--precision`
 > (toujours présent) : les points 2 et suivants ci-dessous décrivent les versions
 > antérieures.
