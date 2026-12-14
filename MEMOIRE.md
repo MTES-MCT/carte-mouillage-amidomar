@@ -116,6 +116,17 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **14/12/2026** — v2.68 : panneau permanent à gauche sur grand écran.
+  Nicolas a relevé que la **structure** de la maquette n'était pas
+  appliquée alors que j'annonçais les six livraisons « traitées » : ne plus
+  présenter comme fait ce qui n'a été livré qu'à moitié ; dans un bilan,
+  dire d'abord ce qui manque. Il a levé lui-même la réserve « attendre un
+  test utilisateur ». Il veut aussi le **volet à deux positions sur
+  téléphone** (à faire en livraison séparée). Clés du formulaire de
+  première demande reçues de l'autre environnement (lien de test) pour
+  « Débuter ma demande » : à proposer, sans afficher le bouton sur la carte
+  publique tant que la démarche n'est pas publiée (recommandation à
+  faire valider).
 - **14/12/2026** — v2.67 : zones autorisées en **hachures Bleu France**
   (décision de Nicolas, après démonstration ; renverse l'aplat orange).
   Sa question de départ : garder assez de contraste pour une version

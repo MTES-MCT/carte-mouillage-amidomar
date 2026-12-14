@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.67 (décembre 2026)  
+**Version:** 2.68 (décembre 2026)  
 **Dernière mise à jour:** 14 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -78,7 +78,7 @@ Le panneau « Mon mouillage » (supprimé en v1.2), le formulaire intégré au p
 >
 > **Décision renversée** : le guide « Choisir un emplacement de mouillage en 4 étapes » et ses **coches de progression** (v2.12, v2.13). `majEtapes`, `copieFaite`, la fenêtre `#guide` et ses styles sont retirés. La consigne « Copiez les coordonnées GPS » n'est plus dans l'accueil : le volet la donne au moment utile.
 >
-> **Non fait** : le panneau permanent à gauche (seconde moitié de cette livraison dans la maquette), suspendu à un test utilisateur.
+> **Non fait** en v2.64 : le panneau permanent à gauche — **fait en v2.68** sur les écrans d'au moins 1 000 px (voir l'historique) ; la règle « le volet d'accueil ne prend que la hauteur de son texte » ne vaut plus qu'entre 701 et 999 px.
 - Modale « *Choisir un emplacement de mouillage en 4 étapes* » (v2.12 ; « Fonctionnement de la carte pour un choix d'emplacement de mouillage responsable » auparavant)
 - Quatre étapes numérotées, une seule phrase chacune, l'action en gras :
   1. **Recherchez ou zoomez** sur le secteur qui vous intéresse. Le champ de recherche accepte une commune, un lieu-dit ou des coordonnées GPS (ex. 43.267710, 6.622611).
@@ -1633,6 +1633,21 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.68 — 14 décembre 2026
+**Panneau permanent à gauche sur grand écran**
+- Besoin : la structure de la maquette n'était pas en ligne — la réponse restait dans un volet flottant posé sur la carte, qu'il fallait réduire ou contourner. Demande de Nicolas du 14/12/2026 (« ça, on peut y aller »), qui lève la réserve « attendre un test utilisateur » de la v2.64.
+- **Ce bloc fait foi pour les écrans d'au moins 1 000 px de large** :
+  - le volet devient une **colonne fixe de 420 px**, collée au bord gauche, du haut de la carte au bas de l'écran ; son contenu défile à l'intérieur ;
+  - **la zone de carte commence à sa droite** (`#map-wrap` décalé de 420 px) : le panneau ne recouvre plus rien, ni le repère, ni le sélecteur de territoires ; `degagerPointSousPopup` n'a plus rien à faire à cette largeur ;
+  - **pas de bouton « Réduire » ni de barre réduite** ; un volet resté réduit est déplié d'office quand l'écran repasse au-dessus de 1 000 px (`placerPanneauFixe`) ;
+  - la recherche, le « ? » et les boutons de carte restent **sur la carte** (décision du 14/12/2026), le champ de recherche se rétrécit pour tenir ;
+  - contenu inchangé : accueil, bandeau, « Non vérifié ici », quatre sections.
+- **En dessous de 1 000 px, rien ne change** : volet flottant de 701 à 999 px, volet du bas sur téléphone. Seuil choisi pour laisser au moins 580 px à la carte.
+- **Décisions renversées, sur grand écran seulement** : volet calé en bas à gauche de la carte (v2.21) et hauteur bornée sous la recherche (v2.42, v2.49) ; réduction en barre d'une ligne (v2.27).
+- Corrigé au passage : la pastille hachurée « Zone autorisée » du volet (v2.67) restait vide, son motif étant défini dans le panneau Couches masqué — chaque vignette hachurée a désormais son propre motif. Défaut trouvé par les tests avant publication : le sélecteur de territoires s'ouvrait sous le panneau (d'où le décalage de toute la zone de carte, et pas du seul fond).
+- Non fait : volet à deux positions sur téléphone ; « Débuter ma demande ».
+- Tests : TESTS_FONCTIONNELS.md §33 ; nouveau harnais `test_panneau_permanent_chromium.js` (15 contrôles) ; `test_accueil_chromium.js` et `test_interdit_chromium.js` adaptés (la réduction se teste à 900 px).
 
 ### v2.67 — 14 décembre 2026
 **Zones de mouillage autorisées en hachures Bleu France**

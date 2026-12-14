@@ -45,6 +45,7 @@ Claude, sans rien configurer.
 | `test_accueil_chromium.js` | §30 — accueil dans le volet (v2.64) : pas de fenêtre au chargement, textes, « Effacer le point » masqué, retour à l'accueil (Effacer, « ? »), vue `?vue=existant`, téléphone, `?embed` sans focus | `node test_accueil_chromium.js` — **Playwright requis** |
 | `test_pastilles_couches_chromium.js` | §31 — pastilles de couche dans le volet et lien « Afficher sur la carte » (v2.65) | `node test_pastilles_couches_chromium.js` — **Playwright requis** |
 | `test_repere_couleur_chromium.js` | §32 — le repère prend la couleur de la réponse (v2.66) : vert, rouge, gris pendant la vérification | `node test_repere_couleur_chromium.js` — **Playwright requis** |
+| `test_panneau_permanent_chromium.js` | §33 — panneau permanent à gauche au-dessus de 1 000 px (v2.68) : colonne fixe, carte à droite, pas de « Réduire », retour au volet flottant en dessous | `node test_panneau_permanent_chromium.js` — **Playwright requis** |
 | `test_zones_secteurs_chromium.js` | §19.2 — liste des zones rangée Secteur → Commune → Zone, zones proches, rendu et clics (v2.37) | `node test_zones_secteurs_chromium.js` — **Playwright requis** |
 | `test_preremplissage_dn_chromium.js` | §23 — bouton « Commencer une première demande » (v2.45) : caché sans clés DN, lien construit avec des clés fictives (GPS, département, commune, lieu-dit, Natura, rayon, fond), services muets, bouton absent | `node test_preremplissage_dn_chromium.js` — **Playwright requis** |
 | `stub.js` | Le stub DOM partagé par les deux harnais Node | — |

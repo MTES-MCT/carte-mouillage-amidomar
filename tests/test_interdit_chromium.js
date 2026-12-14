@@ -102,6 +102,7 @@ const PHRASE_APB='Vous êtes dans une zone protégée par arrêté de biotope.';
  await page.locator('#env-block .env-verdict-lien').click(); await page.waitForTimeout(300);
 
  console.log('--- §21.4c  Barre réduite ---');
+ await page.setViewportSize({width:900,height:800}); await page.waitForTimeout(800);   // v2.68 : « Réduire » n'existe plus au-dessus de 1 000 px
  await page.locator('#coords-reduire').click(); await page.waitForTimeout(300);
  s = await etat();
  chk('barre réduite « Nouvelle demande impossible ici »', s.resume === 'Nouvelle demande impossible ici', s.resume);

@@ -226,6 +226,21 @@
                                              border-left:1px solid #929292; padding-left:8px; }
       #coords-popup.reduit #coords-reduire { display:none; }
       #coords-popup.reduit #coords-resume { display:flex; }
+      /* ---------- v2.68 : panneau permanent à gauche (écrans d'au moins 1 000 px) ----------
+         Le volet flottant devient une colonne fixe de 420 px, de toute la hauteur
+         de la carte ; la carte commence à sa droite, plus rien n'est recouvert.
+         Pas de bouton « Réduire » ni de barre réduite à cette largeur. En dessous
+         de 1 000 px, le volet flottant (et le volet du bas sur téléphone) restent.
+         `--carte-haut` : bord haut de la carte, mesuré par `placerPanneauFixe`. */
+      @media (min-width:1000px) {
+        #map-wrap { margin-left:420px; }   /* toute la zone de carte, panneaux d'outils compris */
+        #coords-popup, #coords-popup:not(.reduit), #coords-popup.accueil:not(.reduit) {
+          top:var(--carte-haut, 0px); left:0; bottom:0; width:420px; height:auto; max-height:none;
+          border-radius:0; box-shadow:2px 0 8px rgba(0,0,0,.2); padding:12px 20px 16px;
+          opacity:1; pointer-events:auto; transition:none; }
+        #coords-reduire { display:none; }
+        html #map-wrap .maplibregl-ctrl-group.cartefacile-ctrl-search { width:min(545px, calc(100vw - 560px)); }   /* « html » : passe devant la règle générale, écrite plus bas */
+      }
       /* ---------- Bloc « environnement » (contraintes de zone au clic) ---------- */
       #env-block { display:none; text-align:left; font-size:12.5px; line-height:1.45;
                    padding:8px 10px; border-radius:4px; margin-bottom:8px; }
@@ -1900,15 +1915,22 @@
        Chaque picto reprend le rendu réel de la couche sur la carte : aplat
        translucide pour les zonages en tuiles, polygone bordé pour les fichiers
        locaux, point cerclé pour les mouillages et leur rayon d'évitage. */
+    const pictosHachures = {};
     function picto(c) {
       const k = c.picto || 'aplat', col = c.couleur;
       const svg = s => `<svg class="layer-dot" viewBox="0 0 18 18" aria-hidden="true">${s}</svg>`;
-      if (k === 'polygone' && c.hachure)   // v2.53 : même hachure que sur la carte
-        return svg(`<defs><pattern id="hach-${c.id}" width="4" height="4" patternUnits="userSpaceOnUse"
+      if (k === 'polygone' && c.hachure) {  // v2.53 : même hachure que sur la carte
+        // v2.68 : identifiant unique par vignette après la première (celle de la
+        // légende garde `hach-<id>`) — un motif défini dans un panneau masqué
+        // ne se dessine pas ailleurs, la pastille du volet restait vide.
+        const idMotif = 'hach-' + c.id + (pictosHachures[c.id] ? '-' + pictosHachures[c.id] : '');
+        pictosHachures[c.id] = (pictosHachures[c.id] || 0) + 1;
+        return svg(`<defs><pattern id="${idMotif}" width="4" height="4" patternUnits="userSpaceOnUse"
                         patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="4"
                         stroke="${col}" stroke-width="1.6"/></pattern></defs>
                     <rect x="1.5" y="3" width="15" height="12" rx="1"
-                      fill="url(#hach-${c.id})" stroke="${col}" stroke-width="1.5"/>`);
+                      fill="url(#${idMotif})" stroke="${col}" stroke-width="1.5"/>`);
+      }
       if (k === 'polygone')
         return svg(`<rect x="1.5" y="3" width="15" height="12" rx="1"
                       fill="${col}" fill-opacity="0.35" stroke="${col}" stroke-width="1.5"/>`);
@@ -2467,7 +2489,21 @@
       const libre = window.innerHeight - 40 - bas - 12;   // 40 px : ancrage bas du panneau
       p.style.setProperty('--panneau-hauteur-max', Math.max(240, Math.round(libre)) + 'px');
     }
-    const auRedimensionnement = () => { placerRouvrir(); redimensionnerTerrain(); limiterHauteurPanneau(); };
+    /* v2.68 : panneau permanent. Mesure le bord haut de la carte (l'en-tête et
+       le bandeau « prototype » changent de hauteur avec la largeur) et, quand
+       l'écran passe au-dessus de 1 000 px, déplie un volet resté réduit. */
+    const ECRAN_LARGE = window.matchMedia ? window.matchMedia('(min-width:1000px)') : { matches:false };
+    function placerPanneauFixe() {
+      const de = document.documentElement;
+      if (de && de.style && typeof de.style.setProperty === 'function')
+        de.style.setProperty('--carte-haut', Math.round(wrap.getBoundingClientRect().top) + 'px');
+      if (ECRAN_LARGE.matches && typeof deplierSiReduit === 'function') {
+        try { deplierSiReduit(); } catch (e) { /* appelé avant la création du volet : rien à déplier */ }
+      }
+    }
+    if (ECRAN_LARGE.addEventListener) ECRAN_LARGE.addEventListener('change', placerPanneauFixe);
+    placerPanneauFixe();
+    const auRedimensionnement = () => { placerPanneauFixe(); placerRouvrir(); redimensionnerTerrain(); limiterHauteurPanneau(); };
     window.addEventListener('resize', auRedimensionnement);
     setTimeout(auRedimensionnement, 400);
     setTimeout(auRedimensionnement, 1500);

@@ -60,10 +60,13 @@ const aller = async (page, txt) => { await page.fill(SEL_IN,''); await page.clic
   chk('consigne : cliquer en mer ou saisir un lieu / des coordonnées', /Cliquez un endroit en mer/.test(s.texte) && /la réponse s'affiche ici/.test(s.texte), s.texte);
   chk('encadré ports et ZMEL, mots de l\'ancienne étape 2', /Un port ou une zone de mouillages organisés \(ZMEL\) près de\s+chez vous \?/.test(s.encadre) && /de loin l'option la moins dommageable pour les fonds marins/.test(s.encadre), s.encadre);
   chk('note pour le titulaire et l\'instructeur', /vous instruisez un dossier/.test(s.note), s.note);
-  chk('pas de point : « Effacer le point » masqué, « Réduire » présent', !s.effacer && s.reduire);
+  chk('pas de point : « Effacer le point » masqué ; pas de « Réduire » sur grand écran (v2.68, panneau permanent)', !s.effacer && !s.reduire);
   chk('ni coordonnées à copier, ni section voisins, ni bandeau, ni repère', !s.report && !s.voisins && !s.verdict && !s.repere);
   chk('le focus n\'est pas pris au chargement', !/accueil-titre|coords/.test(s.focus), s.focus);
-  chk('ordinateur : l\'accueil ne prend que la hauteur de son texte et laisse le bouton des territoires dégagé', s.hauteur < 450 && await page.evaluate(()=>{const p=document.getElementById('coords-popup').getBoundingClientRect(), t=document.getElementById('btn-territoires').getBoundingClientRect(); return p.bottom < t.top - 150;}), s.hauteur+' px');
+  chk('grand écran (v2.68) : l\'accueil est dans le panneau permanent, à gauche de la carte et du bouton des territoires', await page.evaluate(()=>{const p=document.getElementById('coords-popup').getBoundingClientRect(), t=document.getElementById('btn-territoires').getBoundingClientRect(), m=document.getElementById('map').getBoundingClientRect(); return p.left === 0 && p.right <= m.left + 1 && p.right <= t.left;}), s.hauteur+' px');
+  await page.setViewportSize({width:900,height:800}); await page.waitForTimeout(800);
+  s = await etat(page);
+  chk('écran moyen (900 px) : volet flottant, « Réduire » présent, accueil à la hauteur de son texte, bouton des territoires dégagé', s.reduire && s.hauteur < 450 && await page.evaluate(()=>{const p=document.getElementById('coords-popup').getBoundingClientRect(), t=document.getElementById('btn-territoires').getBoundingClientRect(); return p.bottom < t.top - 100;}), s.hauteur+' px');
   await page.screenshot({path:'/tmp/amidomar_accueil_ordinateur.png'});
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
   chk('Échap sur l\'accueil : rien ne se ferme', (await etat(page)).accueil);
@@ -77,7 +80,7 @@ const aller = async (page, txt) => { await page.fill(SEL_IN,''); await page.clic
   console.log('--- §30.3  Un emplacement remplace l\'accueil, « Effacer le point » y ramène ---');
   await aller(page,'43.2678, 6.6228');
   s = await etat(page);
-  chk('réponse affichée : plus d\'accueil, bandeau, « Effacer le point » visible', !s.accueil && s.hauteur > 500 && !s.titre && s.verdict && s.effacer, JSON.stringify(s));
+  chk('réponse affichée : plus d\'accueil, bandeau, « Effacer le point » visible', !s.accueil && s.hauteur > 400 && !s.titre && s.verdict && s.effacer, JSON.stringify(s));
   await page.click('#coords-fermer'); await page.waitForTimeout(300);
   s = await etat(page);
   chk('« Effacer le point » : repère retiré, retour à l\'accueil', s.accueil && s.titre === TITRE && !s.repere && !s.verdict && !s.report && !s.voisins, JSON.stringify(s));

@@ -3562,3 +3562,30 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 ### Non couvert — à vérifier en réel
 1. **Vérifié en réel sur la version publiée** — 14 déc. 2026, https://mtes-mct.github.io/carte-mouillage-amidomar/, navigateur intégré de l'app Claude : `43.045, 6.155` → bandeau rouge « Nouvelle demande d'autorisation impossible dans cette zone », repère rouge `#ce0500` ; `43.2678, 6.6228` → bandeau vert, repère vert `#18753c`, lisible sur la photo aérienne. Aucune erreur JavaScript. Le repère gris (une à deux secondes pendant la vérification) n'a pas été regardé à l'œil sur la photo. Série complète rejouée avant publication : au vert, hors un contrôle de l'instable connu `test_interface_chromium.js`.
 2. Bandeau réservé aux professionnels (gris foncé) : même code, non rejoué.
+
+## 33. Panneau permanent à gauche sur grand écran *(v2.68)*
+
+*Harnais : `test_panneau_permanent_chromium.js` (Playwright). Réseau coupé sauf LIMTM simulé (83).*
+
+> Les tests plus anciens de ce document joués à 1440 px qui parlent d'un volet « calé en bas à gauche », de sa hauteur sous la recherche, du dégagement du repère ou du bouton « Réduire » décrivent les versions antérieures à la v2.68 ; ces comportements ne valent plus qu'en dessous de 1 000 px.
+
+### 33.1 Grand écran (1440 px), accueil
+1. Le panneau est une colonne de 420 px collée au bord gauche, du haut de la carte au bas de l'écran.
+2. La carte commence à droite du panneau ; recherche, « ? » et bouton des territoires sont sur la carte.
+3. Pas de bouton « Réduire » ; pas de défilement horizontal.
+
+### 33.2 Une réponse
+1. Le panneau garde sa place et sa taille ; le repère est sur la carte, hors du panneau ; le contenu long défile dans le panneau.
+2. Le sélecteur de territoires s'ouvre sur la carte, pas sous le panneau.
+
+### 33.3 Changement de largeur
+1. À 900 px : volet flottant comme avant, « Réduire » présent, le volet se réduit.
+2. Retour à 1440 px : le volet réduit est déplié d'office, panneau permanent en place.
+
+### 33.4 Seuil et téléphone
+1. À 1 000 px : panneau permanent, recherche entière dans la carte, pas de défilement horizontal.
+2. À 390 px : volet du bas inchangé, carte pleine largeur.
+
+### 33.5 Non couvert — à vérifier en réel
+1. Version publiée sur un écran d'ordinateur ; plein écran ; carte embarquée dans une page large.
+2. Lecteur d'écran : ordre de lecture panneau puis carte.
