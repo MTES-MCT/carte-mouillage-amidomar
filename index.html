@@ -410,6 +410,14 @@
       #env-block .env-verdict--pro { background:#3a3a3a; }
       #env-block .env-verdict--neutre { background:#f6f6f6; color:#161616; border:1px solid #929292;
         --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm-1-11v6h2v-6h-2Zm0-4v2h2V7h-2Z'/%3E%3C/svg%3E"); }
+      /* v2.61 : cartouches du bandeau (zone sensible, mouillages voisins) et
+         ligne d'état d'une section sans carte. */
+      #env-block .env-verdict-cartouche { display:block; width:fit-content; margin-top:6px; padding:1px 8px;
+        border-radius:3px; background:#fff; color:#b34000; font-size:12px; font-weight:700; line-height:1.5; }
+      #env-block .env-verdict-cartouche--rouge { background:#ce0500; color:#fff; box-shadow:0 0 0 1.5px #fff; }
+      #env-block .env-verdict--neutre .env-verdict-cartouche { box-shadow:0 0 0 1px #b34000; }
+      #env-block .env-ligne-etat, #boat-block .env-ligne-etat { margin:4px 0 0; font-size:13px; color:#3a3a3a; }
+      #boat-block .voisins-simule { margin:6px 0 0; font-size:12px; color:#666; }
       /* Règle locale : Bleu France pour les trois états */
       #env-block .env-carte--ddtm, #env-block .env-carte--ddtm-ok, #env-block .env-carte--ddtm-pro {
         background:#f5f5fe; border:2px solid #000091; border-radius:4px; }
@@ -713,6 +721,7 @@
                                    color:inherit; font-family:inherit; white-space:nowrap; }
       #boat-block .proximite-detail { margin-top:8px; }
       #boat-block .proximite-detail[hidden] { display:none; }
+      #boat-block #proximite-block[hidden] { display:none; }   /* v2.61 */
       #boat-block .champ-ligne { display:flex; align-items:center; justify-content:space-between;
                                  gap:8px; margin-top:6px; }
       #boat-block .champ-ligne:first-child { margin-top:0; }
@@ -2063,6 +2072,7 @@
     // source SHOM interrogeable au clic n'a pas été validée.
     boatBlock.innerHTML = `
       <h2 class="popup-section popup-section--voisins">Mouillages voisins<span class="popup-badge popup-badge--info popup-compte" id="voisins-badge">À compléter</span></h2>
+      <p class="env-ligne-etat" id="voisins-etat"></p>
       <div class="jaune-box" id="proximite-block">
         <div class="proximite-header">
           <span class="proximite-msg" id="proximite-msg">
@@ -2083,7 +2093,8 @@
           </div>
           <p class="note-colonne" id="note-colonne"></p>
         </div>
-      </div>`;
+      </div>
+      <p class="voisins-simule">Sur ce prototype, les mouillages voisins sont des positions simulées, pas des autorisations réelles.</p>`;
     // v2.27 : les deux blocs sont injectés dans #coords-contenu, et non plus
     // directement dans le popup : ce conteneur est la zone que `aria-controls`
     // désigne et que l'état réduit masque, il doit donc contenir TOUT ce qui se
@@ -3147,14 +3158,33 @@
         // v2.40 : « Contexte environnemental » devient « Points de vigilance »
         // puis « Précision sur la zone » ; « Ce que la carte n'a pas pu
         // vérifier » devient une ligne repliée (.env-nonverif).
-        const ancre = envBlock.querySelector('h2.popup-section--vigilance')
-                   || envBlock.querySelector('h2.popup-section--precision')
-                   || envBlock.querySelector('.env-nonverif');
+        // v2.61 : ordre fixe « Zone autorisée, Environnement, Mouillages
+        // voisins, Profondeur et fond » ; « Non vérifié ici » est remonté sous
+        // le bandeau et ne sert plus d'ancre.
+        const ancre = envBlock.querySelector('h2.popup-section--precision');
         if (ancre) envBlock.insertBefore(boatBlock, ancre);
         else envBlock.appendChild(boatBlock);
       } else if (boatBlock.parentNode !== contenuPopup) {
         contenuPopup.insertBefore(boatBlock, envBlock.nextSibling);
       }
+    }
+
+    /* v2.61 : cartouche dans le bandeau de verdict (décision de Nicolas,
+       10/12/2026) : « zone sensible » et « risque de collision » remontent au
+       premier niveau, le titre du bandeau ne change pas. Sans bandeau (attente,
+       département inconnu), rien n'est posé. Un texte vide retire le cartouche. */
+    function poserCartouche(cle, texte, rouge) {
+      const hote = envBlock.querySelector('.env-verdict > div');
+      if (!hote) return;
+      let c = hote.querySelector('.env-verdict-cartouche--' + cle);
+      if (!texte) { if (c) c.remove(); return; }
+      if (!c) {
+        c = document.createElement('span');
+        hote.insertBefore(c, hote.querySelector('.env-verdict-lien'));
+      }
+      c.className = 'env-verdict-cartouche env-verdict-cartouche--' + cle +
+                    (rouge ? ' env-verdict-cartouche--rouge' : '');
+      if (c.textContent !== texte) c.textContent = texte;
     }
 
     function afficherEnvironnement(html, teinte) {
@@ -3825,7 +3855,7 @@
       // Deux départements : c'est une phrase, et elle porte une conséquence
       // (les règles diffèrent) — elle passe donc sous le titre, en pleine
       // largeur, où elle sera lue.
-      const titre = '<h2 class="popup-section popup-section--regles">Règles locales</h2>';
+      const titre = '<h2 class="popup-section popup-section--regles">Zone autorisée</h2>';   // v2.61 ; avant : « Règles locales »
       let entete;
       if (dep.departements.length > 1) {
         entete = `<div class="popup-entete-section">${titre}</div>
@@ -3934,7 +3964,10 @@
       // v2.24 : plus de bloc séparé pour « vous êtes dans une zone ». Cette
       // information est portée par la carte de la DDTM elle-même, passée au
       // vert — voir plus haut.
-      return entete + cartes.join('');
+      // v2.61 : la section dit toujours quelque chose. Sans fiche de la DDTM
+      // (Finistère…), une ligne d'état remplace la carte absente.
+      return entete + (cartes.length ? cartes.join('')
+        : '<p class="env-ligne-etat">Non renseigné : la carte ne connaît pas les règles locales de cette DDTM.</p>');
     }
 
     /* v2.40 : bandeau de verdict, en tête du panneau. Il répond à « puis-je
@@ -4629,8 +4662,14 @@
        liste (nom + étiquette) et un seul bouton ; déplié, le détail de chaque
        point, puis l'avertissement « inventaire indicatif » une seule fois.
        C'est une .env-carte : l'écouteur de repli existant le gère tel quel. */
-    function blocVigilance(points) {
-      if (!points.length) return '';
+    function blocVigilance(points, incomplet) {
+      // v2.61 : la section est toujours là. Sans point de vigilance, elle le dit
+      // (renverse « rien trouvé, rien affiché » de la v2.19) ; si une source n'a
+      // pas répondu, elle renvoie à « Non vérifié ici » au lieu d'affirmer.
+      if (!points.length) return '<h2 class="popup-section popup-section--vigilance">Environnement</h2>' +
+        `<p class="env-ligne-etat">${incomplet
+          ? 'Aucune zone sensible repérée par les sources qui ont répondu : voir « Non vérifié ici ».'
+          : 'Aucune zone sensible ni habitat fragile repéré.'}</p>`;
       const tries = points.slice().sort((a, b) => a.ordre - b.ordre);
       const liste = tries.map(p => `<li class="env-vig-item"><span class="env-vig-nom">${echapper(p.nom)}${
           p.sous ? `<span class="env-vig-sous">${echapper(p.sous)}</span>` : ''}</span>
@@ -4639,7 +4678,7 @@
           <span class="env-vig-detail-nom">${echapper(p.nom + (p.sous ? ' — ' + p.sous : ''))}</span>
           <span class="env-vig-etiquette">${echapper(p.etiquette)}</span></div>${p.detail}</div>`).join('');
       const avert = tries.some(p => p.inventaire) ? AVERTISSEMENT_INVENTAIRE : '';
-      return `<h2 class="popup-section popup-section--vigilance">Points de vigilance` +
+      return `<h2 class="popup-section popup-section--vigilance">Environnement` +
                `<span class="popup-badge popup-badge--warn popup-compte">${tries.length}</span></h2>
              <div class="env-carte env-vigilance">
                <ul class="env-vig-liste">${liste}</ul>
@@ -5012,8 +5051,16 @@
       // La vérification est SILENCIEUSE : elle ne dépend pas de la case
       // « AOT de mouillage existantes » de la légende (DOCUMENTATION_FONCTIONNELLE.md §4.0, C6), au même
       // titre que la vérification Natura 2000 / ZNIEFF.
-      formNavireRequis = aotPositions.some(a => distanceM(position, a.p) < 100);
-      boatBlock.style.display = formNavireRequis ? 'block' : 'none';
+      // v2.61 : la section « Mouillages voisins » est toujours affichée et dit
+      // son état (renverse « au-delà de 100 m, rien ne s'affiche ») ; seul le
+      // formulaire reste réservé au cas où un voisin est à moins de 100 m.
+      const voisinsProches = aotPositions.map(a => distanceM(position, a.p)).filter(d => d < 100);
+      formNavireRequis = voisinsProches.length > 0;
+      boatBlock.style.display = 'block';
+      document.getElementById('proximite-block').hidden = !formNavireRequis;
+      document.getElementById('voisins-etat').textContent = formNavireRequis
+        ? `${voisinsProches.length} à moins de 100 m, le plus proche à ${Math.round(Math.min(...voisinsProches))} m.`
+        : 'Aucun à moins de 100 m.';
       // v2.5 : plus d'action sur la colonne de droite, le formulaire est dans la modale.
       // v2.6 : estimation de la colonne d'eau, sans attendre (en parallèle des zonages).
       proximiteComplete = false;   // v2.7 : nouveau point → le résultat, s'il est déjà là, se replie
@@ -5117,20 +5164,30 @@
         const m = /<strong>([^<]*)<\/strong>/.exec(c);
         return m ? m[1].split(' :')[0].trim() : '';
       }).filter(Boolean);
+      /* v2.61 : « Non vérifié ici » remonte sous le bandeau (un verdict ne doit
+         pas cacher ses réserves). Il reste replié : sa ligne nomme déjà chaque
+         source non vérifiée, et déplié il repoussait tout le reste hors écran
+         quand plusieurs services manquent. Puis quatre sections fixes, toujours
+         présentes et toujours dans cet ordre : Zone autorisée, Environnement,
+         Mouillages voisins (placé par placerBlocEvitage), Profondeur et fond. */
+      const nonVerifie = incertaines.length
+        ? `<details class="env-nonverif"><summary><b>Non vérifié ici (${incertaines.length})</b>` +
+          (nomsIncertains.length ? ` · ${echapper(nomsIncertains.join(', ').toLowerCase())}` : '') +
+          `</summary><div class="env-nonverif-corps">${incertaines.join('')}</div></details>`
+        : '';
+      const environnementIncomplet = !!echec || hab.incertaines.length > 0 || fau.incertaines.length > 0;
       const contexte =
-        blocVigilance(points) +
+        blocVigilance(points, environnementIncomplet) +
+        '<h2 class="popup-section popup-section--precision">Profondeur et fond</h2>' +
         (precisions.length
-          ? '<h2 class="popup-section popup-section--precision">Précision sur la zone</h2>' +
-            `<div class="env-precisions">${precisions.join('')}</div>`
-          : '') +
-        (incertaines.length
-          ? `<details class="env-nonverif"><summary><b>Non vérifié ici (${incertaines.length})</b>` +
-            (nomsIncertains.length ? ` · ${echapper(nomsIncertains.join(', ').toLowerCase())}` : '') +
-            `</summary><div class="env-nonverif-corps">${incertaines.join('')}</div></details>`
-          : '');
+          ? `<div class="env-precisions">${precisions.join('')}</div>`
+          : '<p class="env-ligne-etat">Non vérifié ici : voir sous le bandeau.</p>');
       verifEnCours = false;
-      afficherEnvironnement(verdict + reglesLocales + contexte,
-                            (verdict || reglesLocales || contexte) ? 'cartes' : '');
+      afficherEnvironnement(verdict + nonVerifie + reglesLocales + contexte, 'cartes');
+      // Cartouche « zone sensible » : l'étude d'incidence ne vaut que pour un
+      // site Natura 2000 ; une ZNIEFF seule est dite sensible, sans plus.
+      poserCartouche('sensible', natura.length ? "Zone sensible : étude d'incidence"
+                                 : znieff.length ? 'Zone sensible' : '');
 
       // v2.22 : second contrôle. Le popup vient de grandir en recevant les
       // cartes ; comme il est ancré en bas, il s'étend vers le haut et peut
@@ -5207,6 +5264,8 @@
       const saisie = lireSaisieEvitage();
 
       if (!position || !formNavireRequis) {
+        document.getElementById('voisins-badge').hidden = true;   // v2.61 : rien à compléter
+        poserCartouche('collision', '');
         messagePopup('', null);
         vider();
         proximiteComplete = false;
@@ -5225,6 +5284,7 @@
           Vérifier que votre rayon d'évitage ne soit pas en collision avec un autre navire.`;
         toggle.hidden = true;
         detail.hidden = false;
+        poserCartouche('collision', "Mouillages voisins : rayon d'évitage à vérifier");   // v2.61
         messagePopup('', null);
         vider();
         proximiteComplete = false;
@@ -5259,6 +5319,8 @@
            risque de collision. Modifier l'emplacement ou vérifier sur place.${sousTitre}`
         : `Le rayon d'évitage de votre navire, estimé à <strong>${rArrondi} m</strong>, ne semble pas
            être en collision avec les rayons d'évitage des navires à proximité.${sousTitre}`;
+      // v2.61 : le risque remonte dans le bandeau, en cartouche rouge.
+      poserCartouche('collision', n ? 'Risque de collision : à lire ci-dessous' : '', true);
       toggle.hidden = false;
       // v2.8 : à l'instant où le calcul vient de se compléter, le bloc « Détails » reste
       // visible tel quel (déjà ouvert depuis la saisie), puis un minuteur programme son

@@ -2815,7 +2815,30 @@ inerte) : 12/12.** Syntaxe, exécution réelle de la phase synchrone sans except
 
 ---
 
-## 15. Bloc « Mouillages voisins » — titre et place *(v2.30)*
+## 15. Bloc « Mouillages voisins » — titre et place *(v2.30 ; toujours affiché, v2.61)*
+
+> **v2.61 — ce qui remplace les points ci-dessous sur la place du bloc.** Harnais :
+> `test_mouillages_voisins_chromium.js`. *Dernière exécution : 14 déc. 2026, en local
+> servi en HTTP (Chromium) — 30 OK, 0 échec.*
+>
+> 15.a **Ordre fixe** — avec ou sans contexte établi, les intitulés visibles sont, dans
+>    l'ordre : « Zone autorisée », « Environnement », « Mouillages voisins »,
+>    « Profondeur et fond », puis « À reporter dans le formulaire de demande ».
+> 15.b **« Non vérifié ici » juste sous le bandeau**, replié, sa ligne nomme les sources.
+> 15.c **Ligne d'état** — « {n} à moins de 100 m, le plus proche à {d} m. » ;
+>    mention « positions simulées » visible.
+> 15.d **Cartouche avant la saisie** — « Mouillages voisins : rayon d'évitage à
+>    vérifier », non rouge ; badge « À compléter » et bloc `jaune-box` comme avant.
+> 15.e **Cartouche après la saisie** (12 m, colonne 5 m) — « Risque de collision : à
+>    lire ci-dessous », rouge ; titre du bandeau inchangé ; longueur effacée → le
+>    cartouche redevient « à vérifier ».
+> 15.f **Sans voisin à moins de 100 m** (43.20, 6.70) — section affichée, « Aucun à
+>    moins de 100 m. », ni formulaire, ni badge, ni cartouche ; « Environnement »
+>    dit son état ; les quatre sections sont là ; aucune erreur de page.
+>
+> L'ancrage de `placerBlocEvitage` est désormais `h2.popup-section--precision`
+> (toujours présent) : les points 2 et suivants ci-dessous décrivent les versions
+> antérieures.
 
 **Exécution : 26 oct. 2026 — harnais Node, 41/41.** Le placement se joue sur de
 vrais nœuds DOM : le harnais ne peut en vérifier que la présence des accroches,
@@ -3193,6 +3216,16 @@ Aucun point ; carte grise « Sites sensibles pour les oiseaux et les phoques : v
 *Harnais : `test_regles_locales.js` (§21.1, Node), `test_habitats_chromium.js` (§20),
 `test_mouillages_voisins_chromium.js` (§15), `test_interdit_chromium.js` (§21.4, v2.48).
 Dernière exécution : 19 nov. 2026 — `test_regles_locales.js` 79/79, `test_interdit_chromium.js` 17/17.*
+
+### 21.5 Quatre sections fixes et cartouches du bandeau *(v2.61)*
+*Harnais : `test_mouillages_voisins_chromium.js` (§15.a à §15.f), `test_preremplissage_dn_chromium.js` (cartouche « zone sensible »), `test_regles_locales_chromium.js`. Dernière exécution : 14 déc. 2026, en local servi en HTTP (Chromium).*
+1. Site Natura 2000 simulé au point → cartouche « Zone sensible : étude d'incidence » dans le bandeau, titre du bandeau inchangé. **Vérifié** (`test_preremplissage_dn_chromium.js`, 33 OK).
+2. Aucun site Natura 2000 → pas de cartouche « zone sensible ». **Vérifié** (même harnais).
+3. ZNIEFF seule → cartouche « Zone sensible ». **Lecture du code seulement, pas de contrôle automatisé.**
+4. Var hors zone : le paragraphe de masquage des coordonnées est rendu et s'atteint en faisant défiler le panneau (il n'est plus dans la fenêtre sans défilement, le panneau portant quatre sections). **Vérifié** (`test_regles_locales_chromium.js`, 17 OK).
+5. Rendu vu sur captures, ordinateur (1440 × 900) et téléphone (390 × 800) : bandeau vert, deux cartouches, « Non vérifié ici » replié, quatre sections dans l'ordre, mention « positions simulées ». **Vérifié à l'œil le 14 déc. 2026.**
+6. Harnais rejoués le 14 déc. 2026 : tous au vert sauf deux, **déjà instables avant la v2.61** et sans lien avec le panneau — `test_interface_chromium.js` (§10.8 / §10.9bis, un à deux échecs variables d'une exécution à l'autre sur la liste de recherche) et `test_accessibilite_couches_chromium.js` (délai dépassé à l'attente du chargement, y compris sur la v2.60). `test_fond_recherche_chromium.js` a échoué une fois sur la v2.60 puis est passé (29 OK).
+7. **À vérifier en réel sur la version publiée** : un clic en mer dans une zone du Var avec un site Natura 2000 montre le cartouche orange ; saisir une longueur près d'un mouillage simulé fait passer le cartouche au rouge.
 
 ### 21.1 Bandeau de verdict (Node, `bandeauVerdict` appelé directement)
 1. 83 dans une zone « tous » → `env-verdict--ok`, « Demande d'autorisation possible dans cette zone », « Sous réserve de places disponibles ».

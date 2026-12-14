@@ -1,8 +1,8 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.60 (décembre 2026)  
-**Dernière mise à jour:** 9 décembre 2026  
-**URL déploiement:** https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/
+**Version:** 2.61 (décembre 2026)  
+**Dernière mise à jour:** 14 décembre 2026  
+**URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
 ---
 
@@ -161,7 +161,36 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 - Pendant la vérification réseau : « *Vérification de la zone…* » (teinte neutre).
 - Si le point est dans un APB *(v2.48)* : bandeau commun « **Nouvelle demande d'autorisation impossible dans cette zone** », phrase « Vous êtes dans une zone protégée par arrêté de biotope. » sauf si la règle locale interdit aussi (elle prime), lien « Voir le détail de la zone » ; dessous, carte rouge « **Arrêté de protection de biotope** » / « Mouillage interdit », bouton « Voir le détail ». Détail : « **Vous êtes dans un arrêté de protection de biotope — {noms des arrêtés}.** » puis « Cette zone est interdite au mouillage. Veuillez sélectionner un autre emplacement. » (jusqu'en v2.47, ce texte était un bloc rouge qui remplaçait tout le panneau). Mécanisme : §4.3bis.
 
-#### C5 — Autre point sur l'eau : contexte environnemental et valeurs à reporter *(réorganisé en v2.16, repassé en v2.40)*
+#### C5 — Autre point sur l'eau : contexte environnemental et valeurs à reporter *(réorganisé en v2.16, repassé en v2.40, quatre sections fixes en v2.61)*
+
+> **v2.61 — quatre sections fixes et cartouches dans le bandeau** (solution validée par Nicolas le 14/12/2026, maquette dans l'artefact « Refonte carte AMIDOMAR » ; première livraison de la refonte). **Ce bloc fait foi là où il contredit la description v2.40 qui suit**, conservée pour l'historique. Objectif : qu'un instructeur comme un plaisancier lise toujours les mêmes réponses au même endroit — la zone est-elle autorisée, y a-t-il un enjeu environnemental, y a-t-il des mouillages voisins.
+>
+> Le panneau se lit désormais dans cet ordre :
+>
+> 1. **Bandeau de verdict** — titres et phrases inchangés (v2.48). Il porte en plus, sous la phrase, jusqu'à deux **cartouches** (`poserCartouche`) :
+>
+>    | Cartouche | Quand | Aspect |
+>    |---|---|---|
+>    | « **Zone sensible : étude d'incidence** » | un site Natura 2000 au point | texte orange `#b34000` sur blanc |
+>    | « **Zone sensible** » | une ZNIEFF au point, sans site Natura 2000 | idem |
+>    | « **Mouillages voisins : rayon d'évitage à vérifier** » | un mouillage enregistré à moins de 100 m, longueur du navire pas encore saisie | idem |
+>    | « **Risque de collision : à lire ci-dessous** » | calcul fait, les rayons d'évitage se recoupent | **blanc sur rouge** `#ce0500`, liseré blanc |
+>    | (aucun) | calcul fait sans recoupement, ou aucun voisin à moins de 100 m | — |
+>
+>    Le titre du bandeau **ne change pas** : un « Demande d'autorisation possible » reste vert, le cartouche dit la réserve. Sans bandeau (département inconnu), aucun cartouche. Le cartouche « collision » repose sur les **248 positions simulées** : il est affiché dès maintenant par décision de Nicolas du 10/12/2026, avec la mention « positions simulées » dans la section (point 5).
+> 2. **« Non vérifié ici (n) · {sources} »** — remonté **juste sous le bandeau** (il était en bas du panneau depuis la v2.28) : un verdict ne doit pas cacher ses réserves. Toujours une ligne repliée qui nomme chaque source non vérifiée ; la déplier montre les cartes. Laissée repliée : dépliée d'office, elle repoussait les quatre sections hors de l'écran quand plusieurs services ne répondent pas.
+> 3. **Zone autorisée** (ex « Règles locales ») — même carte de règle locale, mêmes textes (§4.4ter). Sans fiche de la DDTM : « Non renseigné : la carte ne connaît pas les règles locales de cette DDTM. »
+> 4. **Environnement** (ex « Points de vigilance ») — même bloc orange et même bouton « Ce que ça implique » quand il y a des points. **Sans point, la section reste et le dit** : « Aucune zone sensible ni habitat fragile repéré. » ; si une des sources (zonages, habitats, faune) n'a pas répondu : « Aucune zone sensible repérée par les sources qui ont répondu : voir « Non vérifié ici ». »
+> 5. **Mouillages voisins** — **toujours affichée**, avec une ligne d'état : « {n} à moins de 100 m, le plus proche à {d} m. » ou « Aucun à moins de 100 m. ». Le formulaire (longueur, colonne d'eau) et le résultat n'apparaissent que s'il y a un voisin à moins de 100 m (§4.2, inchangé). Sous la section, en permanence : « Sur ce prototype, les mouillages voisins sont des positions simulées, pas des autorisations réelles. »
+> 6. **Profondeur et fond** (ex « Précision sur la zone ») — mêmes cartes (§4.4bis, §4.4quinquies). Si ni la profondeur ni le fond ne sont établis : « Non vérifié ici : voir sous le bandeau. »
+>
+> **Décisions antérieures renversées par la v2.61** (assumé, validé le 14/12/2026) :
+> - *v2.19 « rien trouvé, rien affiché »* et *« au-delà de 100 m, rien ne s'affiche »* (§4.2) : les quatre sections sont fixes et disent leur état, pour qu'une absence se lise comme une réponse et non comme un oubli.
+> - *v2.55 (30/11/2026) « l'étude d'incidence ne s'annonce que dans le détail »* et *« ne pas affaiblir un message de premier niveau »* (19/11/2026) : la zone sensible et le risque de collision remontent en cartouche dans le bandeau (décision de Nicolas, 10/12/2026). L'étiquette du point Natura 2000 dans la section reste « Zone sensible ».
+> - *v2.34 « Mouillages voisins avant les points de vigilance »* : l'ordre est maintenant Zone autorisée, Environnement, Mouillages voisins, Profondeur et fond.
+> - *v2.28 « Non vérifié ici » replié en bas du panneau* : remonté sous le bandeau.
+>
+> **Pas encore fait** (livraison suivante, validée dans le même accord) : les liens « Voir… » qui déplient le détail **sous leur ligne** avec « Masquer… », à la place de la vue détail de la v2.44. En v2.61 la vue détail fonctionne comme avant.
 
 > **v2.40 — repasse UX du panneau** (validée par Nicolas le 18/11/2026, maquettes dans l'artefact « Panneau du point AMIDOMAR », version 3). Le panneau se lit dans cet ordre, chaque partie sous un intitulé de 14 px en gras avec pictogramme, séparée de la précédente par un filet :
 >
@@ -243,6 +272,8 @@ Pendant l'interrogation, le bloc affiche « *Vérification des zonages environne
 > **v2.39** : les herbiers, le maërl et le coralligène sont désormais **vérifiés au clic** (inventaires de l'OFB, §4.3quater) et annoncés par leur propre carte « Zone fragile : vigilance mouillage ». Restent non vérifiés au clic : parcs naturels marins, aires marines protégées, zones de baignade et zones réglementaires.
 
 #### C6 — Proximité d'une AOT existante (< 100 m)
+> **v2.61** : la section « Mouillages voisins » est affichée **dans tous les cas** avec sa ligne d'état, et le bandeau porte un cartouche tant que le rayon n'est pas vérifié ou qu'il y a un risque de collision (voir C5, bloc v2.61). Ce qui suit décrit le formulaire et le résultat, inchangés.
+
 Détection silencieuse (indépendante de la case « AOT de mouillage existantes »). Tout se passe dans la modale centrale : le popup de C5, puis le bloc de proximité, qui se réduit au résultat une fois le calcul fait (v2.7). Mécanisme et formule : §4.2.
 
 > **Retiré en v2.16** : le « bloc environnement réduit à une ligne » introduit en v2.5 pour ce cas, avec son bouton « Détails ▾ » et ses quatre titres de synthèse. Il n'avait plus d'objet — depuis la v2.16, le contexte est présenté en cartes qui tiennent déjà sur une ligne chacune, qu'un mouillage soit proche ou non. Le popup de C6 est donc exactement celui de C5, augmenté du bloc de proximité.
@@ -289,6 +320,8 @@ Les couches Natura 2000, ZNIEFF, Parcs naturels marins, Aires marines protégée
 > **Titre et place du bloc** *(v2.30)*. Le bloc porte l'intitulé **« Mouillages voisins »**, au même format que « Règles locales » et « Contexte environnemental » : il nomme ce qui déclenche le bloc — d'autres mouillages sont enregistrés à moins de 100 m — et non le calcul, qui en est le contenu. Depuis la **v2.34** (demande de Nicolas, 2 novembre 2026), il se place **juste avant « Contexte environnemental »**, donc après « Règles locales », qui garde la tête : le voisinage dimensionne directement l'emplacement et appelle une saisie, il ne doit pas passer après les cartes de contexte. Ordre complet : Règles locales → Mouillages voisins → Contexte environnemental → Ce que la carte n'a pas pu vérifier → À reporter. Sans contexte établi, il se place avant « Ce que la carte n'a pas pu vérifier » ; sans aucune des deux sections, en fin de `#env-block`. L'ancrage se fait sur les classes `popup-section--contexte` puis `popup-section--incertain`, jamais sur les libellés. (v2.30 à v2.33 : entre « Contexte environnemental » et « Ce que la carte n'a pas pu vérifier ».) Tant que la longueur du navire (ou la colonne d'eau) n'est pas saisie, le bloc garde le style orange `jaune-box` (fond `#fff4ed`, filet `#b34000`) ; il ne passe au rouge ou au vert qu'une fois le calcul fait. `placerBlocEvitage()` déplace le nœud (il ne le recrée pas, pour ne pas perdre les saisies ni les écouteurs) et ne le fait **que** dans le mode « cartes » ; sur un point à terre, une interdiction ou pendant le message d'attente, `#env-block` est une boîte colorée et le bloc reste dessous.
 
 > Textes exacts affichés : §4.0, cas C6. La présente section décrit le mécanisme.
+
+> **v2.61** : la section est toujours affichée (ligne d'état `#voisins-etat`, mention « positions simulées ») ; seul `#proximite-block` (formulaire et résultat) reste réservé au cas d'un voisin à moins de 100 m. `placerBlocEvitage` s'ancre sur `h2.popup-section--precision` (« Profondeur et fond »), toujours présent ; `recalculer()` pose ou retire le cartouche du bandeau.
 
 La détection de proximité est **silencieuse** : elle s'effectue dès qu'un point est posé sur l'eau, que la couche « AOT de mouillage existantes » soit cochée ou non dans la légende (v1.5). Elle se déclenche lorsque le point cliqué est à **moins de 100 m** d'une AOT existante — seule situation où un chevauchement de rayon d'évitage est réellement possible. Au-delà de 100 m, aucun message d'évitage ne s'affiche et l'usager obtient directement ses coordonnées.
 
@@ -1053,7 +1086,7 @@ python3 -m http.server 8000
 
 ### Mode embed
 ```
-https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/?embed
+https://mtes-mct.github.io/carte-mouillage-amidomar/?embed
 ```
 - Masque le bandeau institutionnel
 - Donne toute la hauteur à la carte
@@ -1062,7 +1095,7 @@ https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/?embed
 
 ### Vue « mouillage existant » *(v2.26)*
 ```
-https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/?vue=existant
+https://mtes-mct.github.io/carte-mouillage-amidomar/?vue=existant
 ```
 - Remplace la modale d'accueil par « Visualiser votre mouillage actuel » (voir §3 Étape 0bis)
 - **Seule la modale change** : couches, clic, popup, recherche GPS et copie des coordonnées sont rigoureusement identiques à la vue par défaut
@@ -1565,6 +1598,19 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.61 — 14 décembre 2026
+**Panneau du point : quatre sections fixes, « Non vérifié ici » sous le bandeau, cartouches « zone sensible » et « risque de collision »**
+- Besoin (Nicolas, 10/12/2026) : une lecture la plus simple possible pour l'instructeur comme pour le plaisancier — la zone est-elle autorisée, y a-t-il un risque environnemental, la pression autour du mouillage est-elle adaptée ; et un risque de collision doit remonter dans le bandeau, en cartouche rouge, comme la zone sensible.
+- Solution validée le 14/12/2026 (première livraison de la refonte, maquette « Refonte carte AMIDOMAR ») : rien ne change de place à l'écran en dehors du panneau du point. Détail au §4.0, cas C5, bloc v2.61.
+- Sections renommées : « Règles locales » → « Zone autorisée », « Points de vigilance » → « Environnement », « Précision sur la zone » → « Profondeur et fond ». Toujours présentes, dans un ordre fixe, chacune dit son état même quand il n'y a rien.
+- « Non vérifié ici » remonte sous le bandeau, replié, sources nommées sur sa ligne.
+- Cartouches du bandeau : « Zone sensible : étude d'incidence » (Natura 2000), « Zone sensible » (ZNIEFF seule), « Mouillages voisins : rayon d'évitage à vérifier », « Risque de collision : à lire ci-dessous » (rouge). Le titre du bandeau ne change pas.
+- « Mouillages voisins » toujours affichée, avec le nombre de voisins à moins de 100 m et la distance du plus proche ; mention permanente « positions simulées ».
+- Décisions renversées, listées au §4.0 C5 : v2.19 (rien trouvé, rien affiché), seuil de 100 m muet, v2.55 (étude d'incidence seulement dans le détail), v2.34 (ordre des blocs), v2.28 (place de « Non vérifié ici »).
+- Écart assumé par rapport à la maquette : « Non vérifié ici » reste replié (déplié, il chassait les sections de l'écran quand plusieurs services manquent). Les liens « Voir… » dépliés sous leur ligne sont reportés à la livraison suivante ; la vue détail (v2.44) est inchangée.
+- Dépôt transféré à `MTES-MCT` le 11/12/2026 : adresses de la carte et du dépôt mises à jour dans la doc.
+- Tests : TESTS_FONCTIONNELS.md §15 et §21.5 ; harnais `test_mouillages_voisins_chromium.js` (30 contrôles, dont le cas sans voisin), `test_preremplissage_dn_chromium.js` (cartouche zone sensible), `test_regles_locales_chromium.js` (paragraphe de masquage atteint en faisant défiler).
 
 ### v2.60 — 9 décembre 2026
 **Arrivée sur un point GPS : échelle « 1 km » au minimum**
@@ -2274,9 +2320,9 @@ Un document dédié, `claude_AMIDOMAR_Spec_Reactions_Clic_v1.md`, décrit désor
 
 ## 12. Contact et support
 
-**Repository GitHub:** https://github.com/nicolas-viennot-beta/carte-mouillage-amidomar/
+**Repository GitHub:** https://github.com/MTES-MCT/carte-mouillage-amidomar/ *(transféré le 11/12/2026)*
 
-**URL en production:** https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/
+**URL en production:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
 **Responsable projet:** Nicolas Viennot (nviennot@gmail.com)
 

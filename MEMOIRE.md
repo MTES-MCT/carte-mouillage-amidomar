@@ -116,6 +116,27 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **14/12/2026** — Refonte de la carte engagée, en six livraisons validées une
+  à une (maquette dans l'artefact « Refonte carte AMIDOMAR »). Principe posé
+  par Nicolas le 10/12 : lecture la plus simple possible pour l'instructeur
+  (zone autorisée ? risque environnemental ? pression autour du mouillage ?)
+  et pour le plaisancier. Arbitrages : (1) le risque de collision remonte
+  dans le bandeau en **cartouche rouge**, comme la zone sensible, **dès
+  maintenant** sur les positions simulées, mention « positions simulées »
+  gardée (10/12) ; (2) le détail se **déplie sous sa ligne** (« Voir… » /
+  « Masquer… »), plus de vue détail à part — à faire, livraison suivante ;
+  (3) « Profondeur et fond » est une quatrième ligne de ce que la carte a
+  vérifié ; (4) les boutons de carte (fonds, couches, plein écran, zoom,
+  échelle) restent ceux de la version en ligne ; (5) futur bouton « Débuter
+  ma demande » avec coordonnées et nom de zone copiables dessous (livraison
+  à part). Livraison 1 = v2.61. Piège : une maquette validée ne dit pas le
+  poids du chantier — lire le code avant d'annoncer « rien de structurel »,
+  et découper en versions publiables.
+- **14/12/2026** — Le dépôt a été transféré le 11/12/2026 à l'organisation
+  **`MTES-MCT`** (`MTES-MCT/carte-mouillage-amidomar`) ; la carte est publiée
+  sur https://mtes-mct.github.io/carte-mouillage-amidomar/ et l'ancienne
+  adresse ne répond plus (404 constaté le 14/12). Les adresses plus anciennes
+  citées plus bas dans ce journal sont celles de l'époque.
 - **30/11/2026** — Arbitrage de Nicolas (v2.55) : l'étiquette du point de
   vigilance Natura 2000 est « Zone sensible », comme la ZNIEFF ; l'étude
   d'incidence n'est annoncée que dans le détail. L'étiquette qualifie la

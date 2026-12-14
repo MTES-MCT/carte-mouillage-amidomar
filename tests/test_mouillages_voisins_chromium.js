@@ -1,4 +1,4 @@
-// Carte AMIDOMAR — place du bloc « Mouillages voisins » en rendu réel (TESTS_FONCTIONNELS.md §15, v2.34)
+// Carte AMIDOMAR — place du bloc « Mouillages voisins » en rendu réel (TESTS_FONCTIONNELS.md §15, v2.34 ; ordre fixe, cartouches et état chiffré : v2.61)
 //   node test_mouillages_voisins_chromium.js   — Playwright requis
 // Point : 43.2678, 6.6228 (Var, zone 1 La Bouillabaisse, AOT simulée à ~70 m).
 // Réseau coupé sauf : LIMTM simulé (département 83) et, dans le cas « avec contexte »,
@@ -38,16 +38,65 @@ async function cas(b, avecFond, nom){
   console.log('   ordre :', ordre.join(' → '));
   const i=t=>ordre.findIndex(x=>x.startsWith(t));
   chk(nom+' : « Mouillages voisins » visible', i('Mouillages voisins')>=0);
-  chk(nom+' : après « Règles locales »', i('Règles locales')>=0 && i('Règles locales')<i('Mouillages voisins'));
-  if (avecFond) chk(nom+' : avant « Précision sur la zone »', i('Précision sur la zone')>i('Mouillages voisins'), ordre.join(' | '));
-  // v2.40 : « Ce que la carte n'a pas pu vérifier » est devenu la ligne repliée .env-nonverif.
-  chk(nom+' : avant « Non vérifié ici »', await page.evaluate(()=>{const b=document.getElementById('boat-block'), n=document.querySelector('#env-block .env-nonverif');
-      return !!n && !!(b.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING);}));
+  // v2.61 : quatre sections fixes, toujours dans cet ordre.
+  chk(nom+' : ordre Zone autorisée, Environnement, Mouillages voisins, Profondeur et fond',
+      i('Zone autorisée')===0 && i('Environnement')===1 && i('Mouillages voisins')===2 && i('Profondeur et fond')===3, ordre.join(' | '));
+  // v2.61 : « Non vérifié ici » est remonté juste sous le bandeau ; replié, sa ligne nomme les sources.
+  chk(nom+' : « Non vérifié ici » juste sous le bandeau, sources nommées', await page.evaluate(()=>{const n=document.querySelector('#env-block .env-nonverif');
+      return !!n && !n.open && n.previousElementSibling && n.previousElementSibling.classList.contains('env-verdict') && /Non vérifié ici \(\d+\) · \S/.test(n.querySelector('summary').textContent);}));
+  chk(nom+' : état chiffré « n à moins de 100 m, le plus proche à x m »', /^\d+ à moins de 100 m, le plus proche à \d+ m\.$/.test(await page.evaluate(()=>document.getElementById('voisins-etat').textContent)),
+      await page.evaluate(()=>document.getElementById('voisins-etat').textContent));
+  chk(nom+' : mention « positions simulées » visible', await page.evaluate(()=>{const m=document.querySelector('#boat-block .voisins-simule');return !!m && m.offsetParent!==null && /positions simulées/.test(m.textContent);}));
+  const cart=()=>page.evaluate(()=>{const c=document.querySelector('#env-block .env-verdict .env-verdict-cartouche--collision');return c?{t:c.textContent,rouge:c.classList.contains('env-verdict-cartouche--rouge')}:null;});
+  let c0=await cart();
+  chk(nom+' : cartouche « rayon d\'évitage à vérifier » dans le bandeau avant la saisie', !!c0 && /rayon d'évitage à vérifier/.test(c0.t) && !c0.rouge, JSON.stringify(c0));
   chk(nom+' : badge « À compléter » visible tant que la longueur est vide', await page.evaluate(()=>!document.getElementById('voisins-badge').hidden));
   const cls = await page.evaluate(()=>document.getElementById('proximite-block').className);
   chk(nom+' : bloc orange (jaune-box) tant que la longueur est vide', cls==='jaune-box', cls);
   await page.screenshot({path:'/tmp/amidomar_voisins_'+(avecFond?'contexte':'sans_contexte')+'.png'});
+  // v2.61 : une fois la longueur saisie, le risque remonte en cartouche rouge.
+  await page.fill('#in-loa','12'); await page.fill('#in-depth','5'); await page.waitForTimeout(300);
+  c0=await cart();
+  chk(nom+' : cartouche rouge « Risque de collision » après la saisie', !!c0 && /^Risque de collision/.test(c0.t) && c0.rouge, JSON.stringify(c0));
+  chk(nom+' : titre du bandeau inchangé', /Demande d'autorisation possible dans cette zone/.test(await page.evaluate(()=>document.querySelector('#env-block .env-verdict-titre').textContent)));
+  await page.fill('#in-loa',''); await page.waitForTimeout(300);
+  c0=await cart();
+  chk(nom+' : longueur effacée, le cartouche redevient « à vérifier »', !!c0 && !c0.rouge, JSON.stringify(c0));
   chk(nom+' : aucune pageerror', pe.length===0, pe.slice(0,2).join(' / '));
+  await page.close();
+}
+// v2.61 : sans voisin à moins de 100 m, la section reste là et le dit. Point : 43.20, 6.70 (Var, hors zone, loin de toute AOT simulée).
+async function sansVoisin(b){
+  const page=await b.newPage({viewport:{width:1440,height:900}});
+  const pe=[]; page.on('pageerror',e=>pe.push(e.message));
+  await page.route('**/*', async route => {
+    const u = route.request().url();
+    if (u.startsWith('http://127.0.0.1:8744/')) return route.continue();
+    if (u.includes('services.data.shom.fr') && u.includes('LIMTM'))
+      return route.fulfill({status:200,contentType:'application/json',
+        body: /DWITHIN/.test(decodeURIComponent(u)) ? FC([{type:'Feature',properties:{numdep:'83'}}]) : FC([])});
+    return route.abort();
+  });
+  await page.goto('http://127.0.0.1:8744/index.html',{waitUntil:'load'});
+  await page.waitForTimeout(2500);
+  await page.evaluate(()=>{const g=document.getElementById('guide-fermer');if(g)g.click();});
+  await page.fill(SEL_IN,''); await page.click(SEL_IN); await page.type(SEL_IN,'43.20, 6.70',{delay:10});
+  await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000);
+  const e=await page.evaluate(()=>({
+    visible: document.getElementById('boat-block').offsetParent!==null,
+    etat: document.getElementById('voisins-etat').textContent,
+    form: document.getElementById('proximite-block').offsetParent!==null,
+    badge: document.getElementById('voisins-badge').hidden,
+    cart: !!document.querySelector('#env-block .env-verdict-cartouche--collision'),
+    env: (document.querySelector('#env-block h2.popup-section--vigilance + .env-ligne-etat')||{}).textContent||'',
+    titres: [...document.querySelectorAll('#coords-contenu h2.popup-section')].filter(h=>h.offsetParent!==null).map(h=>h.textContent.trim())
+  }));
+  chk('sans voisin : section « Mouillages voisins » affichée', e.visible);
+  chk('sans voisin : « Aucun à moins de 100 m. »', e.etat==='Aucun à moins de 100 m.', e.etat);
+  chk('sans voisin : pas de formulaire, pas de badge, pas de cartouche', !e.form && e.badge && !e.cart, JSON.stringify(e));
+  chk('sans voisin : « Environnement » dit son état quand rien n\'est repéré', /Aucune zone sensible/.test(e.env), e.env);
+  chk('sans voisin : les quatre sections sont là', ['Zone autorisée','Environnement','Mouillages voisins','Profondeur et fond'].every((t,k)=>(e.titres[k]||'').startsWith(t)), e.titres.join(' | '));
+  chk('sans voisin : aucune pageerror', pe.length===0, pe.slice(0,2).join(' / '));
   await page.close();
 }
 (async()=>{
@@ -55,6 +104,7 @@ async function cas(b, avecFond, nom){
   const b=await chromium.launch();
   console.log('--- Avec contexte environnemental (nature du fond simulée) ---'); await cas(b,true,'avec contexte');
   console.log('--- Sans contexte établi ---');                               await cas(b,false,'sans contexte');
+  console.log('--- Sans voisin à moins de 100 m (v2.61) ---');               await sansVoisin(b);
   console.log('RESULTAT §15 (Chromium) : '+ok+' OK, '+ko+' ECHEC');
   await b.close(); srv.close();
 })();

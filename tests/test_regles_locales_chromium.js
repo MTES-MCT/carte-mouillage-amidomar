@@ -58,8 +58,9 @@ let numdep='83', ok=0,ko=0; const chk=(l,c,d)=>{c?ok++:ko++;console.log((c?'OK  
  chk('paragraphe de masquage visible, texte du 83 (v2.42 : texte court commun)', !e.masque && /hors des zones autorisées par la DDTM/.test(e.masqueTxt), e.masqueTxt.slice(0,80));
  chk('carte orange des règles locales présente', /env-carte--ddtm[" ]/.test(e.env) && !/ddtm-ok/.test(e.env));
  chk('barre réduite : pas de coordonnées', e.resume==='', e.resume);
- const rc = await page.evaluate(()=>{const r=document.getElementById('report-masque').getBoundingClientRect();return {h:r.height,bottom:r.bottom,win:innerHeight};});
- chk('paragraphe de masquage réellement rendu et dans la fenêtre', rc.h>0 && rc.bottom<=rc.win, JSON.stringify(rc));
+ // v2.61 : le panneau porte quatre sections fixes, le paragraphe est plus bas : on l'amène à l'écran en faisant défiler le panneau.
+ const rc = await page.evaluate(()=>{const el=document.getElementById('report-masque');el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect();return {h:r.height,bottom:r.bottom,win:innerHeight};});
+ chk('paragraphe de masquage réellement rendu et atteignable en faisant défiler le panneau', rc.h>0 && rc.bottom<=rc.win, JSON.stringify(rc));
  await page.screenshot({path:'/tmp/amidomar_shot_var_hors_zone.png'});
  console.log('--- Var, dans la zone 1 La Bouillabaisse (43.2678, 6.6228) ---');
  e = await aller('43.2678, 6.6228');

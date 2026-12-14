@@ -94,6 +94,10 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   l = await lien(page);
   chk('bouton visible', l.visible===true);
   chk('libellé', l.texte && l.texte.startsWith('Commencer une première demande pour cet emplacement'), l.texte);
+  // v2.61 : site Natura 2000 au point, cartouche « zone sensible » dans le bandeau, titre inchangé.
+  const cs = await page.evaluate(()=>{const c=document.querySelector('#env-block .env-verdict .env-verdict-cartouche--sensible');
+    return {t:c?c.textContent:null, titre:(document.querySelector('#env-block .env-verdict-titre')||{}).textContent};});
+  chk('cartouche « Zone sensible : étude d\'incidence » dans le bandeau (v2.61)', cs.t==="Zone sensible : étude d'incidence", JSON.stringify(cs));
   chk('nouvel onglet (target=_blank, noopener)', l.target==='_blank' && /noopener/.test(l.rel));
   let q = params(l.href); console.log('   lien :', decodeURIComponent(l.href));
   chk('adresse /commencer/<démarche>', l.href.startsWith('https://demarche.numerique.gouv.fr/commencer/demarche-test?'), q.chemin);
@@ -125,6 +129,7 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   console.log('--- §23.3 Var hors zone (brouillon : coordonnées affichées), graviers, Natura vérifié vide ---');
   ({page,pe} = await ouvrir(b, {configure:true, numdep:'83', fond:'NFG', natura:'vide'}));
   await aller(page, '43.20, 6.70');
+  chk('pas de site Natura 2000 : pas de cartouche « zone sensible » (v2.61)', await page.evaluate(()=>!document.querySelector('#env-block .env-verdict-cartouche--sensible')));
   l = await lien(page); q = params(l.href||'https://x/');
   chk('bouton visible', l.visible===true);
   chk('Natura 2000 : false, sans nom de site', (q.p.champ_N2000||[])[0]==='false' && !q.p.champ_SITE);

@@ -13,7 +13,7 @@
 ## 🧭 Périmètre
 
 Ce dépôt contient **uniquement la carte** : site statique publié sur
-https://nicolas-viennot-beta.github.io/carte-mouillage-amidomar/ — pas de build, pas de
+https://mtes-mct.github.io/carte-mouillage-amidomar/ — pas de build, pas de
 serveur. On n'y travaille que sur la carte. Tout ce qui concerne la base de
 données, les démarches en ligne ou les scripts de synchronisation se traite
 dans l'autre dépôt (privé) : le signaler à Nicolas et ne rien faire ici.
