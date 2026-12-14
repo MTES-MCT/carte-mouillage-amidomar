@@ -3587,5 +3587,5 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 2. À 390 px : volet du bas inchangé, carte pleine largeur.
 
 ### 33.5 Non couvert — à vérifier en réel
-1. Version publiée sur un écran d'ordinateur ; plein écran ; carte embarquée dans une page large.
+1. **Vérifié en réel sur la version publiée** — 14 déc. 2026, https://mtes-mct.github.io/carte-mouillage-amidomar/, navigateur intégré de l'app Claude en 1440 × 900 : accueil puis réponse au point `43.2678, 6.6228` dans la colonne de 420 px, carte de 420 à 1440 px, repère vert sur la carte, pas de bouton « Réduire », pastille « Zone autorisée » hachurée, aucune erreur JavaScript. Série complète rejouée avant publication : entièrement au vert. **Non vérifié** : plein écran ; carte embarquée dans une page large ; un vrai écran d'ordinateur hors émulation.
 2. Lecteur d'écran : ordre de lecture panneau puis carte.
