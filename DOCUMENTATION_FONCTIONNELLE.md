@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.69 (décembre 2026)  
+**Version:** 2.70 (décembre 2026)  
 **Dernière mise à jour:** 14 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -1633,6 +1633,20 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.70 — 14 décembre 2026
+**Volet à deux positions sur téléphone**
+- Besoin : sur téléphone, la réponse occupait jusqu'à 60 % de l'écran et cachait la carte et le repère ; réduite, elle n'était plus qu'une ligne de résumé.
+- Solution validée par Nicolas le 14/12/2026 (« Position basse »). **Ce bloc fait foi pour les écrans de 700 px au plus** :
+  - une **poignée** en haut du volet (`#coords-poignee`, un vrai bouton : `aria-expanded`, nom « Afficher le détail » / « Réduire le détail ») remplace le bouton « Réduire » et la barre d'une ligne ; on la touche, on l'active au clavier, ou on la fait glisser d'au moins 24 px (vers le haut : détail ; vers le bas : réduit) ;
+  - **position basse** (classe `reduit`) : la poignée, « Effacer le point » et le **bandeau entier** de la réponse (titre, sous-titre, cartouches « zone sensible » et « risque de collision ») ; le lien du bandeau est masqué ;
+  - **position haute** : tout le détail, 60 % de l'écran au plus (inchangé) ;
+  - **une réponse arrive en position basse** (choix de Nicolas) : le repère et la carte restent visibles ; les redéploiements d'office (`deplierSiReduit`) sont sans objet sur téléphone ;
+  - l'**accueil** s'ouvre en position haute ; « Effacer le point » y ramène. Sans bandeau (accueil réduit, vérification en cours), la position basse garde la ligne de résumé.
+- Rien ne change au-dessus de 700 px.
+- **Décision renversée, sur téléphone seulement** : la barre réduite d'une ligne et son résumé (v2.27) ; « le volet se rouvre quand un verdict arrive ».
+- Option écartée : volet à trois crans ou à hauteur libre.
+- Tests : TESTS_FONCTIONNELS.md §34 ; nouveau harnais `test_volet_telephone_chromium.js` (19 contrôles).
 
 ### v2.69 — 14 décembre 2026
 **Pastilles de couche à droite du nom**

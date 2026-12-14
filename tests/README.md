@@ -46,6 +46,7 @@ Claude, sans rien configurer.
 | `test_pastilles_couches_chromium.js` | §31 — pastilles de couche dans le volet et lien « Afficher sur la carte » (v2.65) | `node test_pastilles_couches_chromium.js` — **Playwright requis** |
 | `test_repere_couleur_chromium.js` | §32 — le repère prend la couleur de la réponse (v2.66) : vert, rouge, gris pendant la vérification | `node test_repere_couleur_chromium.js` — **Playwright requis** |
 | `test_panneau_permanent_chromium.js` | §33 — panneau permanent à gauche au-dessus de 1 000 px (v2.68) : colonne fixe, carte à droite, pas de « Réduire », retour au volet flottant en dessous | `node test_panneau_permanent_chromium.js` — **Playwright requis** |
+| `test_volet_telephone_chromium.js` | §34 — volet à deux positions sur téléphone (v2.70) : poignée, position basse à l'arrivée d'une réponse, glissement, clavier | `node test_volet_telephone_chromium.js` — **Playwright requis** |
 | `test_zones_secteurs_chromium.js` | §19.2 — liste des zones rangée Secteur → Commune → Zone, zones proches, rendu et clics (v2.37) | `node test_zones_secteurs_chromium.js` — **Playwright requis** |
 | `test_preremplissage_dn_chromium.js` | §23 — bouton « Commencer une première demande » (v2.45) : caché sans clés DN, lien construit avec des clés fictives (GPS, département, commune, lieu-dit, Natura, rayon, fond), services muets, bouton absent | `node test_preremplissage_dn_chromium.js` — **Playwright requis** |
 | `stub.js` | Le stub DOM partagé par les deux harnais Node | — |

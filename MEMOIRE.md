@@ -116,6 +116,10 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **14/12/2026** — v2.70 : volet à deux positions sur téléphone. Choix
+  de Nicolas : une réponse arrive en **position basse** (bandeau seul,
+  carte et repère visibles). Le glissement au doigt n'a pu être testé
+  qu'en simulation : à lui de l'essayer sur son téléphone.
 - **14/12/2026** — Préférence de Nicolas (v2.69) : une pastille ou une
   légende se place **à droite du nom**, jamais à gauche — à gauche, elle
   désaligne la ligne par rapport aux lignes voisines qui n'en ont pas.

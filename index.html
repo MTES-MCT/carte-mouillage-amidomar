@@ -226,6 +226,32 @@
                                              border-left:1px solid #929292; padding-left:8px; }
       #coords-popup.reduit #coords-reduire { display:none; }
       #coords-popup.reduit #coords-resume { display:flex; }
+      /* ---------- v2.70 : volet à deux positions sur téléphone (700 px au plus) ----------
+         Une poignée en haut du volet remplace « Réduire » et la barre d'une ligne.
+         Position basse (classe `reduit`) : la poignée, « Effacer le point » et le
+         bandeau entier de la réponse ; position haute : tout le détail, 60 % de
+         l'écran au plus (inchangé). Sans bandeau (vérification en cours,
+         accueil), la position basse garde la ligne de résumé.
+         Les sélecteurs répètent `:not(#coords-resume):not(#coords-actions)` pour
+         passer devant la règle générale de l'état réduit. */
+      #coords-poignee { display:none; }
+      @media (max-width:700px) {
+        #coords-poignee { display:flex; align-items:center; justify-content:center; width:100%; height:28px;
+                          margin:-4px 0 2px; padding:0; border:none; background:none; cursor:pointer; touch-action:none; }
+        #coords-poignee::before { content:''; width:44px; height:5px; border-radius:3px; background:#6a6a6a; }
+        #coords-poignee:focus-visible { outline:2px solid #0a76f6; outline-offset:-2px; }
+        #coords-reduire { display:none; }
+        #coords-popup.reduit { display:block; width:auto; max-width:none; padding:8px 16px 10px; overflow:hidden; }
+        #coords-popup.reduit > #coords-poignee:not(#coords-resume):not(#coords-actions) { display:flex !important; }
+        #coords-popup.reduit > #coords-contenu:not(#coords-resume):not(#coords-actions) { display:block !important; }
+        #coords-popup.reduit #coords-contenu > *:not(#env-block) { display:none !important; }
+        #coords-popup.reduit #env-block > *:not(.env-verdict) { display:none !important; }
+        #coords-popup.reduit #env-block .env-verdict { margin-bottom:0; }
+        #coords-popup.reduit #env-block .env-verdict-lien { display:none; }
+        #coords-popup.reduit #coords-actions { border-left:none; padding-left:0; }
+        #coords-popup.reduit #coords-resume { display:none; }
+        #coords-popup.reduit:not(:has(.env-verdict)) #coords-resume { display:flex; }
+      }
       /* ---------- v2.68 : panneau permanent à gauche (écrans d'au moins 1 000 px) ----------
          Le volet flottant devient une colonne fixe de 420 px, de toute la hauteur
          de la carte ; la carte commence à sa droite, plus rien n'est recouvert.
@@ -870,6 +896,9 @@
            pour dire. Le préfixe `.sr-only` complète le texte visible au lieu de
            l'écraser, et le nom accessible contient donc bien le libellé visible
            (WCAG 2.5.3, et pilotage vocal fonctionnel). -->
+      <!-- v2.70 : poignée du volet à deux positions, visible sur téléphone seulement. -->
+      <button id="coords-poignee" type="button" aria-expanded="true" aria-controls="coords-contenu"
+              aria-label="Réduire le détail"></button>
       <button id="coords-resume" type="button" aria-expanded="false" aria-controls="coords-contenu">
         <span class="sr-only">Rouvrir le panneau — </span>
         <span class="coords-resume-texte">
@@ -2439,6 +2468,7 @@
        le poser ferait défiler la page qui embarque la carte en iframe. */
     function afficherAccueil(options) {
       popup.classList.remove('terre', 'info', 'alerte', 'reduit');
+      if (typeof majPoignee === 'function') { try { majPoignee(); } catch (e) { /* appel d'initialisation, avant la poignée */ } }
       btnReduire.setAttribute('aria-expanded', 'true');
       barreResume.setAttribute('aria-expanded', 'true');
       hint.textContent = '';
@@ -3121,10 +3151,20 @@
        aria-expanded est porté par les DEUX boutons : celui qui replie disparaît
        dans l'état replié, son attribut sortait donc de l'arbre d'accessibilité
        au moment précis où il avait quelque chose à dire. */
+    /* v2.70 : la poignée du volet (téléphone) dit sa position et son effet. */
+    const poignee = document.getElementById('coords-poignee');
+    function majPoignee() {
+      const bas = popup.classList.contains('reduit');
+      poignee.setAttribute('aria-expanded', bas ? 'false' : 'true');
+      poignee.setAttribute('aria-label', bas ? 'Afficher le détail' : 'Réduire le détail');
+    }
     function reduirePopup(reduit, opts) {
       const o = opts || {};
-      const focus = o.focus !== false, degager = o.degager !== false;
+      // v2.70 : sur téléphone, le focus reste sur la poignée (la barre de
+      // résumé et « Réduire » n'y sont pas affichés).
+      const focus = o.focus !== false && !ECRAN_TELEPHONE.matches, degager = o.degager !== false;
       popup.classList.toggle('reduit', !!reduit);
+      majPoignee();
       btnReduire.setAttribute('aria-expanded', reduit ? 'false' : 'true');
       barreResume.setAttribute('aria-expanded', reduit ? 'false' : 'true');
       if (reduit) {
@@ -3138,8 +3178,32 @@
     // Redéploiement commandé par la carte et non par l'usager : ni focus, ni
     // dégagement (la nouvelle position n'est pas encore connue).
     function deplierSiReduit() {
+      // v2.70 : sur téléphone, la position basse montre le bandeau entier —
+      // une réponse n'a plus besoin de rouvrir le volet.
+      if (ECRAN_TELEPHONE.matches) return;
       if (popup.classList.contains('reduit')) reduirePopup(false, { focus:false, degager:false });
     }
+    /* v2.70 : la poignée bascule au toucher ; un glissement d'au moins 24 px
+       vers le haut ouvre le détail, vers le bas le réduit. */
+    let poigneeY = null, poigneeGlisse = false;
+    poignee.addEventListener('pointerdown', e => {
+      poigneeY = e.clientY; poigneeGlisse = false;
+      // Le doigt quitte la poignée en glissant : on garde ses événements.
+      try { poignee.setPointerCapture(e.pointerId); } catch (err) { /* navigateur sans capture */ }
+    });
+    poignee.addEventListener('pointerup', e => {
+      if (poigneeY === null) return;
+      const dy = e.clientY - poigneeY; poigneeY = null;
+      if (Math.abs(dy) < 24) return;
+      poigneeGlisse = true;
+      setTimeout(() => { poigneeGlisse = false; }, 80);   // si aucun clic ne suit le glissement
+      reduirePopup(dy > 0);
+    });
+    poignee.addEventListener('pointercancel', () => { poigneeY = null; });
+    poignee.addEventListener('click', () => {
+      if (poigneeGlisse) { poigneeGlisse = false; return; }
+      reduirePopup(!popup.classList.contains('reduit'));
+    });
     btnReduire.addEventListener('click', () => reduirePopup(true));
     barreResume.addEventListener('click', () => reduirePopup(false));
 
@@ -4910,6 +4974,10 @@
       // (arbitrage de Nicolas, 15/10/2026, après relecture UX)
       verifEnCours = true;
       popup.classList.remove('accueil');   // v2.64 : une réponse remplace l'accueil
+      // v2.70 : sur téléphone, la réponse arrive en position basse — le repère
+      // et la carte restent visibles, le bandeau donne la réponse.
+      if (ECRAN_TELEPHONE.matches && !popup.classList.contains('reduit'))
+        reduirePopup(true, { focus:false, degager:false });
 
       // Le point précédent est effacé dès maintenant, AVANT le test terre / mer
       // (v2.54). Jusqu'ici, ce nettoyage venait après : un clic à terre sortait
@@ -5235,6 +5303,7 @@
       // suivant. aria-expanded est remis à jour sans passer par reduirePopup(),
       // qui rappellerait degagerPointSousPopup() sur un popup déjà masqué.
       popup.classList.remove('reduit');
+      majPoignee();
       btnReduire.setAttribute('aria-expanded', 'true');
       barreResume.setAttribute('aria-expanded', 'true');
       verifEnCours = false;

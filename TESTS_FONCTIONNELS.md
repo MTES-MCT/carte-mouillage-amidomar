@@ -3589,3 +3589,38 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 ### 33.5 Non couvert — à vérifier en réel
 1. **Vérifié en réel sur la version publiée** — 14 déc. 2026, https://mtes-mct.github.io/carte-mouillage-amidomar/, navigateur intégré de l'app Claude en 1440 × 900 : accueil puis réponse au point `43.2678, 6.6228` dans la colonne de 420 px, carte de 420 à 1440 px, repère vert sur la carte, pas de bouton « Réduire », pastille « Zone autorisée » hachurée, aucune erreur JavaScript. Série complète rejouée avant publication : entièrement au vert. **Non vérifié** : plein écran ; carte embarquée dans une page large ; un vrai écran d'ordinateur hors émulation.
 2. Lecteur d'écran : ordre de lecture panneau puis carte.
+
+## 34. Volet à deux positions sur téléphone *(v2.70)*
+
+*Harnais : `test_volet_telephone_chromium.js` (Playwright, 390 × 844). Réseau coupé sauf LIMTM simulé (83).*
+
+> Les tests plus anciens joués à 390 px qui parlent du bouton « Réduire » ou de la barre réduite d'une ligne décrivent les versions antérieures à la v2.70.
+
+### 34.1 Accueil
+1. Accueil en position haute ; poignée visible (au moins 24 px de haut), nommée « Réduire le détail » ; pas de bouton « Réduire ».
+2. Poignée touchée : position basse, la ligne de résumé porte le titre de l'accueil, la poignée devient « Afficher le détail ».
+
+### 34.2 Une réponse
+1. Elle arrive en position basse : bandeau entier (titre, cartouche), « Effacer le point », poignée.
+2. Ni sections, ni « Non vérifié ici », ni coordonnées, ni ligne de résumé, ni lien du bandeau.
+3. Moins de 40 % de l'écran ; le repère reste visible au-dessus du volet.
+
+### 34.3 Position haute
+1. Poignée touchée : tout le détail, 60 % de l'écran au plus ; le focus reste sur la poignée.
+2. Entrée au clavier sur la poignée : retour en position basse.
+
+### 34.4 Glissement
+1. Vers le haut : position haute ; vers le bas : position basse, sans double bascule.
+2. Un mouvement de 8 px compte comme un toucher.
+
+### 34.5 Nouvelle réponse, effacement
+1. Nouveau point alors que le volet était haut : retour en position basse.
+2. « Effacer le point » depuis la position basse : accueil en position haute. Pas de débordement horizontal.
+
+### 34.6 Ordinateur
+1. À 1440 px et à 900 px : pas de poignée ; « Réduire » présent à 900 px.
+
+### 34.7 Non couvert — à vérifier en réel
+1. **Glissement au doigt sur un vrai téléphone** (le harnais le simule à la souris), sur iPhone et sur Android.
+2. Lecteur d'écran mobile (VoiceOver, TalkBack) : annonce de la poignée.
+3. Navigateurs anciens sans `:has()` : la ligne de résumé n'apparaît pas en position basse quand il n'y a pas de bandeau.
