@@ -3622,5 +3622,6 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 
 ### 34.7 Non couvert — à vérifier en réel
 1. **Glissement au doigt sur un vrai téléphone** (le harnais le simule à la souris), sur iPhone et sur Android.
+   - **Vérifié en réel sur la version publiée**, taille téléphone émulée (375 × 812) dans le navigateur intégré de l'app Claude, 14 déc. 2026 : accueil en position haute avec la poignée ; réponse au point `43.2678, 6.6228` en position basse (bandeau vert et cartouche, 206 px de haut, repère visible au-dessus) ; un vrai clic sur la poignée ouvre le détail (quatre sections, 374 px). Aucune erreur JavaScript. Série complète rejouée avant publication : au vert après adaptation de `test_detail_deplie_chromium.js` (sur téléphone, il faut ouvrir le détail avant de déplier une ligne). Le glissement n'a pas été essayé en ligne.
 2. Lecteur d'écran mobile (VoiceOver, TalkBack) : annonce de la poignée.
 3. Navigateurs anciens sans `:has()` : la ligne de résumé n'apparaît pas en position basse quand il n'y a pas de bandeau.
