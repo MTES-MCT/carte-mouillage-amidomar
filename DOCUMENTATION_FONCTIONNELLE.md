@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.65 (décembre 2026)  
+**Version:** 2.66 (décembre 2026)  
 **Dernière mise à jour:** 14 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -1437,7 +1437,7 @@ https://mtes-mct.github.io/carte-mouillage-amidomar/?vue=existant
 - [ ] Vérifier que la détection des parcelles conchylicoles marche toujours (§8) : les deux fonctionnalités partagent `pointDansAnneau`
 
 ### ✅ 20. Dégagement du point cliqué sous le popup *(v2.22)*
-- [ ] Cliquer dans le coin **bas-gauche** de la carte, là où le popup s'affiche → la carte glisse et le marqueur rouge reste visible à droite du panneau
+- [ ] Cliquer dans le coin **bas-gauche** de la carte, là où le popup s'affiche → la carte glisse et le marqueur (rouge jusqu'à la v2.65, à la couleur de la réponse depuis la v2.66) reste visible à droite du panneau
 - [ ] Cliquer ailleurs sur la carte, loin du popup → **aucun** glissement
 - [ ] Réduire la fenêtre sous 700 px, cliquer sous le popup → le glissement se fait vers le **haut**, pas vers la droite
 - [ ] Activer « réduire les animations » dans le système → le glissement est instantané, sans transition
@@ -1446,7 +1446,7 @@ https://mtes-mct.github.io/carte-mouillage-amidomar/?vue=existant
 ### ✅ 22. Recherche par coordonnées GPS *(v2.25)*
 - [ ] Saisir `43.267710, 6.622611` → une entrée épinglée « Point GPS — 43.267710, 6.622611 » **en tête** du déroulant, avec `43°16.063'N 6°37.357'E` en sous-titre
 - [ ] Rien ne bouge sur la carte tant que l'entrée n'est pas sélectionnée
-- [ ] Sélectionner l'entrée → la carte se centre, le marqueur rouge est posé et le popup s'ouvre comme pour un clic (coordonnées reportables, environnement, règles locales)
+- [ ] Sélectionner l'entrée → la carte se centre, le marqueur (à la couleur de la réponse depuis la v2.66) est posé et le popup s'ouvre comme pour un clic (coordonnées reportables, environnement, règles locales)
 - [ ] Saisir `43,267710, 6,622611` (virgule décimale, copie depuis Excel/Grist) → même point
 - [ ] Saisir `43°16.063'N 6°37.357'E` → même point
 - [ ] Saisir `43°16'03.8"N 6°37'21.4"E` → même point à ~1 m près
@@ -1632,6 +1632,14 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.66 — 14 décembre 2026
+**Le repère prend la couleur de la réponse**
+- Besoin : le repère était toujours rouge (`#e53935`), même sous un bandeau vert « Demande d'autorisation possible », alors que la règle « un sens par couleur » réserve le rouge à « vous ne pouvez pas demander ici ».
+- Solution validée par Nicolas le 14/12/2026 (sixième livraison de la refonte, réduite au repère) : le repère suit le bandeau du volet (`teinterRepere`, appelée à chaque mise à jour du volet) — **gris** `#6a6a6a` tant que la réponse n'est pas connue, **vert** `#18753c` si la demande est possible, **rouge** `#ce0500` si elle est impossible ou le mouillage interdit, **gris foncé** `#3a3a3a` pour le bandeau réservé aux professionnels. Forme, taille et position inchangées. La couleur ne porte pas seule l'information : le bandeau la dit en toutes lettres.
+- Inchangé : pas de repère sur un port, une ZMEL ni à terre (constaté dans le code : la réponse est rendue avant la pose du repère) — donc pas de repère bleu.
+- Options écartées : le « repère à signe » de la maquette (coche, croix), qui demande un repère dessiné maison. **Laissés à arbitrer** : zones autorisées en hachures Bleu France au lieu de l'aplat orange (conflit avec « le bleu porte la parole de l'État ») ; plan par défaut au lieu de la photo aérienne (décision du 27/11/2026, v2.51, à ne revoir qu'après test utilisateur).
+- Tests : TESTS_FONCTIONNELS.md §32 ; nouveau harnais `test_repere_couleur_chromium.js`.
 
 ### v2.65 — 14 décembre 2026
 **Pastilles de couche dans le volet et lien « Afficher sur la carte »**

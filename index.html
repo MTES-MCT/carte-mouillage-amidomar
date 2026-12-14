@@ -3133,9 +3133,30 @@
       if (c.textContent !== texte) c.textContent = texte;
     }
 
+    /* v2.66 : le repère prend la couleur du bandeau de la réponse (« un sens
+       par couleur » : le rouge veut dire « vous ne pouvez pas demander ici »,
+       il ne doit pas marquer un emplacement où la demande est possible).
+       Gris tant que la réponse n'est pas connue. */
+    const REPERE_GRIS = '#6a6a6a';
+    const REPERE_COULEURS = { ok:'#18753c', non:'#ce0500', pro:'#3a3a3a' };
+    function teinterRepere() {
+      if (!marker) return;
+      const v = envBlock.querySelector('.env-verdict');
+      let c = REPERE_GRIS;
+      if (v) Object.keys(REPERE_COULEURS).forEach(k => {
+        if (v.classList.contains('env-verdict--' + k)) c = REPERE_COULEURS[k];
+      });
+      marker.getElement().querySelectorAll('svg [fill]').forEach(n => {
+        if (n.dataset.teinte || n.getAttribute('fill') === REPERE_GRIS) {
+          n.dataset.teinte = '1'; n.setAttribute('fill', c);
+        }
+      });
+      marker.getElement().dataset.couleur = c;
+    }
     function afficherEnvironnement(html, teinte) {
       envBlock.className = teinte ? 'env-' + teinte : '';
       envBlock.innerHTML = html;
+      teinterRepere();   // v2.66
       placerBlocEvitage(teinte === 'cartes');
       majLiensCouches();   // v2.65
       // v2.27 : les cartes arrivent après des appels réseau. Si l'usager a
@@ -4962,7 +4983,8 @@
 
       position = [lng, lat];
       if (marker) marker.setLngLat(position);
-      else marker = new maplibregl.Marker({ color:'#e53935' }).setLngLat(position).addTo(map);
+      else marker = new maplibregl.Marker({ color:REPERE_GRIS }).setLngLat(position).addTo(map);
+      teinterRepere();   // v2.66 : gris pendant la vérification, puis couleur de la réponse
       coordsText.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
       popup.classList.add('visible');
       copyBtn.textContent = 'Copier'; copyBtn.classList.remove('copied');

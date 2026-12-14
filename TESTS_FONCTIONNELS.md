@@ -3545,3 +3545,18 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 ### 31.4 Non couvert — à vérifier en réel
 1. **Vérifié en réel sur la version publiée** — 14 déc. 2026, https://mtes-mct.github.io/carte-mouillage-amidomar/, navigateur intégré de l'app Claude, point `43.045, 6.155` : pastilles sur « Zone autorisée », « Site Natura 2000 » (deux pastilles) et « Mouillages voisins », aucun lien tant que les couches sont cochées ; couche Natura 2000 habitats décochée dans le panneau Couches → le lien « Afficher sur la carte » apparaît sur la ligne, compteur à 8 ; clic sur le lien → case recochée, calque de nouveau visible sur la carte, compteur à 9, lien disparu. Aucune erreur JavaScript. Ce jour-là, le service réel ne signalait pas d'herbier à ce point : le lien sur une couche décochée par défaut n'a été vu que dans le harnais. Série complète rejouée avant publication : au vert, hors les deux instables connus (`test_interface_chromium.js`, `test_fond_recherche_chromium.js`).
 2. Pastilles Natura 2000, maërl, coralligène, arrêté de biotope, cultures marines : même code que l'herbier, non rejouées une à une.
+
+## 32. Le repère prend la couleur de la réponse *(v2.66)*
+
+*Harnais : `test_repere_couleur_chromium.js` (Playwright). Réseau coupé sauf LIMTM simulé (83).*
+
+> Les tests plus anciens qui parlent d'un « marqueur rouge » décrivent les versions antérieures à la v2.66 : le repère est rouge seulement quand la réponse l'est.
+
+1. `43.2678, 6.6228` (zone autorisée du Var) : bandeau vert, repère vert `#18753c`, plus aucun rouge `#e53935`.
+2. `43.045, 6.155` (hors zone) : bandeau rouge, repère rouge `#ce0500`.
+3. Juste après un clic : repère gris `#6a6a6a` tant que la réponse n'est pas connue, jamais la couleur du point précédent ; puis la couleur de la réponse.
+4. « Effacer le point » retire le repère ; le suivant prend la couleur de sa réponse.
+
+### Non couvert — à vérifier en réel
+1. Lisibilité du repère vert et du repère gris sur la photo aérienne (les harnais tournent sans fond de carte).
+2. Bandeau réservé aux professionnels (gris foncé) : même code, non rejoué.

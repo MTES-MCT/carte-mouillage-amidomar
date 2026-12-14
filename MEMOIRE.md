@@ -116,6 +116,12 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **14/12/2026** — Livraison 6 de la refonte (v2.66), réduite au repère,
+  qui prend la couleur de la réponse. Nicolas a demandé à **voir avant de
+  valider** : une démonstration dans le navigateur intégré, sur la carte en
+  ligne, sans toucher au dépôt, a suffi. Restent à arbitrer par lui : la
+  couleur des zones autorisées (orange aujourd'hui) et le fond de carte par
+  défaut (photo, décision du 27/11).
 - **14/12/2026** — Livraison 5 de la refonte (v2.65), **revue avant de
   la faire** : la maquette remplaçait le panneau Couches par une légende,
   ce qui contredisait la décision du même jour de garder les boutons de
