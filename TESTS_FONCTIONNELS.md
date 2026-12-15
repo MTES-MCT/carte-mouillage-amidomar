@@ -3671,3 +3671,7 @@ Harnais `test_panneau_epure_chromium.js` (Var, 43.045, 6.155, un herbier simulé
 
 Harnais adaptés : `test_regles_locales.js` (§17, §21.4 : plus de lien dans le bandeau), et ceux listés dans l'historique de la v2.76.
 
+
+**Exécution du 15 déc. 2026** — série complète des harnais : tout au vert après adaptation de six harnais à la nouvelle présentation (`test_regles_locales.js` 83, `test_detail_deplie_chromium.js` 24, `test_habitats_chromium.js` 25, `test_interdit_chromium.js` 16, `test_mouillages_voisins_chromium.js` 33, `test_volet_telephone_chromium.js` 23) ; `test_panneau_epure_chromium.js` 21 OK.
+
+**Vérifié en réel sur la version publiée** — 15 déc. 2026, https://mtes-mct.github.io/carte-mouillage-amidomar/, navigateur intégré de l'app Claude, 1 280 × 800, emplacement 47.70703, -3.32736 (Riantec — Stervins) : « Non vérifié ici (2) » ouvert (cultures marines, mouillages voisins simulés) ; titre « Ce que la carte a vérifié » ; Zone autorisée ✓, Environnement ! (orange), Mouillages voisins ✓, Profondeur et fond ≈ ; plus de lien dans le bandeau ; sources repliées derrière « i » (24 px), « Ne pas utiliser pour la navigation » affiché à côté ; aucune erreur en console. Vu en local seulement, à 375 × 812 : volet bas puis haut, mêmes lignes. **Non essayé** : téléphone réel, lecteur d'écran.
