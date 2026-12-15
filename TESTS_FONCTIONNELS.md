@@ -3336,6 +3336,8 @@ LIMTM simulé (83) et un herbier de posidonie simulé. Dernière exécution : 14
 
 > **v2.73 vérifiée sur la version publiée**, navigateur intégré de l'app Claude, 15 déc. 2026, point `43.2678, 6.6228` : sans `?test=1`, bouton « Débuter ma demande » visible, grisé, sans lien, note « Bientôt disponible… » ; avec `?test=1`, bouton actif, adresse `/commencer/<identifiant>` et cinq champs (GPS, commune 83990 / 83119, lieu-dit « La Bouillabaisse », Natura `false`, nature du fond `[]=Sable ou vase`). Aucune erreur JavaScript. Le lien n'a **pas** été ouvert (il créerait un brouillon de dossier) : formulaire réellement prérempli non vérifié. Série complète rejouée avant publication : au vert (le harnais §18, instable, repassé à la relance).
 
+> **Essai de Nicolas, 15 déc. 2026** (v2.73 publiée, `?test=1`) : le formulaire de la démarche en test s'ouvre prérempli, toutes les valeurs arrivent (« Oui, tout est rempli »). À refaire après toute retouche du formulaire et à la publication de la démarche.
+
 ### 23.6 Non couvert par le harnais — à vérifier sur DN, une fois les clés relevées
 - Ouvrir un vrai lien sur 152356 (crée un brouillon = écriture DN, avec l'accord de Nicolas) et vérifier champ par champ que chaque valeur arrive : format accepté par le champ formaté « Coordonnées GPS », option « Sable ou vase » / « Roche » existante, commune reconnue, `true` qui ouvre bien le bloc conditionnel Natura.
 - **À refaire après toute retouche du formulaire DN** : une clé changée est ignorée sans message.
