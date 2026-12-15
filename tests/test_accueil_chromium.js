@@ -98,10 +98,10 @@ const aller = async (page, txt) => { await page.fill(SEL_IN,''); await page.clic
   chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / '));
   await page.close();
 
-  console.log('--- §30.4  Vue « mouillage existant » ---');
+  console.log('--- §30.4  ?vue=existant : vue retirée en v2.75, l\'adresse ouvre la carte normale ---');
   ({page,pe} = await ouvrir(b,{width:1440,height:900},'?vue=existant'));
   s = await etat(page);
-  chk('titre « Visualiser votre mouillage actuel », trois consignes', s.accueil && s.titre === 'Visualiser votre mouillage actuel' && s.liste === 3, s.titre+' / '+s.liste);
+  chk('?vue=existant : accueil normal (« Bienvenue… »), plus de liste de consignes', s.accueil && /^Bienvenue sur la carte/.test(s.titre) && s.liste === 0, s.titre+' / '+s.liste);
   chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / '));
   await page.close();
 

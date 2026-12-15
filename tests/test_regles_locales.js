@@ -17,7 +17,7 @@ function charger(search) {
   const sandbox = H.sandbox({});
   sandbox.location.search = search || '';
   vm.createContext(sandbox);
-  const PONT = '\n;globalThis.__t = { decisionCoordonnees, zoneReserveePro, zoneAOTauPoint, blocReglesLocales, bandeauVerdict, vueExistant };';
+  const PONT = '\n;globalThis.__t = { decisionCoordonnees, zoneReserveePro, zoneAOTauPoint, blocReglesLocales, bandeauVerdict };';
   vm.runInContext(script + PONT, sandbox, { filename: 'index.html#script', timeout: 20000 });
   return sandbox.__t;
 }
@@ -78,10 +78,9 @@ t('deux départements → afficher', T.decisionCoordonnees(dep2, msgs, zones, de
 const sansMsg = [Object.assign({}, f22, { message_hors_zone: '' })];
 t('sans message_hors_zone → raison par défaut nommant la DDTM', /Côtes-d'Armor \(22\)/.test(T.decisionCoordonnees(dep22, sansMsg, zones, dehors).raison));
 
-console.log('--- §17.3  vue=existant ---');
+console.log('--- §17.3  ?vue=existant ignoré (vue retirée en v2.75) ---');
 const TE = charger('?vue=existant');
-t('vueExistant est bien lu', TE.vueExistant === true);
-t('?vue=existant : 22 hors zone → afficher quand même', TE.decisionCoordonnees(dep22, msgs, zones, dehors).masquer === false);
+t('?vue=existant : 22 hors zone → coordonnées retenues, comme pour tout le monde', TE.decisionCoordonnees(dep22, msgs, zones, dehors).masquer === true);
 
 console.log('--- §17.4  blocReglesLocales : trois états ---');
 // v2.37 : les zones proches sont répétées en tête de liste ; les comptes portent

@@ -842,8 +842,6 @@
       #env-block .accueil-encadre { margin:0 0 12px; padding:10px 12px; font-size:13.5px; line-height:1.5; color:#1e1e1e;
                                     background:#dffee6; border-left:3px solid #18753c; border-radius:3px; }
       #env-block .accueil-note { margin:0; font-size:12.5px; line-height:1.5; color:#3a3a3a; font-style:italic; }
-      #env-block .accueil-liste { margin:0 0 4px; padding-left:20px; font-size:13.5px; line-height:1.5; color:#1e1e1e; }
-      #env-block .accueil-liste li { margin-bottom:8px; }
       #coords-popup.accueil #coords-fermer { display:none; }
 
       /* ---------- Modale ports et ZMEL ---------- */
@@ -2168,29 +2166,13 @@
     contenuPopup.insertBefore(envBlock, boatBlock);
 
     /* v2.64 : l'accueil s'affiche dans le volet, plus dans une fenêtre.
-       Deux portes d'entrée, une seule carte et un seul index.html :
-       - URL sans paramètre : « Bienvenue… » (v2.72), deux paragraphes : nouvelle
-         demande, puis poursuite d'occupation ou instruction ;
-       - URL ?vue=existant : « Visualiser votre mouillage actuel », pour l'usager
-         qui occupe déjà un emplacement et vient vérifier son dispositif.
-       Toute autre valeur, ou l'absence de paramètre, retombe sur la vue par
-       défaut. Le paramètre reste dans la barre d'adresse : l'URL est
-       partageable telle quelle dans un document de démarche. */
-    const vueExistant = new URLSearchParams(location.search).get('vue') === 'existant';
-    const ACCUEIL_TITRE = vueExistant ? 'Visualiser votre mouillage actuel' : "Bienvenue sur la carte des mouillages individuels d'AMIDOMAR";
-    const ACCUEIL_HTML = vueExistant
-      ? `<h2 class="accueil-titre" tabindex="-1">${ACCUEIL_TITRE}</h2>
-         <ol class="accueil-liste">
-           <li><strong>Récupérez les coordonnées GPS</strong> de votre mouillage actuel (dans le
-             formulaire de demande de poursuite ou dans votre arrêté d'AOT), au format décimal
-             (ex.&nbsp;43.267710,&nbsp;6.622611).</li>
-           <li><strong>Collez-les dans le champ de recherche</strong> en haut de la carte, puis
-             validez : la carte se centre sur votre emplacement.</li>
-           <li><strong>Vérifiez les données contextuelles</strong> affichées — interdictions,
-             recommandations, mouillages voisins — pour savoir si votre dispositif actuel est
-             adapté au site.</li>
-         </ol>`
-      : `<h2 class="accueil-titre" tabindex="-1">${ACCUEIL_TITRE}</h2>
+       v2.75 : une seule porte d'entrée. La vue « mouillage existant »
+       (?vue=existant, v2.26) est retirée — décision de Nicolas du 15/12/2026 :
+       l'accueil parle déjà de poursuite d'occupation et d'instruction. Le
+       paramètre est ignoré : une adresse déjà diffusée ouvre la carte normale. */
+    const ACCUEIL_TITRE = "Bienvenue sur la carte des mouillages individuels d'AMIDOMAR";
+    const ACCUEIL_HTML =
+        `<h2 class="accueil-titre" tabindex="-1">${ACCUEIL_TITRE}</h2>
          <p class="accueil-texte">Vérifiez si un emplacement convient à votre navire et à l'environnement.</p>
          <h3 class="accueil-sous-titre">Nouvelle demande ?</h3>
          <p class="accueil-texte">Cliquez en mer, à l'endroit souhaité. La carte vous indique si une demande
@@ -3103,7 +3085,7 @@
     }
     function majBoutonDN(ctx) {
       contexteDN = ctx || null;
-      const voir = !!contexteDN && dnConfigure() && !vueExistant;
+      const voir = !!contexteDN && dnConfigure();   // v2.75 : plus d'exception « vue existant »
       dnBouton.hidden = !voir;
       dnNote.hidden = !voir;
       // v2.73 : démarche en test — le bouton est montré à tous, mais il n'ouvre
@@ -3802,9 +3784,9 @@
          en cours de constitution, retenir les coordonnées à Hyères parce que
          seules les zones du golfe sont saisies serait faux. La carte dit la
          règle, elle n'en tire pas encore la conséquence ;
-       - l'entrée ?vue=existant n'est pas concernée : le titulaire d'une AOT en
-         cours a un emplacement légitime, la règle porte sur les NOUVELLES
-         demandes ;
+       - (retiré en v2.75) l'entrée ?vue=existant affichait toujours les
+         coordonnées ; la vue n'existe plus, la règle vaut pour tous — le
+         titulaire a ses coordonnées dans son arrêté ;
        - département inconnu (Shom injoignable, point au large) : on affiche. Le
          masquage est un levier pédagogique, pas une interdiction, et une panne
          réseau ne doit jamais bloquer le parcours ;
@@ -3812,7 +3794,6 @@
          messages. L'usager a l'information pour juger ; retenir les coordonnées
          sur une inférence incertaine serait pire. */
     function decisionCoordonnees(dep, messages, zones, lngLat) {
-      if (vueExistant) return { masquer:false };
       if (!dep || !dep.departements || dep.departements.length !== 1) return { masquer:false };
       const f = (messages || []).find(m => String(m.ddtm) === String(dep.departements[0]));
       if (!f || f.coordonnees_hors_zone !== false || f.brouillon) return { masquer:false };

@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.74 (décembre 2026)  
+**Version:** 2.75 (décembre 2026)  
 **Dernière mise à jour:** 15 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -55,6 +55,8 @@ Le panneau « Mon mouillage » (supprimé en v1.2), le formulaire intégré au p
 
 ## 3. Parcours utilisateur
 
+> **v2.75 : une seule porte d'entrée** — la vue `?vue=existant` est retirée (voir l'historique) ; la phrase qui suit décrit les versions 2.26 à 2.74.
+>
 > **Deux portes d'entrée, une seule carte *(v2.26)*.** L'URL sans paramètre s'adresse à l'usager qui **cherche** un emplacement ; l'URL `?vue=existant` à celui qui en **occupe déjà un** et vient le vérifier. Seule la modale d'accueil change — tout le reste de la carte (clic, popup, couches, copie des coordonnées) est identique dans les deux cas. Voir §8 pour les URL et §3 Étape 0bis pour le contenu de la seconde modale.
 
 ### Étape 0 — Orientation : accueil dans le volet *(v2.64 ; avant : modale d'accueil)*
@@ -91,7 +93,10 @@ Le panneau « Mon mouillage » (supprimé en v1.2), le formulaire intégré au p
 - Se ferme par « Commencer », ✕, Échap, ou clic extérieur
 - Réouvrable via le bouton ❓
 
-### Étape 0bis — Orientation « mouillage existant » *(v2.26 ; dans le volet depuis la v2.64)*
+### Étape 0bis — Orientation « mouillage existant » *(v2.26 ; dans le volet depuis la v2.64 ; **retirée en v2.75**)*
+
+> **v2.75 (15/12/2026) — vue retirée.** Décision de Nicolas : la vue « mouillage existant » n'est pas gardée. Le paramètre `?vue=existant` est ignoré, l'adresse ouvre la carte normale. Ce qui suit est conservé pour l'historique.
+
 
 > **v2.64** : même principe que l'étape 0 — plus de fenêtre, l'accueil est dans le volet, titre « **Visualiser votre mouillage actuel** », suivi des trois consignes ci-dessous en liste numérotée (textes inchangés). Le bouton « Visualiser mon mouillage » disparaît avec la fenêtre.
 
@@ -732,7 +737,7 @@ Trois conséquences pour l'usager :
 
 **Quatre garde-fous**, arbitrés avec Nicolas le 2 novembre 2026 :
 - **`brouillon: true` désactive le masquage.** Tant que la liste des zones d'une DDTM est en cours de constitution, retenir les coordonnées à Hyères parce que seules les zones du golfe sont saisies serait faux. La carte dit la règle sans encore en tirer la conséquence. **C'est l'état actuel du Var** : le masquage y est prêt mais inactif ; il s'activera en passant `brouillon` à `false`, quand la liste sera jugée complète. Dans les Côtes-d'Armor et, depuis la v2.38, dans le **Morbihan** (`brouillon: false`), il est **actif**.
-- **L'entrée `?vue=existant` n'est pas concernée.** Le titulaire d'une AOT en cours a un emplacement légitime ; la règle porte sur les *nouvelles* demandes.
+- **(Retiré en v2.75 : la vue n'existe plus, la règle vaut pour tous ; le titulaire a ses coordonnées dans son arrêté.)** Avant : **l'entrée `?vue=existant` n'est pas concernée.** Le titulaire d'une AOT en cours a un emplacement légitime ; la règle porte sur les *nouvelles* demandes.
 - **Département inconnu** (Shom injoignable, point au large sans terre à 10 km) : coordonnées affichées. Le masquage est un levier pédagogique, pas une interdiction, et une panne réseau ne bloque jamais le parcours.
 - **Deux départements au plus petit rayon** : coordonnées affichées, avec les deux messages. L'usager a l'information pour juger ; retenir les coordonnées sur une inférence incertaine serait pire.
 
@@ -1129,7 +1134,10 @@ https://mtes-mct.github.io/carte-mouillage-amidomar/?embed
 - Utile pour intégration dans une démarche
 - **La marche à suivre s'ouvre sans prendre le focus** *(v2.25.1)*. Elle reste affichée au démarrage, mais plus aucun `focus()` n'est posé à l'initialisation : un focus posé dans une iframe fait défiler la page qui l'embarque jusqu'à celle-ci, et les pages d'amidomar.beta.gouv.fr s'ouvraient alors en plein milieu, à la hauteur de la carte. Les réouvertures au clic (bouton ❓, modale d'orientation) posent bien le focus, mais avec `preventScroll: true`, qui produit le même effet sans le saut.
 
-### Vue « mouillage existant » *(v2.26)*
+### Vue « mouillage existant » *(v2.26 ; **retirée en v2.75**)*
+
+> **v2.75 (15/12/2026) — vue retirée.** Décision de Nicolas : la vue « mouillage existant » n'est pas gardée. Le paramètre `?vue=existant` est ignoré, l'adresse ouvre la carte normale. Ce qui suit est conservé pour l'historique.
+
 ```
 https://mtes-mct.github.io/carte-mouillage-amidomar/?vue=existant
 ```
@@ -1634,6 +1642,16 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.75 — 15 décembre 2026
+**Retrait de la vue « mouillage existant »**
+- Besoin : depuis la refonte, l'accueil unique s'adresse déjà à celui qui demande, à celui qui poursuit son occupation et à l'instructeur ; garder une seconde adresse avec ses propres règles n'apporte plus rien.
+- Décision de Nicolas du 15/12/2026 (option A) : la vue n'est pas gardée. **Décision renversée** : « deux portes d'entrée, une seule carte » (v2.26).
+- Ce qui change avec l'adresse `?vue=existant` : elle ouvre la carte normale (paramètre ignoré, aucun lien cassé) ; plus d'accueil « Visualiser votre mouillage actuel » ; le bouton « Débuter ma demande » y suit la règle commune ; **hors zone autorisée, là où une règle locale retient les coordonnées, elles sont retenues comme pour tout le monde** (avant : toujours affichées dans cette vue). Accepté : le titulaire a ses coordonnées dans son arrêté et vient vérifier son environnement.
+- Retirés du code : `vueExistant`, la variante d'accueil, le style `.accueil-liste`.
+- Impact hors carte, à traiter côté démarches : le formulaire de poursuite pointe vers `?vue=existant` ; le lien reste valide, le paramètre peut être retiré à l'occasion.
+- Non fait : le réglage « affichage simple / détaillé » de la maquette.
+- Tests : TESTS_FONCTIONNELS.md §30.4, §17.3, §23.5 ; `test_accueil_chromium.js`, `test_regles_locales.js`, `test_preremplissage_dn_chromium.js` adaptés.
 
 ### v2.74 — 15 décembre 2026
 **Liseré blanc sous le contour des ZMEL et des zones portuaires**

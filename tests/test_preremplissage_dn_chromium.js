@@ -152,7 +152,7 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   chk('fond non cartographié : rien', !q.p.champ_FOND && !q.p['champ_FOND[]']);
   chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / ')); await page.close();
 
-  console.log('--- §23.5 Coordonnées retenues (Côtes-d\'Armor) et vue « existant » : bouton absent ---');
+  console.log('--- §23.5 Coordonnées retenues (Côtes-d\'Armor) ; ?vue=existant ignoré (v2.75) ---');
   ({page,pe} = await ouvrir(b, {configure:true, numdep:'22', fond:'NFS', natura:'vide'}));
   await aller(page, '48.80, -3.00');
   l = await lien(page);
@@ -161,7 +161,7 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   ({page,pe} = await ouvrir(b, {configure:true, numdep:'83', fond:'NFS', natura:'vide', query:'?vue=existant&test=1'}));
   await aller(page, '43.2678, 6.6228');
   l = await lien(page);
-  chk('?vue=existant : pas de bouton de première demande', l.visible===false);
+  chk('?vue=existant (vue retirée en v2.75) : le bouton est là, comme sur la carte normale', l.visible===true);
   await page.evaluate(()=>document.getElementById('coords-fermer').click());
   chk('« Effacer le point » : bouton caché', await page.evaluate(()=>document.getElementById('dn-commencer').hidden));
   await page.close();
