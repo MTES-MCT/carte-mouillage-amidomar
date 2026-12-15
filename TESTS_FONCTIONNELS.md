@@ -3625,6 +3625,8 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 
 > **v2.71 vérifiée sur la version publiée**, taille téléphone émulée (375 × 812), navigateur intégré de l'app Claude, 15 déc. 2026 : volet collé au bas et aux bords (0 à 375 px, bas à 812) ; position haute du bas du bandeau (104 px) au bas de l'écran ; sources repliées en « i » au-dessus du volet ; après un aller-retour en position haute, le repère est resté en place. Aucune erreur JavaScript. Série complète rejouée sur la v2.71 avant le correctif du décalage de carte ; après ce correctif, cinq harnais rejoués (§10, §22, §24, §30, §34) et l'intégrité. Non vérifié : un vrai téléphone (barres du navigateur, glissement au doigt).
 
+> **Essai de Nicolas sur son iPhone, 15 déc. 2026** (v2.71 publiée) : comportement du volet conforme à l'attendu (« Oui, c'est bon »). Android et lecteurs d'écran mobiles : non essayés.
+
 ### 34.7 Non couvert — à vérifier en réel
 1. **Glissement au doigt sur un vrai téléphone** (le harnais le simule à la souris), sur iPhone et sur Android.
    - **Vérifié en réel sur la version publiée**, taille téléphone émulée (375 × 812) dans le navigateur intégré de l'app Claude, 14 déc. 2026 : accueil en position haute avec la poignée ; réponse au point `43.2678, 6.6228` en position basse (bandeau vert et cartouche, 206 px de haut, repère visible au-dessus) ; un vrai clic sur la poignée ouvre le détail (quatre sections, 374 px). Aucune erreur JavaScript. Série complète rejouée avant publication : au vert après adaptation de `test_detail_deplie_chromium.js` (sur téléphone, il faut ouvrir le détail avant de déplier une ligne). Le glissement n'a pas été essayé en ligne.
