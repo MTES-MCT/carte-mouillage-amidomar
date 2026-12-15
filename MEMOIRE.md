@@ -116,6 +116,13 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **15/12/2026** — v2.77 : panneau flottant collé au bas de l'écran entre
+  701 et 999 px. Nicolas a vu sur une capture la bande de carte de 40 px
+  laissée sous le panneau (reste de la bande des sources, repliée en
+  v2.76) et a demandé ce que font les autres cartes. À retenir : quand on
+  retire un élément, relire ce qui avait été réglé autour de lui (ici la
+  marge du panneau).
+
 - **15/12/2026** — v2.76 : panneau épuré et sources repliées. Nicolas a
   envoyé deux captures de la maquette en demandant pourquoi ses
   améliorations n'étaient pas en ligne : j'avais écrit « toutes les

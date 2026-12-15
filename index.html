@@ -84,10 +84,13 @@
          l'aligner à gauche n'aurait plus de sens, il n'y a pas d'ailleurs. */
       /* v2.52 : à droite de la colonne de boutons de gauche (territoires),
          comme les panneaux de cartes.gouv.fr — 66 px au lieu de 16 px. */
-      #coords-popup { position:fixed; bottom:40px; left:66px; background:#fff;
+      /* v2.77 : collé au bas de l'écran (0 au lieu de 40 px). Les 40 px
+         laissaient la place à la bande des sources, repliée depuis la v2.76 :
+         il ne restait qu'une bande de carte inutilisable sous le panneau. */
+      #coords-popup { position:fixed; bottom:0; left:66px; background:#fff;
                       border-radius:8px; padding:8px 16px 10px; box-shadow:0 2px 12px rgba(0,0,0,.25);
                       font-size:14px; z-index:1000; width:min(420px, calc(100% - 82px));
-                      max-height:var(--panneau-hauteur-max, calc(100% - 80px)); overflow-y:auto;
+                      max-height:var(--panneau-hauteur-max, calc(100% - 40px)); overflow-y:auto;
                       opacity:0; transition:opacity .2s; pointer-events:none; box-sizing:border-box; }
       @media (max-width:700px) {
         #coords-popup { left:16px; right:16px; width:auto; }
@@ -100,13 +103,15 @@
          jusque sous la recherche (piste A) ; sur téléphone, un volet à 60 % de
          la hauteur d'écran au plus (piste D). Seul le contenu change, il défile
          à l'intérieur. La barre réduite garde sa taille d'une ligne. */
-      #coords-popup:not(.reduit) { height:var(--panneau-hauteur-max, calc(100% - 80px)); }
+      #coords-popup:not(.reduit) { height:var(--panneau-hauteur-max, calc(100% - 40px)); }
       /* v2.64 : sur ordinateur, l'accueil ne prend que la hauteur de son texte,
          accroché en haut au même endroit que le panneau d'une réponse — il laisse
          la carte et le sélecteur de territoires (en bas à gauche) dégagés. */
       @media (min-width:701px) {
         #coords-popup.accueil:not(.reduit) { height:auto; bottom:auto;
-          top:calc(100% - 40px - var(--panneau-hauteur-max, calc(100% - 80px))); }
+          top:calc(100% - var(--panneau-hauteur-max, calc(100% - 40px))); }
+        /* v2.77 : posé sur le bord bas, le panneau n'a plus de coins arrondis en bas. */
+        #coords-popup:not(.accueil), #coords-popup.reduit { border-radius:8px 8px 0 0; }
       }
       @media (max-width:700px) {
         #coords-popup:not(.reduit) { height:min(var(--panneau-hauteur-max, calc(100% - 80px)), 60vh); }
@@ -2614,7 +2619,7 @@
       // de droite (fond, couches, territoires, plein écran, zoom).
       const coinHaut = ECRAN_TELEPHONE.matches ? ctrlDroite.el : null;
       const bas = Math.max(r.getBoundingClientRect().bottom, coinHaut ? coinHaut.getBoundingClientRect().bottom : 0);
-      const libre = window.innerHeight - 40 - bas - 12;   // 40 px : ancrage bas du panneau
+      const libre = window.innerHeight - bas - 12;   // v2.77 : le panneau est collé au bas de l'écran
       p.style.setProperty('--panneau-hauteur-max', Math.max(240, Math.round(libre)) + 'px');
     }
     /* v2.71 : sur téléphone, le volet est collé en bas. Sa hauteur (position

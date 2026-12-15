@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.76 (décembre 2026)  
+**Version:** 2.77 (décembre 2026)  
 **Dernière mise à jour:** 15 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -1659,6 +1659,14 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 
 ## 11. Historique des corrections
 
+### v2.77 — 15 décembre 2026
+**Panneau flottant collé au bas de l'écran (largeurs de 701 à 999 px)**
+- Constat de Nicolas (15/12/2026, capture à l'appui) : une bande de carte de 40 px restait visible sous le panneau flottant. Ces 40 px laissaient la place à la bande grise des sources, repliée derrière le bouton « i » depuis la v2.76 : la bande ne servait plus à rien (trop étroite pour lire la carte ou y cliquer). Solution proposée et validée par Nicolas le même jour (« Oui, colle-le »).
+- Ce qui change, entre 701 et 999 px de large seulement : le panneau ouvert et la barre réduite touchent le bas de l'écran (`bottom:0`), coins arrondis en haut seulement ; le panneau gagne 40 px de hauteur utile (`limiterHauteurPanneau` ne retranche plus les 40 px). Il reste à 66 px du bord gauche : le bouton des territoires, en bas à gauche, n'est pas recouvert. Le bouton « i » et l'échelle, en bas à droite, ne bougent pas.
+- Inchangé : l'accueil (carte flottante accrochée sous la recherche, à la hauteur de son texte, même position qu'avant) ; le panneau permanent à partir de 1 000 px (v2.68) ; le volet du téléphone (v2.71), déjà collé au bas.
+- Alternative écartée : étendre le panneau permanent de gauche aux largeurs intermédiaires — il ne resterait que 280 px de carte à 700 px de large.
+- Tests : `test_panneau_epure_chromium.js` passe à 24 contrôles (trois nouveaux à 850 px). Voir `TESTS_FONCTIONNELS.md` §35.
+
 ### v2.76 — 15 décembre 2026
 **Panneau épuré façon maquette ; sources de la carte repliées derrière le bouton « i »**
 - Besoin (Nicolas, 15/12/2026, captures de la maquette à l'appui) : la carte en ligne avait repris le contenu et l'ordre de la maquette, pas sa présentation — blocs encadrés, étiquettes, compteurs, « Non vérifié ici » replié. Et la bande grise des sources prenait deux lignes en bas de la carte.
@@ -1981,7 +1989,7 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
   | 22 | « La DDTM des Côtes-d'Armor ne délivre plus de nouvelles AOT de mouillage individuel » (inchangé) | Voir la liste d'attente |
 
   Paragraphe affiché à la place des coordonnées : 56 et 83 « Coordonnées GPS non proposées : cet emplacement est hors des zones autorisées par la DDTM. Choisissez un emplacement dans l'une d'elles (« Voir les zones » ci-dessus). » ; 22 « Coordonnées GPS non proposées : la DDTM ne délivre plus de nouvelles AOT ici. Pour un port ou une ZMEL, cliquez dessus sur la carte. » Textes de détail inchangés. Code : le nom de la zone passe en `suffixe` de la carte (plus de tiret devant la parenthèse).
-- **Panneau sous la recherche** : `limiterHauteurPanneau` borne la hauteur du panneau du point à la place libre sous le champ de recherche (mesurée au chargement et au redimensionnement, plancher 240 px) ; au-delà, le contenu défile. La **liste des résultats de recherche** passe au-dessus du panneau (`z-index` 1001 ; elle est posée par carte-facile dans `#map`, hors du contrôle). Ferme le point ouvert des tests depuis la v2.38 : l'usager devait réduire le panneau pour chercher un autre lieu ou choisir un résultat.
+- **Panneau sous la recherche** : `limiterHauteurPanneau` borne la hauteur du panneau du point à la place libre sous le champ de recherche (mesurée au chargement et au redimensionnement, plancher 240 px) ; au-delà, le contenu défile *(v2.77 : le panneau flottant touche le bas de l'écran, la place libre va jusqu'au bord bas)*. La **liste des résultats de recherche** passe au-dessus du panneau (`z-index` 1001 ; elle est posée par carte-facile dans `#map`, hors du contrôle). Ferme le point ouvert des tests depuis la v2.38 : l'usager devait réduire le panneau pour chercher un autre lieu ou choisir un résultat.
 - Tests : `test_regles_locales.js` 72/72 (§21.1.7 adapté, 2 nouveaux), `test_regles_locales_chromium.js` 17/17 (textes de masquage adaptés), **`test_interface_chromium.js` 22/22** (de nouveau complet, arrêté au §10.7 depuis la v2.38), §15 13/13, §18 27/27, §19.2 9/9, §20 23/23, intégrité OK, §10 Node 59/59, données OK. Rendu vérifié en local : Var en zone, Morbihan hors zone, Côtes-d'Armor ; panneau sous le champ de recherche dans les trois cas.
 
 ### v2.41 — 19 novembre 2026

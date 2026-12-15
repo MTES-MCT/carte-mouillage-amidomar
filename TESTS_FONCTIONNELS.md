@@ -3668,9 +3668,12 @@ Harnais `test_panneau_epure_chromium.js` (Var, 43.045, 6.155, un herbier simulé
 4. Plus de lien « Voir les règles locales » dans le bandeau ; le lien de la ligne « Zone autorisée » déplie la règle locale ; « Voir ce que ça implique » est un lien souligné sur sa ligne.
 5. La mention « positions simulées » du bloc « Mouillages voisins » n'est affichée qu'avec des voisins.
 6. Sources de la carte : repliées derrière « i » à 1 440 px ; « Ne pas utiliser pour la navigation » affiché à côté ; les mentions obligatoires (deux DOI, « non certifiés pour la navigation ») toujours présentes ; un clic sur « i » les affiche et efface la mention courte.
+7. *(v2.77)* À 850 × 700 px : le panneau flottant touche le bas de l'écran (écart 0, coins arrondis en haut seulement), reste à droite du bouton des territoires et sous la recherche ; la barre réduite touche aussi le bas.
 
 Harnais adaptés : `test_regles_locales.js` (§17, §21.4 : plus de lien dans le bandeau), et ceux listés dans l'historique de la v2.76.
 
+
+**Exécution du 15 déc. 2026 (v2.77)** — série complète des harnais : tout au vert, `test_panneau_epure_chromium.js` 24 OK. `test_interface_chromium.js` (§10) a rendu 2 échecs dans la série puis 22 OK, 0 échec relancé seul (instabilité déjà connue de ce harnais). Vu à l'écran en local à 850 × 700 (ouvert, réduit, accueil), 1 280 × 800 et 375 × 812 : ces deux dernières largeurs inchangées.
 
 **Exécution du 15 déc. 2026** — série complète des harnais : tout au vert après adaptation de six harnais à la nouvelle présentation (`test_regles_locales.js` 83, `test_detail_deplie_chromium.js` 24, `test_habitats_chromium.js` 25, `test_interdit_chromium.js` 16, `test_mouillages_voisins_chromium.js` 33, `test_volet_telephone_chromium.js` 23) ; `test_panneau_epure_chromium.js` 21 OK.
 

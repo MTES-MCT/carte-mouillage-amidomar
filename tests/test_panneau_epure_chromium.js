@@ -98,6 +98,19 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
    return { inner: vis(i) && /LIMTM/.test(i.textContent), mention: vis(m) };});
  chk('un clic sur « i » affiche les sources, la mention courte s\'efface', a2.inner && !a2.mention, JSON.stringify(a2));
 
+ // v2.77 : entre 701 et 999 px, le panneau flottant est collé au bas de l'écran
+ await page.setViewportSize({width:850,height:700}); await page.waitForTimeout(700);
+ const bas = async()=>page.evaluate(()=>{const p=document.getElementById('coords-popup').getBoundingClientRect(), t=document.querySelector('#map-wrap .maplibregl-ctrl-bottom-left .amd-ctrl').getBoundingClientRect(),
+   r=document.querySelector('#map-wrap .cartefacile-ctrl-search').getBoundingClientRect();
+   return { ecart: Math.round(innerHeight-p.bottom), gauche: Math.round(p.left), haut: Math.round(p.top), recherche: Math.round(r.bottom), terr: Math.round(t.right),
+            rayon: getComputedStyle(document.getElementById('coords-popup')).borderRadius, reduit: document.getElementById('coords-popup').classList.contains('reduit') };});
+ const f1 = await bas();
+ chk('850 px : le panneau flottant touche le bas de l\'écran', f1.ecart===0 && /^8px 8px 0px 0px$/.test(f1.rayon), JSON.stringify(f1));
+ chk('… il reste à droite du bouton des territoires et sous la recherche', f1.gauche>=f1.terr && f1.haut>=f1.recherche, JSON.stringify(f1));
+ await page.click('#coords-reduire'); await page.waitForTimeout(500);
+ const f2 = await bas();
+ chk('… la barre réduite touche aussi le bas, à droite du bouton des territoires', f2.reduit && f2.ecart===0 && f2.gauche>=f2.terr, JSON.stringify(f2));
+
  chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / '));
  console.log('RESULTAT §35 (Chromium) : '+ok+' OK, '+ko+' ECHEC');
  await b.close(); srv.close(); process.exit(ko?1:0);
