@@ -78,7 +78,7 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  chk('1 000 px : panneau permanent, 580 px de carte, recherche entière dans la carte', g.carte.l===420 && g.recherche.l>=420 && g.recherche.r <= g.w-56 && g.defile, JSON.stringify(g.recherche));
  await page.setViewportSize({width:390,height:844}); await page.waitForTimeout(1000);
  g = await geo();
- chk('téléphone (390 px) : volet du bas inchangé, carte pleine largeur', g.carte.l===0 && g.popup.l===16 && g.popup.b < g.h);
+ chk('téléphone (390 px) : volet collé en bas (v2.71), carte pleine largeur', g.carte.l===0 && g.popup.l===0 && g.popup.b === g.h, JSON.stringify(g.popup));
  chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / '));
  console.log('RESULTAT §33 (Chromium) : '+ok+' OK, '+ko+' ECHEC');
  await b.close(); srv.close(); process.exit(ko?1:0);

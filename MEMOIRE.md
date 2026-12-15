@@ -116,6 +116,13 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **15/12/2026** — v2.71, après essai de Nicolas sur son téléphone : la
+  v2.70 avait ajouté la poignée sans changer la forme du volet (flottant,
+  bridé à mi-écran). Leçons : sur téléphone, Nicolas attend le
+  comportement des applications de cartographie grand public (volet collé
+  en bas, position haute plein écran) ; un contrôle « ne dépasse pas X »
+  ne prouve pas que le rendu est celui attendu ; l'émulation ne remplace
+  pas son essai sur un vrai téléphone, à demander avant de dire « prêt ».
 - **14/12/2026** — v2.70 : volet à deux positions sur téléphone. Choix
   de Nicolas : une réponse arrive en **position basse** (bandeau seul,
   carte et repère visibles). Le glissement au doigt n'a pu être testé

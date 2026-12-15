@@ -39,7 +39,7 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
    const p=document.getElementById('coords-popup'), g=document.getElementById('coords-poignee'), e=document.getElementById('env-block');
    const vis=el=>!!el && el.offsetParent!==null && el.getBoundingClientRect().height>0;
    const r=p.getBoundingClientRect(), m=document.querySelector('.maplibregl-marker');
-   return { bas:p.classList.contains('reduit'), accueil:p.classList.contains('accueil'), hauteur:Math.round(r.height), haut:Math.round(r.top), bord:Math.round(r.bottom),
+   return { bas:p.classList.contains('reduit'), accueil:p.classList.contains('accueil'), hauteur:Math.round(r.height), haut:Math.round(r.top), bord:Math.round(r.bottom), gauche:Math.round(r.left), droite:Math.round(r.right), carteHaut:Math.round(document.getElementById('map-wrap').getBoundingClientRect().top), sources:(()=>{const a=document.querySelector('.maplibregl-ctrl-attrib'); if(!a) return null; const q=a.getBoundingClientRect(); return {ouvert:a.classList.contains('maplibregl-compact-show'), bas:Math.round(q.bottom), visible:getComputedStyle(a).visibility!=='hidden', largeur:Math.round(q.width)};})(),
             poignee:vis(g), etat:g.getAttribute('aria-expanded'), nom:g.getAttribute('aria-label'), poigneeH:Math.round(g.getBoundingClientRect().height),
             reduire:vis(document.getElementById('coords-reduire')), resume:vis(document.getElementById('coords-resume')), resumeTxt:document.getElementById('coords-resume-compte').textContent,
             effacer:vis(document.getElementById('coords-fermer')),
@@ -61,13 +61,15 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  s = await lire();
  chk('réponse : volet en position basse', s.bas && s.etat==='false', JSON.stringify(s));
  chk('position basse : bandeau entier (titre et cartouche), « Effacer le point », poignée', s.bandeau && /Demande d'autorisation possible/.test(s.titre) && s.cartouche && s.effacer && s.poignee);
+ chk('v2.71 : volet collé au bas et aux deux bords de l\'écran', s.bord===844 && s.gauche===0 && s.droite===390, JSON.stringify(s));
+ chk('v2.71 : sources repliées en bouton « i », posé au-dessus du volet', s.sources && !s.sources.ouvert && s.sources.visible && s.sources.largeur < 60 && s.sources.bas <= s.haut, JSON.stringify(s.sources)+' volet '+s.haut);
  chk('position basse : ni sections, ni « Non vérifié ici », ni coordonnées, ni ligne de résumé, ni lien du bandeau', s.sections===0 && !s.nonVerif && !s.report && !s.resume && !s.lien, JSON.stringify(s));
  chk('position basse : moins de 40 % de l\'écran, le repère reste visible au-dessus', s.hauteur < 844*0.4 && s.repereVisible === true, s.hauteur+' px');
  await page.screenshot({path:'/tmp/amidomar_volet_bas.png'});
  console.log('--- §34.3  Position haute ---');
  await page.click('#coords-poignee'); await page.waitForTimeout(400);
  s = await lire();
- chk('toucher la poignée : position haute, tout le détail, 60 % de l\'écran au plus', !s.bas && s.sections===4 && s.nonVerif && s.report && s.lien && s.hauteur <= Math.round(844*0.6)+1 && s.etat==='true', JSON.stringify(s));
+ chk('toucher la poignée : position haute, tout le détail, du bandeau « Prototype » au bas de l\'écran (v2.71)', !s.bas && s.sections===4 && s.nonVerif && s.report && s.lien && Math.abs(s.haut - s.carteHaut) <= 1 && s.bord===844 && s.etat==='true', JSON.stringify(s));
  chk('le focus reste sur la poignée', s.focus === 'coords-poignee', s.focus);
  await page.screenshot({path:'/tmp/amidomar_volet_haut.png'});
  await page.focus('#coords-poignee'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
@@ -82,6 +84,11 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  await glisser(8);
  chk('petit mouvement (8 px) : compte comme un toucher, bascule en position haute', !(await lire()).bas);
  console.log('--- §34.5  Nouvelle réponse, effacement ---');
+ // v2.71 : en position haute le volet recouvre la recherche — on vérifie qu'elle
+ // est bien recouverte, puis on rabaisse le volet pour chercher.
+ const recouverte = await page.evaluate(() => { const i=document.querySelector('.cartefacile-ctrl-search__input').getBoundingClientRect(); const e=document.elementFromPoint(i.left+20, i.top+i.height/2); return !!e && !!e.closest('#coords-popup'); });
+ chk('v2.71 : position haute, la recherche est recouverte par le volet', recouverte);
+ await page.click('#coords-poignee'); await page.waitForTimeout(400);
  await aller('43.045, 6.155');
  s = await lire();
  chk('nouveau point alors que le volet était haut : retour en position basse, bandeau rouge', s.bas && /impossible/.test(s.titre), s.titre);

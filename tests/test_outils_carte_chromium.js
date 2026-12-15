@@ -166,12 +166,13 @@ const IDS = ['guide-rouvrir','btn-fond','btn-couches','btn-plein-ecran','btn-zoo
  console.log('--- §24.5  Téléphone : une colonne de boutons à droite ---');
  await aller('43.045, 6.155');
  await page.setViewportSize({width:390, height:844}); await page.waitForTimeout(1600);
+ await page.click('#coords-poignee'); await page.waitForTimeout(400);   // v2.71 : position basse (la position haute recouvre les boutons, c'est voulu)
  s = await etat();
  chk('fond, couches, territoires, plein écran, zoom : colonne en haut à droite, dans cet ordre',
      ['btn-fond','btn-couches','btn-territoires','btn-plein-ecran','btn-zoom-plus','btn-zoom-moins'].every(k => s.btn[k].coin === 'top-right')
      && ['btn-fond','btn-couches','btn-territoires','btn-plein-ecran','btn-zoom-plus','btn-zoom-moins'].every((k,i,a) => i === 0 || s.btn[a[i-1]].rect.b <= s.btn[k].rect.t), JSON.stringify(s.btn));
  chk('« ? » à gauche de la recherche, la recherche ne touche pas la colonne', s.btn['guide-rouvrir'].coin === 'top-left' && s.recherche.r < s.btn['btn-fond'].rect.l, JSON.stringify([s.recherche, s.btn['btn-fond']]));
- chk('téléphone, point ouvert : le volet ne recouvre aucun bouton', s.popup && libres(s).length === 0, libres(s).join(',') + ' ' + JSON.stringify(s.popup));
+ chk('téléphone, point ouvert, position basse : le volet ne recouvre aucun bouton', s.popup && libres(s).length === 0, libres(s).join(',') + ' ' + JSON.stringify(s.popup));
  await page.click('#btn-couches'); await page.waitForTimeout(300);
  await page.click('#btn-territoires'); await page.waitForTimeout(300);
  s = await etat();

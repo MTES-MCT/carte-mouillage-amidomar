@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.70 (décembre 2026)  
+**Version:** 2.71 (décembre 2026)  
 **Dernière mise à jour:** 14 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -1633,6 +1633,19 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.71 — 15 décembre 2026
+**Volet téléphone collé en bas, position haute sur tout l'écran**
+- Constat de Nicolas sur son téléphone (15/12/2026), le lendemain de la v2.70 : un bloc dépassait sous le volet (les sources des fonds de carte, dépliées) ; le volet flottait à 40 px du bas ; la position haute s'arrêtait au milieu de l'écran (plafond de 60 % et arrêt sous les boutons de droite).
+- Solution validée par Nicolas le 15/12/2026, sur le modèle qu'il a montré (volet d'une application de cartographie grand public). **Ce bloc fait foi pour les écrans de 700 px au plus** et remplace, dans la v2.70, « position haute : 60 % de l'écran au plus » :
+  - le volet est **collé au bas et aux deux bords** de l'écran, coins arrondis en haut seulement ;
+  - la **position haute** va du bas du bandeau « Prototype de travail » au bas de l'écran : elle **recouvre la recherche et les boutons** de la carte ; la position basse les rend d'un geste ;
+  - l'**accueil** garde la hauteur de son texte (60 % de l'écran au plus), pour laisser voir la carte à l'ouverture ;
+  - les **sources des fonds de carte** sont repliées en bouton « i » à l'ouverture (mode compact de l'outil de carte) ; ce bouton et l'échelle se posent **au-dessus du volet** (`--volet-h`, `suivreVolet`) ; ils sont masqués quand le volet est en position haute ou prend plus de 45 % de la carte.
+- **Décisions renversées, sur téléphone seulement** : plafond de 60 % (piste D) pour une réponse ; « le volet s'arrête sous la colonne de boutons de droite » (v2.52).
+- Écart avec ce qui avait été annoncé : le bouton « i » reste en bas **à droite** (sa place d'origine), pas à gauche.
+- Rien ne change au-dessus de 700 px.
+- Tests : TESTS_FONCTIONNELS.md §34 (22 contrôles).
 
 ### v2.70 — 14 décembre 2026
 **Volet à deux positions sur téléphone**

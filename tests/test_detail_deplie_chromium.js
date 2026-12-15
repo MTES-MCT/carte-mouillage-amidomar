@@ -109,10 +109,11 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
 
  console.log('--- §22.6  Téléphone ---');
  await page.setViewportSize({width:390, height:844}); await page.waitForTimeout(1600);
+ await page.click('#coords-poignee'); await page.waitForTimeout(400);   // v2.71 : le volet haut recouvre la recherche, on l'abaisse pour chercher
  await aller('43.045, 6.155');
  await page.click('#coords-poignee'); await page.waitForTimeout(400);   // v2.70 : la réponse arrive en position basse, on ouvre le détail
  s = await etat(); const tel0 = {haut:s.haut, hauteur:s.hauteur};
- chk('téléphone : volet à 60 % de l\'écran au plus', s.hauteur > 0 && s.hauteur <= Math.round(844*0.6)+1, s.hauteur+' px');
+ chk('téléphone : volet haut, collé au bas de l\'écran (v2.71)', s.hauteur > Math.round(844*0.6) && s.haut + s.hauteur === 844, s.haut+' + '+s.hauteur+' px');
  await page.locator('#env-block .env-vigilance .env-toggle-bloc').click(); await page.waitForTimeout(300);
  s = await etat();
  chk('téléphone : le détail se déplie, le volet ne bouge pas', s.detailVigVisible && s.haut === tel0.haut && s.hauteur === tel0.hauteur, JSON.stringify({avant:tel0, apres:{haut:s.haut,hauteur:s.hauteur}}));

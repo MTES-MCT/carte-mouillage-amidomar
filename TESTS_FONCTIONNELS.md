@@ -3604,9 +3604,11 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 1. Elle arrive en position basse : bandeau entier (titre, cartouche), « Effacer le point », poignée.
 2. Ni sections, ni « Non vérifié ici », ni coordonnées, ni ligne de résumé, ni lien du bandeau.
 3. Moins de 40 % de l'écran ; le repère reste visible au-dessus du volet.
+4. *(v2.71)* Volet collé au bas et aux deux bords de l'écran. Sources des fonds de carte repliées en bouton « i », posé au-dessus du volet.
 
 ### 34.3 Position haute
-1. Poignée touchée : tout le détail, 60 % de l'écran au plus ; le focus reste sur la poignée.
+1. Poignée touchée : tout le détail, du bas du bandeau « Prototype de travail » au bas de l'écran *(v2.71 ; 60 % au plus en v2.70)* ; le focus reste sur la poignée.
+3. *(v2.71)* En position haute, la recherche est recouverte par le volet ; rabaisser le volet la rend.
 2. Entrée au clavier sur la poignée : retour en position basse.
 
 ### 34.4 Glissement
