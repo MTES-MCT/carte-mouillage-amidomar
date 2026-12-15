@@ -4971,6 +4971,8 @@
 
     function degagerPointSousPopup() {
       if (!position || !popup.classList.contains('visible')) return;
+      // v2.71 : sur téléphone, la position haute recouvre toute la carte — rien à dégager.
+      if (ECRAN_TELEPHONE.matches && !popup.classList.contains('reduit') && !popup.classList.contains('accueil')) return;
       const zone = popup.getBoundingClientRect();
       const toile = map.getCanvas().getBoundingClientRect();
       const p = map.project(position);

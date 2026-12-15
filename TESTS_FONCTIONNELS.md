@@ -3609,6 +3609,7 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 ### 34.3 Position haute
 1. Poignée touchée : tout le détail, du bas du bandeau « Prototype de travail » au bas de l'écran *(v2.71 ; 60 % au plus en v2.70)* ; le focus reste sur la poignée.
 3. *(v2.71)* En position haute, la recherche est recouverte par le volet ; rabaisser le volet la rend.
+4. *(v2.71)* Après un passage en position haute, la carte n'a pas bougé : le repère est toujours visible au-dessus du volet rabaissé.
 2. Entrée au clavier sur la poignée : retour en position basse.
 
 ### 34.4 Glissement

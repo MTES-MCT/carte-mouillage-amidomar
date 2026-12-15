@@ -1644,8 +1644,9 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
   - les **sources des fonds de carte** sont repliées en bouton « i » à l'ouverture (mode compact de l'outil de carte) ; ce bouton et l'échelle se posent **au-dessus du volet** (`--volet-h`, `suivreVolet`) ; ils sont masqués quand le volet est en position haute ou prend plus de 45 % de la carte.
 - **Décisions renversées, sur téléphone seulement** : plafond de 60 % (piste D) pour une réponse ; « le volet s'arrête sous la colonne de boutons de droite » (v2.52).
 - Écart avec ce qui avait été annoncé : le bouton « i » reste en bas **à droite** (sa place d'origine), pas à gauche.
+- En position haute, la carte ne se décale plus pour « dégager » le repère (`degagerPointSousPopup`) : le volet la recouvre entièrement. Défaut vu au contrôle en ligne le 15/12/2026 (le repère sortait de l'écran), corrigé dans la foulée.
 - Rien ne change au-dessus de 700 px.
-- Tests : TESTS_FONCTIONNELS.md §34 (22 contrôles).
+- Tests : TESTS_FONCTIONNELS.md §34 (23 contrôles).
 
 ### v2.70 — 14 décembre 2026
 **Volet à deux positions sur téléphone**
