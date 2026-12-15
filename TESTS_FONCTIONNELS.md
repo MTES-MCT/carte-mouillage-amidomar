@@ -3308,12 +3308,15 @@ LIMTM simulé (83) et un herbier de posidonie simulé. Dernière exécution : 14
 
 *Harnais : `test_preremplissage_dn_chromium.js` (Chromium, réseau coupé, services simulés ; la page est servie avec des clés DN fictives `champ_GPS`…). Dernière exécution : 19 nov. 2026 — 29/29.*
 
-### 23.1 Configuration vide (fichier livré)
-1. Var, zone La Bouillabaisse (43.2678, 6.6228) : bouton **caché** ; bloc « À reporter » et boutons « Copier » inchangés.
+> **v2.73** : le bouton s'appelle « Débuter ma demande », il est placé avant les valeurs à recopier, et le fichier livré porte les vraies clés. Les tests à clés fictives sont joués avec `?test=1`. Dernière exécution : 15 déc. 2026 — 39/39.
+
+### 23.1 Fichier livré, sans `?test=1` *(v2.73)*
+1. Var, zone La Bouillabaisse (43.2678, 6.6228) : bouton « Débuter ma demande » **visible mais inactif** (grisé, sans lien, `aria-disabled`) ; note « Bientôt disponible… » ; un clic n'ouvre rien. Bloc « À reporter » et boutons « Copier » inchangés.
 
 ### 23.2 Toutes les valeurs (clés fictives)
 1. Même point, Natura 2000 trouvé (« Site de test »), fond « Sables » : bouton visible, libellé exact, `target="_blank"` + `noopener`.
-2. Lien `https://demarche.numerique.gouv.fr/commencer/<démarche>?…` avec : GPS `43.267800, 6.622800` ; département `83` ; commune `[]=83990&[]=83119` (Saint-Tropez) ; lieu-dit « La Bouillabaisse » ; Natura `true` + nom du site ; fond « Sable ou vase ».
+2. Lien `https://demarche.numerique.gouv.fr/commencer/<démarche>?…` avec : GPS `43.267800, 6.622800` ; département `83` ; commune `[]=83990&[]=83119` (Saint-Tropez) ; lieu-dit « La Bouillabaisse » ; Natura `true` + nom du site ; fond en tableau d'un élément `[]=Sable ou vase` *(v2.73)*.
+6. *(v2.73)* Bouton placé avant le cadre des valeurs à recopier ; note « Formulaire en cours de test : un dossier déposé ici ne sera pas instruit… ».
 3. Pas de rayon tant que le calcul n'est pas fait ; après saisie 8 m / 4 m → rayon `14`.
 4. Aucune donnée du navire (longueur, colonne, immatriculation) dans le lien.
 5. *(v2.55)* Au même point, le point de vigilance « Site Natura 2000 » porte l'étiquette « **Zone sensible** » (plus « Étude d'incidence ») ; le détail contient toujours « Une étude d'incidence sera réalisée… ».
@@ -3327,6 +3330,9 @@ LIMTM simulé (83) et un herbier de posidonie simulé. Dernière exécution : 14
 ### 23.5 Bouton absent
 1. Côtes-d'Armor en mer (48.80, -3.00) : coordonnées retenues → bouton absent avec le bloc.
 2. `?vue=existant` : pas de bouton. « Effacer le point » : bouton caché.
+
+### 23.7 Fichier livré avec `?test=1` *(v2.73)*
+1. Bouton actif ; adresse `/commencer/<identifiant de la démarche en test>` ; cinq champs envoyés (GPS, commune, lieu-dit, Natura 2000, nature du fond), tous avec une vraie clé ; ni département ni nom de site.
 
 ### 23.6 Non couvert par le harnais — à vérifier sur DN, une fois les clés relevées
 - Ouvrir un vrai lien sur 152356 (crée un brouillon = écriture DN, avec l'accord de Nicolas) et vérifier champ par champ que chaque valeur arrive : format accepté par le champ formaté « Coordonnées GPS », option « Sable ou vase » / « Roche » existante, commune reconnue, `true` qui ouvre bien le bloc conditionnel Natura.

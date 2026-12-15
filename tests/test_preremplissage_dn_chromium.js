@@ -20,9 +20,10 @@ const HTML = fs.readFileSync(ROOT+'/index.html','utf8');
 const CLES = { demarche:'demarche-test', gps:'champ_GPS', departement:'champ_DEP', commune:'champ_COM',
                lieuDit:'champ_LIEU', natura:'champ_N2000', naturaSite:'champ_SITE', rayon:'champ_RAYON', natureFond:'champ_FOND' };
 function htmlConfigure() {
-  let h = HTML.replace("demarche: '',", `demarche: '${CLES.demarche}',`);
+  // v2.73 : le fichier livré porte les vraies clés ; on les remplace par des clés fictives.
+  let h = HTML.replace(/demarche: '[^']*',/, `demarche: '${CLES.demarche}',`);
   for (const k of Object.keys(CLES)) if (k !== 'demarche')
-    h = h.replace(new RegExp(`(\\n\\s+${k}:\\s+)''`), `$1'${CLES[k]}'`);
+    h = h.replace(new RegExp(`(\\n\\s+${k}:\\s+)'[^']*'`), `$1'${CLES[k]}'`);
   return h;
 }
 
@@ -53,7 +54,7 @@ async function ouvrir(b, o) {
       return route.fulfill({status:200,contentType:'application/json',body:FC([])});
     return route.abort();   // WFS de repli Natura compris : en « panne », tout échoue
   });
-  await page.goto(`http://127.0.0.1:${PORT}/index.html${o.query||''}`,{waitUntil:'load'});
+  await page.goto(`http://127.0.0.1:${PORT}/index.html${o.query!==undefined ? o.query : (o.configure ? '?test=1' : '')}`,{waitUntil:'load'});
   await page.waitForTimeout(2500);
   await page.evaluate(()=>{const g=document.getElementById('guide-fermer');if(g)g.click();});
   return { page, pe };
@@ -80,11 +81,14 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   const b = await chromium.launch();
   let page, pe, l;
 
-  console.log('--- §23.1 Configuration DN vide (fichier livré) : bouton caché ---');
+  console.log('--- §23.1 Fichier livré, sans « ?test=1 » : bouton visible mais inactif (v2.73) ---');
   ({page,pe} = await ouvrir(b, {configure:false, numdep:'83', fond:'NFS', natura:'site'}));
   await aller(page, '43.2678, 6.6228');
   l = await lien(page);
-  chk('bouton caché tant que les clés DN sont vides', l.visible===false);
+  const inactif = await page.evaluate(()=>{const a=document.getElementById('dn-commencer'), n=document.getElementById('dn-commencer-note'); a.click();
+    return {visible:!a.hidden && a.offsetParent!==null, href:a.getAttribute('href'), aria:a.getAttribute('aria-disabled'), texte:a.textContent.trim(), note:n.textContent, fond:getComputedStyle(a).backgroundColor};});
+  chk('sans « ?test=1 » : bouton « Débuter ma demande » visible, grisé, sans lien (aria-disabled)', inactif.visible && inactif.href===null && inactif.aria==='true' && /^Débuter ma demande/.test(inactif.texte) && inactif.fond==='rgb(229, 229, 229)', JSON.stringify(inactif));
+  chk('sans « ?test=1 » : note « Bientôt disponible », un clic n\'ouvre rien', /Bientôt disponible/.test(inactif.note) && page.context().pages().length===1, inactif.note);
   chk('bloc « à reporter » bien affiché (boutons Copier inchangés)', await page.evaluate(()=>document.getElementById('report-block').style.display!=='none'));
   chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / ')); await page.close();
 
@@ -93,7 +97,7 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   await aller(page, '43.2678, 6.6228');
   l = await lien(page);
   chk('bouton visible', l.visible===true);
-  chk('libellé', l.texte && l.texte.startsWith('Commencer une première demande pour cet emplacement'), l.texte);
+  chk('libellé', l.texte && l.texte.startsWith('Débuter ma demande'), l.texte);
   // v2.61 : site Natura 2000 au point, cartouche « zone sensible » dans le bandeau, titre inchangé.
   const cs = await page.evaluate(()=>{const c=document.querySelector('#env-block .env-verdict .env-verdict-cartouche--sensible');
     return {t:c?c.textContent:null, titre:(document.querySelector('#env-block .env-verdict-titre')||{}).textContent};});
@@ -114,7 +118,9 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   });
   chk('point de vigilance Natura 2000 : étiquette « Zone sensible » (v2.55)', vigN.etiquette==='Zone sensible', vigN.etiquette);
   chk('le détail annonce toujours l\'étude d\'incidence (v2.55)', /Une étude d'incidence sera réalisée/.test(vigN.detail), vigN.detail.slice(0,120));
-  chk('nature du fond : « Sable ou vase »', (q.p.champ_FOND||[])[0]==='Sable ou vase', q.p.champ_FOND);
+  chk('nature du fond : tableau d\'un élément « Sable ou vase » (choix multiple, v2.73)', JSON.stringify(q.p['champ_FOND[]'])==='["Sable ou vase"]' && !q.p.champ_FOND, JSON.stringify(q.p['champ_FOND[]']));
+  const ordre = await page.evaluate(()=>{const a=document.getElementById('dn-commencer'), c=document.querySelector('#report-block .report-cadre'), n=document.getElementById('dn-commencer-note'); return {avant: !!(a.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING), note:n.textContent, noteVisible:!n.hidden};});
+  chk('bouton placé avant les valeurs à recopier, avertissement « en cours de test » dessous (v2.73)', ordre.avant && ordre.noteVisible && /en cours de test/.test(ordre.note) && /ne sera pas instruit/.test(ordre.note), JSON.stringify(ordre));
   chk('pas de rayon tant que le calcul n\'est pas fait', !q.p.champ_RAYON);
   await page.evaluate(()=>{ const s=(id,v)=>{const e=document.getElementById(id); e.value=v; e.dispatchEvent(new Event('input',{bubbles:true}));};
                             s('in-loa','8'); s('in-depth','4'); });
@@ -133,7 +139,7 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   l = await lien(page); q = params(l.href||'https://x/');
   chk('bouton visible', l.visible===true);
   chk('Natura 2000 : false, sans nom de site', (q.p.champ_N2000||[])[0]==='false' && !q.p.champ_SITE);
-  chk('graviers : pas de nature du fond', !q.p.champ_FOND, q.p.champ_FOND);
+  chk('graviers : pas de nature du fond', !q.p.champ_FOND && !q.p['champ_FOND[]']);
   chk('hors zone : ni commune ni lieu-dit', !q.p['champ_COM[]'] && !q.p.champ_LIEU);
   chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / ')); await page.close();
 
@@ -143,7 +149,7 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   l = await lien(page); q = params(l.href||'https://x/');
   chk('bouton visible (GPS seul suffit)', l.visible===true && !!q.p.champ_GPS);
   chk('Natura injoignable : ni oui ni non', !q.p.champ_N2000 && !q.p.champ_SITE, JSON.stringify(q.p.champ_N2000));
-  chk('fond non cartographié : rien', !q.p.champ_FOND);
+  chk('fond non cartographié : rien', !q.p.champ_FOND && !q.p['champ_FOND[]']);
   chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / ')); await page.close();
 
   console.log('--- §23.5 Coordonnées retenues (Côtes-d\'Armor) et vue « existant » : bouton absent ---');
@@ -152,13 +158,23 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   l = await lien(page);
   chk('22 hors port : bouton absent avec le bloc « à reporter »', l.visible===false);
   await page.close();
-  ({page,pe} = await ouvrir(b, {configure:true, numdep:'83', fond:'NFS', natura:'vide', query:'?vue=existant'}));
+  ({page,pe} = await ouvrir(b, {configure:true, numdep:'83', fond:'NFS', natura:'vide', query:'?vue=existant&test=1'}));
   await aller(page, '43.2678, 6.6228');
   l = await lien(page);
   chk('?vue=existant : pas de bouton de première demande', l.visible===false);
   await page.evaluate(()=>document.getElementById('coords-fermer').click());
   chk('« Effacer le point » : bouton caché', await page.evaluate(()=>document.getElementById('dn-commencer').hidden));
   await page.close();
+
+  console.log('--- §23.7 Fichier livré avec « ?test=1 » : vraies clés (v2.73) ---');
+  ({page,pe} = await ouvrir(b, {configure:false, numdep:'83', fond:'NFS', natura:'site', query:'?test=1'}));
+  await aller(page, '43.2678, 6.6228');
+  l = await lien(page); q = params(l.href||'https://x/');
+  chk('bouton visible et actif avec « ?test=1 »', l.visible===true && await page.evaluate(()=>!document.getElementById('dn-commencer').hasAttribute('aria-disabled')));
+  chk('adresse de la démarche en test', q.chemin==='/commencer/ad6910fa-75ca-4a1b-a1b7-d0c6b65ea73a', q.chemin);
+  const cles = Object.keys(q.p).sort();
+  chk('cinq champs envoyés : GPS, commune, lieu-dit, Natura 2000, nature du fond ; ni département ni nom de site', cles.length===5 && cles.every(k=>/^champ_Q2hhbXAt[A-Za-z0-9]+(\[\])?$/.test(k)), cles.join(' '));
+  chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / ')); await page.close();
 
   console.log('RESULTAT §23 (Chromium) : '+ok+' OK, '+ko+' ECHEC');
   await b.close(); srv.close();

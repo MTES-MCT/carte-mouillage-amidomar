@@ -116,6 +116,14 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **15/12/2026** — v2.73, « Débuter ma demande ». La démarche de première
+  demande est encore en test, et sa page demande de ne pas communiquer le
+  lien aux usagers. Arbitrage de Nicolas : bouton visible de tous mais
+  inactif ; actif seulement avec `?test=1` dans l'adresse de la carte. À la
+  publication de la démarche : nom définitif, clés revérifiées, bouton
+  actif pour tous, notes de test retirées. Le navigateur intégré est
+  connecté au compte administrateur de Nicolas sur le site des démarches :
+  n'y faire que des lectures (ouvrir un lien prérempli crée un brouillon).
 - **15/12/2026** — v2.72, texte d'accueil : Nicolas tient à un **titre de
   bienvenue** et à **deux paragraphes par profil**, ouverts par une question
   (« Nouvelle demande ? », « Poursuite d'occupation ou instruction ? »).

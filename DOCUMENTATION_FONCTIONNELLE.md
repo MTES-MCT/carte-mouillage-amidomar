@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.72 (décembre 2026)  
+**Version:** 2.73 (décembre 2026)  
 **Dernière mise à jour:** 15 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -1633,6 +1633,21 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.73 — 15 décembre 2026
+**Bouton « Débuter ma demande » branché sur la démarche de première demande (en test)**
+- Besoin : quand la carte répond « demande possible ici », ouvrir le formulaire de première demande déjà rempli, au lieu de faire recopier les valeurs à la main. Le bouton existait depuis la v2.45 mais restait caché, faute de clés.
+- Ce qui change :
+  - les clés du formulaire sont renseignées (`DN_PREREMPLISSAGE`), relevées le 14/12/2026 sur la page publique de préremplissage de la démarche : coordonnées GPS, commune, lieu-dit, Natura 2000 (oui / non), rayon d'évitage, nature du fond. **Pas de champ** « département » ni « nom du site Natura 2000 » dans le formulaire : ces deux valeurs ne sont plus envoyées ;
+  - la **nature du fond** est un choix multiple côté formulaire : elle part en tableau d'un élément (`champ_…[]=Sable ou vase`) ;
+  - libellé « **Débuter ma demande** » (au lieu de « Commencer une première demande pour cet emplacement »), placé **avant** les valeurs à recopier.
+- **Démarche en test — arbitrages de Nicolas du 15/12/2026.** La page de la démarche demande de ne pas communiquer son lien aux usagers tant qu'elle est en test. Donc (`reserveAuTest: true`) :
+  - sur la carte publique, le bouton est **visible mais inactif** : grisé, sans lien (`aria-disabled`), avec la note « Bientôt disponible : le formulaire en ligne est en cours de test. » ;
+  - avec **`?test=1`** dans l'adresse de la carte, il est actif et porte la note « Formulaire en cours de test : un dossier déposé ici ne sera pas instruit. … ».
+  - Option écartée : bouton actif pour tous avec « (version de test) » dans le libellé.
+- **À faire à la publication de la démarche** : remplacer `demarche` par le nom définitif, revérifier chaque clé sur la page de préremplissage, passer `reserveAuTest` à `false`, retirer les deux notes de test.
+- Vérifié en lecture le 15/12/2026 : l'adresse `/commencer/<identifiant>` répond ; les options « Sable ou vase » et « Roche » existent. **Non vérifié** : le formulaire réellement prérempli (ouvrir le lien crée un brouillon de dossier : à faire par Nicolas).
+- Tests : TESTS_FONCTIONNELS.md §23 (39 contrôles).
 
 ### v2.72 — 15 décembre 2026
 **Nouveau texte d'accueil, en deux paragraphes**
