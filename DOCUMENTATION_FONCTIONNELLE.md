@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.75 (décembre 2026)  
+**Version:** 2.76 (décembre 2026)  
 **Dernière mise à jour:** 15 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -196,6 +196,22 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 - Si le point est dans un APB *(v2.48)* : bandeau commun « **Nouvelle demande d'autorisation impossible dans cette zone** », phrase « Vous êtes dans une zone protégée par arrêté de biotope. » sauf si la règle locale interdit aussi (elle prime), lien « Voir le détail de la zone » ; dessous, carte rouge « **Arrêté de protection de biotope** » / « Mouillage interdit », bouton « Voir le détail ». Détail : « **Vous êtes dans un arrêté de protection de biotope — {noms des arrêtés}.** » puis « Cette zone est interdite au mouillage. Veuillez sélectionner un autre emplacement. » (jusqu'en v2.47, ce texte était un bloc rouge qui remplaçait tout le panneau). Mécanisme : §4.3bis.
 
 #### C5 — Autre point sur l'eau : contexte environnemental et valeurs à reporter *(réorganisé en v2.16, repassé en v2.40, quatre sections fixes en v2.61)*
+
+> **v2.76 — panneau épuré** (présentation validée par Nicolas le 15/12/2026, après démonstration sur la carte en ligne ; elle applique l'habillage de la maquette « Refonte carte AMIDOMAR », que la v2.61 n'avait pas repris). **Ce bloc fait foi là où il contredit les blocs v2.61 et v2.62 ci-dessous.** Contenu, ordre et textes inchangés ; seule la présentation change, sur tous les écrans.
+>
+> 1. **« Non vérifié ici (n) » est ouvert**, sous le bandeau : fond gris, filet gris à gauche, une phrase par réserve, et sous chacune son lien « Que faire ici ». La dernière phrase est toujours « **Mouillages voisins : positions simulées sur ce prototype.** » : le bloc est donc toujours présent, et *n* compte cette réserve. **Renverse** le repli gardé en v2.61 (les réserves tiennent maintenant en une phrase chacune).
+> 2. **Titre « Ce que la carte a vérifié »** au-dessus des quatre lignes.
+> 3. **Une ligne par sujet : un signe, un nom, une phrase.** Le signe remplace le pictogramme de section : **✓** vert (rien à signaler), **!** orange (à regarder), **✕** rouge (bloquant), **?** gris (non renseigné ou non vérifié), **≈** gris (mesure : profondeur et fond). Le nom de la ligne prend la couleur de l'alerte (orange, rouge). Le signe n'est jamais seul à porter l'information : la phrase la dit.
+>    - *Zone autorisée* : ✓ dans une zone autorisée ; ✕ quand le bandeau dit la demande impossible (hors zone, DDTM sans zone, zone réservée aux professionnels) ; ? quand les règles locales ne sont pas renseignées ou que le bandeau est neutre.
+>    - *Environnement* : ! dès qu'un élément est listé ; ✓ si rien n'est repéré ; ? si une source n'a pas répondu.
+>    - *Mouillages voisins* : ✓ sans voisin à moins de 100 m ou après un calcul sans recoupement ; ! tant que la longueur du navire n'est pas saisie ; ✕ en cas de risque de collision ; ? pendant le chargement des positions.
+>    - *Profondeur et fond* : ≈, ou ? si rien n'a pu être lu.
+> 4. **Plus d'encadrés ni d'étiquettes en pastille** : la règle locale, l'environnement, la profondeur et le fond se lisent comme des phrases, alignées sous le nom de la ligne. Dans « Environnement », l'étiquette précède le nom : « Zone sensible : Site Natura 2000 « nom du site » ». Le compteur à droite du titre « Environnement » disparaît. Les **pastilles de couche** et « Afficher sur la carte » (v2.65, v2.69) restent, ainsi que « Emplacement rattaché à » et « À compléter ».
+> 5. **Les boutons « Voir… » deviennent des liens** soulignés, sur leur propre ligne, sous la phrase qu'ils précisent ; ils déplient toujours le détail sur place (v2.62).
+> 6. **« Voir les règles locales » quitte le bandeau** : il ouvrait le même détail que le lien de la ligne « Zone autorisée » (« Voir les zones », « Voir les autres zones », « Voir la liste d'attente »…), qui reste seul. Le lien « Voir le détail de la zone » du bandeau d'interdiction (v2.48) est conservé.
+> 7. La mention « positions simulées » du bloc « Mouillages voisins » ne s'affiche plus qu'en présence de voisins (décision du 10/12/2026 : elle reste dans le bloc) ; sans voisin, elle est dite dans « Non vérifié ici ».
+>
+> Non concernés : l'accueil, les réponses port, ZMEL et terre (version simple, v2.63), les cartes rouges d'interdiction (v2.48), « Débuter ma demande » et les valeurs à copier. Restent sur la carte, par décision du 14/12/2026 : la recherche, le « ? » et les boutons de carte. Non fait : réglage « affichage simple / détaillé ».
 
 > **v2.61 — quatre sections fixes et cartouches dans le bandeau** (solution validée par Nicolas le 14/12/2026, maquette dans l'artefact « Refonte carte AMIDOMAR » ; première livraison de la refonte). **Ce bloc fait foi là où il contredit la description v2.40 qui suit**, conservée pour l'historique. Objectif : qu'un instructeur comme un plaisancier lise toujours les mêmes réponses au même endroit — la zone est-elle autorisée, y a-t-il un enjeu environnemental, y a-t-il des mouillages voisins.
 >
@@ -1642,6 +1658,16 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.76 — 15 décembre 2026
+**Panneau épuré façon maquette ; sources de la carte repliées derrière le bouton « i »**
+- Besoin (Nicolas, 15/12/2026, captures de la maquette à l'appui) : la carte en ligne avait repris le contenu et l'ordre de la maquette, pas sa présentation — blocs encadrés, étiquettes, compteurs, « Non vérifié ici » replié. Et la bande grise des sources prenait deux lignes en bas de la carte.
+- Solution validée par Nicolas le 15/12/2026 après démonstration sur la carte en ligne (« parfait », puis « oui, les deux »). Détail au §4.0, cas C5, bloc v2.76 : « Non vérifié ici » ouvert avec la réserve sur les mouillages voisins simulés ; titre « Ce que la carte a vérifié » ; une ligne par sujet avec un signe (✓ ! ✕ ? ≈) ; plus d'encadrés ; liens « Voir… » sous leur phrase.
+- **Sources de la carte** : repliées derrière le bouton « i » sur **tous les écrans** (elles l'étaient sur téléphone depuis la v2.71) ; un clic les affiche. La clause du Shom « **Ne pas utiliser pour la navigation** », qui doit rester affichée (`data/SOURCES.md`, trait terre-mer), est écrite en permanence à côté du bouton tant que les sources sont repliées — y compris sur téléphone, où elle n'était plus visible depuis la v2.71. Constat du 15/12/2026 : cartes.gouv.fr n'affiche aucune ligne de sources sur sa carte.
+- **Décisions renversées** : « Non vérifié ici » replié (écart gardé en v2.61) ; lien « Voir les règles locales » dans le bandeau (v2.41, v2.62) ; cartes encadrées et colorées de la règle locale (v2.22), de l'environnement et de la précision (v2.40) ; étiquette en pastille à droite (v2.55 : le libellé « Zone sensible » est gardé, placé devant le nom).
+- Écarts par rapport à la démonstration, signalés à Nicolas : un seul lien sous « Zone autorisée » (les deux ouvraient le même détail) ; « Emplacement rattaché à » et « À compléter » gardés ; l'étiquette (« Zone sensible », « Habitat fragile »…) gardée en texte devant le nom plutôt que masquée ; chaque réserve garde son lien « Que faire ici ».
+- Non fait : réglage « affichage simple / détaillé ».
+- Tests : TESTS_FONCTIONNELS.md §35 ; nouveau harnais `test_panneau_epure_chromium.js` ; harnais adaptés listés au §35.
 
 ### v2.75 — 15 décembre 2026
 **Retrait de la vue « mouillage existant »**

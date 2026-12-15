@@ -181,11 +181,11 @@ t('29 (pas de fiche) → neutre « Règles locales non renseignées ici »',
   (h => classeV(h) === 'neutre' && h.includes('Règles locales non renseignées ici'))(V(dep29, msgs, zones, dehors)));
 t('deux départements → neutre', classeV(V(dep2, msgs, zones, dehors)) === 'neutre');
 t('département inconnu → pas de bandeau', V(null, msgs, zones, dehors) === '');
-t('83 en brouillon (fichier tel quel) → verdict final + lien « Voir les règles locales », plus de « Information provisoire » (v2.41)',
-  (h => classeV(h) === 'non' && h.includes('Voir les règles locales') && !h.includes('Information provisoire'))(V(dep83, messages, zones, dehors)));
-t('83 publié → lien « Voir les règles locales » aussi (v2.42 : toutes les DDTM)', V(dep83, msgs, zones, dehors).includes('Voir les règles locales'));
-t('22, 56 hors zone, 56 en zone → lien présent', [V(dep22, msgs, zones, dehors), V(dep56, messages, zones, dehors56), V(dep56, messages, zones, dansStervins)]
-  .every(h => h.includes('Voir les règles locales')));
+t('83 en brouillon (fichier tel quel) → verdict final, plus de « Information provisoire » (v2.41) ; plus de lien dans le bandeau (v2.76)',
+  (h => classeV(h) === 'non' && !h.includes('Voir les règles locales') && !h.includes('Information provisoire'))(V(dep83, messages, zones, dehors)));
+t('83 publié → pas de lien « Voir les règles locales » dans le bandeau (v2.76 : le lien est sous la ligne « Zone autorisée »)', !V(dep83, msgs, zones, dehors).includes('Voir les règles locales'));
+t('22, 56 hors zone, 56 en zone → pas de lien dans le bandeau non plus (v2.76)', [V(dep22, msgs, zones, dehors), V(dep56, messages, zones, dehors56), V(dep56, messages, zones, dansStervins)]
+  .every(h => !h.includes('Voir les règles locales')));
 t('29 (pas de fiche, rien à ouvrir) → pas de lien', !V(dep29, msgs, zones, dehors).includes('Voir les règles locales'));
 t('56 hors zone → rouge ; dans Stervins → vert ; à Port Guen (zone retirée) → rouge (v2.50)',
   classeV(V(dep56, messages, zones, dehors56)) === 'non' && classeV(V(dep56, messages, zones, dansStervins)) === 'ok'
@@ -195,9 +195,9 @@ t('56 dans une zone du 83 → rouge (zone d\'une autre DDTM)', classeV(V(dep56, 
 console.log('--- §21.4  Interdiction au point (APB, cultures marines) — v2.48 ---');
 const I = { phrase: 'Vous êtes dans une zone protégée par arrêté de biotope.' };
 const VI = (d, m, z, p) => T.bandeauVerdict(d, m, z, p, I);
-t('règle locale qui interdit (22) → elle prime : phrase DDTM, lien « Voir les règles locales »',
+t('règle locale qui interdit (22) → elle prime : phrase DDTM, aucun lien dans le bandeau (v2.76)',
   (h => classeV(h) === 'non' && h.includes('liste d\'attente de la DDTM') && !h.includes(I.phrase)
-    && h.includes('Voir les règles locales') && !h.includes('Voir le détail de la zone'))(VI(dep22, msgs, zones, dehors)));
+    && !h.includes('Voir les règles locales') && !h.includes('Voir le détail de la zone'))(VI(dep22, msgs, zones, dehors)));
 t('zone professionnelle (83) → elle prime aussi, gris', classeV(VI(dep83, msgs, [zPro], dedans)) === 'pro');
 t('83 dans une zone « tous » + APB → rouge, phrase de l\'interdiction, lien « Voir le détail de la zone »',
   (h => classeV(h) === 'non' && h.includes("Nouvelle demande d'autorisation impossible dans cette zone") && h.includes(I.phrase)

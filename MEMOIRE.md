@@ -116,6 +116,21 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **15/12/2026** — v2.76 : panneau épuré et sources repliées. Nicolas a
+  envoyé deux captures de la maquette en demandant pourquoi ses
+  améliorations n'étaient pas en ligne : j'avais écrit « toutes les
+  livraisons de la maquette sont en ligne » alors que seuls le contenu et
+  l'ordre avaient été repris, pas la présentation. **Même faute que le
+  14/12** (v2.68) : avant de dire « fait », comparer à l'écran la maquette et
+  la carte en ligne, au même emplacement, et lister d'abord les écarts.
+  Il a rappelé que des échanges avaient déjà eu lieu sur la maquette :
+  relire les arbitrages (pastilles à droite, recherche sur la carte, version
+  simple pour port et ZMEL) avant de montrer quoi que ce soit. Validé sur
+  démonstration dans le navigateur intégré. Sa remarque sur la bande des
+  sources : regarder comment font les cartes de l'État (cartes.gouv.fr n'en
+  affiche pas) ; la clause « ne pas utiliser pour la navigation » reste
+  visible à côté du bouton « i ».
+
 - **15/12/2026** — v2.74 : liseré blanc étendu aux ZMEL et aux zones
   portuaires (oui de Nicolas). Les cultures marines, reçues en images,
   ne peuvent pas en avoir. Le même jour, Nicolas décide de **ne pas garder

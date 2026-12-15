@@ -69,7 +69,7 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  console.log('--- §34.3  Position haute ---');
  await page.click('#coords-poignee'); await page.waitForTimeout(400);
  s = await lire();
- chk('toucher la poignée : position haute, tout le détail, du bandeau « Prototype » au bas de l\'écran (v2.71)', !s.bas && s.sections===4 && s.nonVerif && s.report && s.lien && Math.abs(s.haut - s.carteHaut) <= 1 && s.bord===844 && s.etat==='true', JSON.stringify(s));
+ chk('toucher la poignée : position haute, tout le détail, du bandeau « Prototype » au bas de l\'écran (v2.71)', !s.bas && s.sections===4 && s.nonVerif && s.report && !s.lien /* v2.76 : plus de lien dans le bandeau */ && Math.abs(s.haut - s.carteHaut) <= 1 && s.bord===844 && s.etat==='true', JSON.stringify(s));
  chk('le focus reste sur la poignée', s.focus === 'coords-poignee', s.focus);
  await page.screenshot({path:'/tmp/amidomar_volet_haut.png'});
  await page.focus('#coords-poignee'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);

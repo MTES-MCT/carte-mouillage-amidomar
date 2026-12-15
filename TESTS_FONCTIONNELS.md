@@ -3655,3 +3655,19 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 3. `?vue=existant&test=1`, zone autorisée du Var : le bouton « Débuter ma demande » est présent, comme sur la carte normale (`test_preremplissage_dn_chromium.js`, §23.5).
 
 **Vérifié en réel sur la version publiée** — 15 déc. 2026, https://mtes-mct.github.io/carte-mouillage-amidomar/?vue=existant, navigateur intégré de l'app Claude : accueil normal « Bienvenue sur la carte des mouillages individuels d'AMIDOMAR », aucune liste de consignes ; point rejoué en Côtes-d'Armor (`48.80, -3.00`) → bandeau rouge « Nouvelle demande d'autorisation impossible dans cette zone », bloc « À reporter » masqué, message « Coordonnées GPS non proposées… ». Aucune erreur JavaScript. Série complète rejouée avant publication : au vert (`test_interface_chromium.js`, instable connu, 20/22 puis 22/22 en le relançant).
+
+## 35. Panneau épuré et sources repliées *(v2.76)*
+
+> Les tests antérieurs qui attendent « Non vérifié ici » replié, un lien « Voir les règles locales » dans le bandeau, un compteur à côté de « Environnement » ou la bande des sources dépliée sur grand écran décrivent les versions 2.61 à 2.75.
+
+Harnais `test_panneau_epure_chromium.js` (Var, 43.045, 6.155, un herbier simulé) :
+
+1. « Non vérifié ici (n) » est ouvert, juste sous le bandeau ; *n* compte ses lignes ; la dernière dit « Mouillages voisins : positions simulées sur ce prototype. »
+2. Titre « Ce que la carte a vérifié » avant la première ligne ; quatre lignes dans l'ordre Zone autorisée, Environnement, Mouillages voisins, Profondeur et fond ; chacune porte un état (`data-etat`).
+3. Environnement avec un herbier : signe « ! », nom en orange `#b34000`, sans encadré ni fond ; l'étiquette précède le nom, sans pastille ; plus de compteur ; la pastille de couche reste.
+4. Plus de lien « Voir les règles locales » dans le bandeau ; le lien de la ligne « Zone autorisée » déplie la règle locale ; « Voir ce que ça implique » est un lien souligné sur sa ligne.
+5. La mention « positions simulées » du bloc « Mouillages voisins » n'est affichée qu'avec des voisins.
+6. Sources de la carte : repliées derrière « i » à 1 440 px ; « Ne pas utiliser pour la navigation » affiché à côté ; les mentions obligatoires (deux DOI, « non certifiés pour la navigation ») toujours présentes ; un clic sur « i » les affiche et efface la mention courte.
+
+Harnais adaptés : `test_regles_locales.js` (§17, §21.4 : plus de lien dans le bandeau), et ceux listés dans l'historique de la v2.76.
+

@@ -1721,6 +1721,14 @@ demandent ni clé d'API ni conventionnement.
 > Ces mentions sont portées par `attributionControl.customAttribution` de
 > MapLibre : **elles disparaîtraient silencieusement si cette option était
 > retirée.** Un test les vérifie.
+>
+> **v2.76 (15/12/2026)** : ces mentions sont repliées derrière le bouton « i »
+> de la carte sur tous les écrans (un clic les affiche). La clause « ne pas
+> utiliser pour la navigation » reste, elle, écrite en permanence à côté du
+> bouton (`.amd-navigation`). Constat du même jour : cartes.gouv.fr n'affiche
+> aucune ligne de sources sur sa carte. Non relu : le texte de la licence du
+> Shom lui-même — la règle « doit rester affichée » est celle notée plus haut
+> dans ce fichier.
 
 Deux citations plus lourdes, à mettre dans une page « sources » plutôt que dans
 l'attribution de la carte :

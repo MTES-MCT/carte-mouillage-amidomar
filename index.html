@@ -541,6 +541,86 @@
       #env-block .env-carte--ouverte .env-vig-detail + .env-vig-detail { margin-top:10px; }
       #env-block .env-vig-detail-entete { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:3px; }
       #env-block .env-vig-detail-entete .env-vig-detail-nom { margin:0; color:#161616; }
+      /* ---------- v2.76 : panneau épuré (maquette « Refonte carte AMIDOMAR ») ----------
+         Décision de Nicolas du 15/12/2026, après démonstration sur la carte en
+         ligne : « Non vérifié ici » ouvert sous le bandeau, un titre « Ce que
+         la carte a vérifié », puis une ligne par sujet — un signe, un nom, une
+         phrase — sans encadrés ni étiquettes. Le contenu et l'ordre ne changent
+         pas ; les pastilles de couche (v2.65, v2.69) restent. Les cartes
+         d'interdiction (v2.48) gardent leur habillage rouge. */
+      #coords-popup #env-block .env-verifie-titre { margin:14px 0 0; font-size:12px; font-weight:700; text-transform:uppercase;
+                                                    letter-spacing:.05em; color:#555; }
+      #coords-popup #env-block .env-verifie-titre + .popup-entete-section,
+      #coords-popup #env-block .env-verifie-titre + h2.popup-section { border-top:none; padding-top:0; margin-top:8px; }
+      /* Le signe de la ligne remplace le pictogramme de section. */
+      #coords-popup #env-block h2.popup-section[data-etat]::before { content:'✓'; width:16px; height:auto; background:none;
+        -webkit-mask:none; mask:none; text-align:center; font-size:15px; font-weight:700; line-height:1; color:#18753c; }
+      #coords-popup #env-block h2.popup-section[data-etat="alerte"]::before { content:'!'; color:#b34000; }
+      #coords-popup #env-block h2.popup-section[data-etat="ko"]::before { content:'✕'; color:#ce0500; }
+      #coords-popup #env-block h2.popup-section[data-etat="inconnu"]::before { content:'?'; color:#6a6a6a; }
+      #coords-popup #env-block h2.popup-section[data-etat="mesure"]::before { content:'≈'; color:#6a6a6a; }
+      #coords-popup #env-block h2.popup-section[data-etat="alerte"] { color:#b34000; }
+      #coords-popup #env-block h2.popup-section[data-etat="ko"] { color:#ce0500; }
+      /* Le contenu d'une ligne s'aligne sous son nom (signe 16 px + écart 8 px). */
+      #coords-popup #env-block > .env-carte--ddtm, #coords-popup #env-block > .env-carte--ddtm-ok,
+      #coords-popup #env-block > .env-carte--ddtm-pro, #coords-popup #env-block > .env-vigilance,
+      #coords-popup #env-block > .env-precisions, #coords-popup #env-block > .env-ligne-etat,
+      #coords-popup #env-block > .env-caveat, #coords-popup #env-block #boat-block > :not(h2) { margin-left:24px; }
+      /* Plus d'encadrés : la règle locale, l'environnement, la profondeur et le fond se lisent comme une phrase. */
+      #coords-popup #env-block .env-carte--ddtm, #coords-popup #env-block .env-carte--ddtm-ok,
+      #coords-popup #env-block .env-carte--ddtm-pro, #coords-popup #env-block .env-vigilance,
+      #coords-popup #env-block .env-precisions, #coords-popup #env-block .env-precisions .env-carte {
+        background:none; border:none; border-radius:0; padding:0; }
+      #coords-popup #env-block .env-carte--ddtm .env-carte-entete, #coords-popup #env-block .env-carte--ddtm-ok .env-carte-entete,
+      #coords-popup #env-block .env-carte--ddtm-pro .env-carte-entete, #coords-popup #env-block .env-precisions .env-carte-entete,
+      #coords-popup #env-block .env-nonverif .env-carte-entete { display:block; padding:0; }
+      #coords-popup #env-block .env-carte--ddtm .env-carte-resume, #coords-popup #env-block .env-carte--ddtm-ok .env-carte-resume,
+      #coords-popup #env-block .env-carte--ddtm-pro .env-carte-resume, #coords-popup #env-block .env-precisions .env-carte-resume {
+        display:block; font-size:13.5px; line-height:1.5; color:#161616; }
+      #coords-popup #env-block .env-carte--ddtm .env-carte-resume strong, #coords-popup #env-block .env-carte--ddtm-ok .env-carte-resume strong,
+      #coords-popup #env-block .env-carte--ddtm-pro .env-carte-resume strong,
+      #coords-popup #env-block .env-precisions .env-carte-resume strong { font-weight:400; }
+      #coords-popup #env-block .env-precisions .env-carte + .env-carte { margin-top:8px; }
+      #coords-popup #env-block .env-ligne-etat { font-size:13.5px; line-height:1.5; color:#161616; }
+      /* « Voir… » : un lien sur sa propre ligne, plus un bouton encadré. */
+      #coords-popup #env-block .env-carte--ddtm .env-toggle-bloc, #coords-popup #env-block .env-carte--ddtm-ok .env-toggle-bloc,
+      #coords-popup #env-block .env-carte--ddtm-pro .env-toggle-bloc, #coords-popup #env-block .env-vigilance .env-toggle-bloc,
+      #coords-popup #env-block .env-precisions .env-toggle-bloc, #coords-popup #env-block .env-nonverif .env-toggle-bloc {
+        display:block; margin:4px 0 0; padding:0; min-height:24px; background:none; border:none; border-radius:0;
+        font-size:13.5px; font-weight:700; color:#000091; text-decoration:underline; text-underline-offset:2px; text-align:left;
+        white-space:normal; }
+      #coords-popup #env-block .env-precisions .env-toggle-bloc::after, #coords-popup #env-block .env-nonverif .env-toggle-bloc::after { content:' ▾'; }
+      #coords-popup #env-block .env-precisions .env-carte--ouverte .env-toggle-bloc::after,
+      #coords-popup #env-block .env-nonverif .env-carte--ouverte .env-toggle-bloc::after { content:' ▴'; }
+      #coords-popup #env-block .env-detail-bloc { padding:6px 0 4px 10px; }
+      #coords-popup #env-block .env-vigilance .env-detail-bloc { border-top:none; margin-top:4px; padding:6px 0 4px 10px; }
+      /* Environnement : « Zone sensible : Site Natura 2000 « nom » », une ligne par élément. */
+      #coords-popup #env-block .env-vig-liste { margin:0; }
+      #coords-popup #env-block .env-vig-liste .env-vig-item { display:block; padding:0; border:none; font-size:13.5px; line-height:1.5; color:#161616; }
+      #coords-popup #env-block .env-vig-liste .env-vig-etiquette { padding:0; border:none; border-radius:0; background:none; font-size:inherit; color:inherit; }
+      #coords-popup #env-block .env-vig-liste .env-vig-etiquette::after { content:' : '; white-space:pre; }
+      #coords-popup #env-block .env-vig-liste .env-vig-nom { font-size:inherit; font-weight:400; }
+      #coords-popup #env-block .env-vig-liste .env-vig-sous { display:inline; font-size:inherit; color:inherit; }
+      #coords-popup #env-block .env-vig-liste .env-vig-sous::before { content:' « '; white-space:pre; }
+      #coords-popup #env-block .env-vig-liste .env-vig-sous::after { content:' »'; white-space:pre; }
+      /* « Non vérifié ici » : ouvert, filet gris à gauche, une phrase par réserve. */
+      #coords-popup #env-block .env-nonverif { margin-top:10px; border:none; border-left:4px solid #777; border-radius:0; background:#f6f6f6; }
+      #coords-popup #env-block .env-nonverif > summary { padding:8px 10px 0; font-size:13.5px; color:#161616; list-style:none; cursor:default; }
+      #coords-popup #env-block .env-nonverif > summary::-webkit-details-marker { display:none; }
+      #coords-popup #env-block .env-nonverif-corps { padding:0 10px 8px; }
+      #coords-popup #env-block .env-nonverif-corps .env-carte { margin:0; padding:0; background:none; border:none; }
+      #coords-popup #env-block .env-nonverif-corps .env-carte-resume { display:block; font-size:13.5px; line-height:1.5; color:#161616; }
+      #coords-popup #env-block .env-nonverif-corps .env-carte-resume strong { font-weight:400; }
+      #coords-popup #env-block .env-nonverif-corps .env-carte-resume br,
+      #coords-popup #env-block .env-nonverif-corps .env-carte-consequence { display:none; }
+      #coords-popup #env-block .env-nonverif-corps .env-toggle-bloc { font-size:12.5px; font-weight:400; margin:0 0 2px; }
+      #coords-popup #env-block .env-nonverif-ligne { margin:0; font-size:13.5px; line-height:1.5; color:#161616; }
+      /* v2.76 : sources de la carte repliées derrière le bouton « i » sur tous
+         les écrans ; la clause du Shom reste affichée à côté du bouton. */
+      #map-wrap .amd-navigation { position:absolute; right:40px; bottom:10px; margin:0; padding:2px 9px; border-radius:12px;
+        background:rgba(255,255,255,.88); font-size:11px; line-height:20px; color:#161616; white-space:nowrap; pointer-events:none; }
+      #map-wrap .maplibregl-ctrl-attrib[open] + .amd-navigation,
+      #map-wrap .maplibregl-ctrl-attrib.maplibregl-compact-show + .amd-navigation { display:none; }
       /* ---------- Bloc « navire », affiché seulement à proximité d'une AOT ---------- */
       #boat-block { display:none; text-align:left; margin-bottom:8px; }
       /* ---------- v2.16 : popup en deux parties ----------
@@ -1411,7 +1491,7 @@
       // v2.14 : le trait terre-mer est interrogé en WFS, sans couche affichée ;
       // sa citation est donc imposée ici et non par une source de tuiles.
       // Licence Ouverte Etalab v2.0, mention exigée par la métadonnée du produit.
-      attributionControl: { customAttribution:
+      attributionControl: { compact:true, customAttribution:
         'Limite terre-mer : Shom-IGN, 2021 (<a href="https://dx.doi.org/10.17183/LIMTM" ' +
         'target="_blank" rel="noopener">doi:10.17183/LIMTM</a>) — Natures de fond au ' +
         '1/50 000 : Shom, 2025 (<a href="https://dx.doi.org/10.17183/HOM_GEOL_NATURES_FOND_50" ' +
@@ -2566,14 +2646,24 @@
       if (p && window.MutationObserver) new MutationObserver(suivreVolet).observe(p, { attributes:true, attributeFilter:['class'] });
     }
     /* v2.71 : sur téléphone, les sources des fonds de carte s'ouvrent à la
-       demande (bouton « i ») au lieu d'être dépliées d'office à l'ouverture. */
+       demande (bouton « i ») au lieu d'être dépliées d'office à l'ouverture.
+       v2.76 : sur tous les écrans (décision de Nicolas du 15/12/2026, pour
+       rendre sa place à la carte). La clause du Shom « ne pas utiliser pour la
+       navigation » (trait terre-mer, data/SOURCES.md) doit rester affichée :
+       elle est écrite à côté du bouton tant que les sources sont repliées. */
     function replierSources() {
-      if (!ECRAN_TELEPHONE.matches) return;
       const a = wrap.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact');
       if (!a) return;
+      if (!wrap.querySelector('.amd-navigation')) {
+        const m = document.createElement('p');
+        m.className = 'amd-navigation';
+        m.textContent = 'Ne pas utiliser pour la navigation';
+        a.insertAdjacentElement('afterend', m);
+      }
+      if (replierSources.fait) return;
       a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open');
     }
-    setTimeout(replierSources, 600); setTimeout(replierSources, 2500);
+    setTimeout(replierSources, 600); setTimeout(() => { replierSources(); replierSources.fait = true; }, 2500);
 
     /* v2.68 : panneau permanent. Mesure le bord haut de la carte (l'en-tête et
        le bandeau « prototype » changent de hauteur avec la largeur) et, quand
@@ -3308,6 +3398,25 @@
       } else if (boatBlock.parentNode !== contenuPopup) {
         contenuPopup.insertBefore(boatBlock, envBlock.nextSibling);
       }
+    }
+
+    /* v2.76 : signe de la ligne « Zone autorisée ». Dans une zone autorisée :
+       coche ; règles locales non renseignées ou bandeau neutre : « ? » ; sinon
+       le signe suit le bandeau (croix quand la demande est impossible). */
+    function majSigneZone() {
+      const h = envBlock.querySelector('h2.popup-section--regles');
+      if (!h) return;
+      const v = envBlock.querySelector('.env-verdict');
+      const c = v ? v.className : '';
+      h.dataset.etat = envBlock.querySelector('.env-carte--ddtm-ok') ? 'ok'
+        : !envBlock.querySelector('.env-carte--ddtm, .env-carte--ddtm-pro') ? 'inconnu'
+        : /env-verdict--(non|pro)/.test(c) ? 'ko'
+        : /env-verdict--ok/.test(c) ? 'ok' : 'inconnu';
+    }
+    /* v2.76 : signe de la ligne « Mouillages voisins ». */
+    function signeVoisins(etat) {
+      const h = boatBlock.querySelector('h2.popup-section--voisins');
+      if (h) h.dataset.etat = etat;
     }
 
     /* v2.61 : cartouche dans le bandeau de verdict (décision de Nicolas,
@@ -4141,7 +4250,7 @@
            // v2.48 : lien vers le détail de l'interdiction au point (data-cible).
            (lien === 'interdit'
              ? '<button type="button" class="env-verdict-lien" data-cible="interdit" aria-expanded="false">Voir le détail de la zone</button>'
-             : lien ? '<button type="button" class="env-verdict-lien" aria-expanded="false">Voir les règles locales</button>' : '') +
+             : '') +   // v2.76 : « Voir les règles locales » quitte le bandeau — le lien de la ligne « Zone autorisée » ouvre le même détail
         `</div></div>`;
       const local = verdictLocal(dep, messages, zones, lngLat);
       if (interdit && (!local || (local[0] !== 'non' && local[0] !== 'pro')))
@@ -4800,20 +4909,19 @@
       // v2.61 : la section est toujours là. Sans point de vigilance, elle le dit
       // (renverse « rien trouvé, rien affiché » de la v2.19) ; si une source n'a
       // pas répondu, elle renvoie à « Non vérifié ici » au lieu d'affirmer.
-      if (!points.length) return '<h2 class="popup-section popup-section--vigilance">Environnement</h2>' +
+      if (!points.length) return `<h2 class="popup-section popup-section--vigilance" data-etat="${incomplet ? 'inconnu' : 'ok'}">Environnement</h2>` +
         `<p class="env-ligne-etat">${incomplet
           ? 'Aucune zone sensible repérée par les sources qui ont répondu : voir « Non vérifié ici ».'
           : 'Aucune zone sensible ni habitat fragile repéré.'}</p>`;
       const tries = points.slice().sort((a, b) => a.ordre - b.ordre);
-      const liste = tries.map(p => `<li class="env-vig-item"><span class="env-vig-nom">${echapper(p.nom)}${p.couches ? pictosCouches(p.couches) : ''}${
-          p.sous ? `<span class="env-vig-sous">${echapper(p.sous)}</span>` : ''}${p.couches ? lienAfficherCouches(p.couches) : ''}</span>
-          <span class="env-vig-etiquette">${echapper(p.etiquette)}</span></li>`).join('');
+      // v2.76 : l'étiquette précède le nom (« Zone sensible : Site Natura 2000 »).
+      const liste = tries.map(p => `<li class="env-vig-item"><span class="env-vig-etiquette">${echapper(p.etiquette)}</span><span class="env-vig-nom">${echapper(p.nom)}${p.couches ? pictosCouches(p.couches) : ''}${
+          p.sous ? `<span class="env-vig-sous">${echapper(p.sous)}</span>` : ''}${p.couches ? lienAfficherCouches(p.couches) : ''}</span></li>`).join('');
       const details = tries.map(p => `<div class="env-vig-detail"><div class="env-vig-detail-entete">
           <span class="env-vig-detail-nom">${echapper(p.nom + (p.sous ? ' — ' + p.sous : ''))}</span>
           <span class="env-vig-etiquette">${echapper(p.etiquette)}</span></div>${p.detail}</div>`).join('');
       const avert = tries.some(p => p.inventaire) ? AVERTISSEMENT_INVENTAIRE : '';
-      return `<h2 class="popup-section popup-section--vigilance">Environnement` +
-               `<span class="popup-badge popup-badge--warn popup-compte">${tries.length}</span></h2>
+      return `<h2 class="popup-section popup-section--vigilance" data-etat="alerte">Environnement</h2>
              <div class="env-carte env-vigilance">
                <ul class="env-vig-liste">${liste}</ul>
                <button type="button" class="env-toggle-bloc" aria-expanded="false"
@@ -5303,32 +5411,29 @@
       majBoutonDN({ lat, lng, dep, fond, zone: zoneAOTauPoint(lngLat, zones),
                     natura: (natura.length || !echec) ? natura : null });
 
-      // « Non vérifié ici (n) · cultures marines, nature du fond » : le nom de
-      // chaque source est la partie du titre avant les deux-points.
-      const nomsIncertains = incertaines.map(c => {
-        const m = /<strong>([^<]*)<\/strong>/.exec(c);
-        return m ? m[1].split(' :')[0].trim() : '';
-      }).filter(Boolean);
       /* v2.61 : « Non vérifié ici » remonte sous le bandeau (un verdict ne doit
-         pas cacher ses réserves). Il reste replié : sa ligne nomme déjà chaque
-         source non vérifiée, et déplié il repoussait tout le reste hors écran
-         quand plusieurs services manquent. Puis quatre sections fixes, toujours
+         pas cacher ses réserves). Puis quatre sections fixes, toujours
          présentes et toujours dans cet ordre : Zone autorisée, Environnement,
          Mouillages voisins (placé par placerBlocEvitage), Profondeur et fond. */
-      const nonVerifie = incertaines.length
-        ? `<details class="env-nonverif"><summary><b>Non vérifié ici (${incertaines.length})</b>` +
-          (nomsIncertains.length ? ` · ${echapper(nomsIncertains.join(', ').toLowerCase())}` : '') +
-          `</summary><div class="env-nonverif-corps">${incertaines.join('')}</div></details>`
-        : '';
+      /* v2.76 : ouvert (décision de Nicolas du 15/12/2026, renverse le repli de
+         la v2.61) — chaque réserve tient en une phrase, ce qui n'emporte plus
+         les lignes hors de l'écran. La réserve sur les mouillages voisins
+         (positions simulées) y figure toujours : le bloc est donc toujours là. */
+      const nonVerifie =
+          `<details class="env-nonverif" open><summary><b>Non vérifié ici (${incertaines.length + 1})</b></summary>` +
+          `<div class="env-nonverif-corps">${incertaines.join('')}` +
+          `<p class="env-nonverif-ligne" id="nonverif-voisins">Mouillages voisins : positions simulées sur ce prototype.</p></div></details>`;
       const environnementIncomplet = !!echec || hab.incertaines.length > 0 || fau.incertaines.length > 0;
       const contexte =
         blocVigilance(points, environnementIncomplet) +
-        '<h2 class="popup-section popup-section--precision">Profondeur et fond</h2>' +
+        `<h2 class="popup-section popup-section--precision" data-etat="${precisions.length ? 'mesure' : 'inconnu'}">Profondeur et fond</h2>` +
         (precisions.length
           ? `<div class="env-precisions">${precisions.join('')}</div>`
           : '<p class="env-ligne-etat">Non vérifié ici : voir sous le bandeau.</p>');
       verifEnCours = false;
-      afficherEnvironnement(verdict + nonVerifie + reglesLocales + contexte, 'cartes');
+      afficherEnvironnement(verdict + nonVerifie +
+        '<p class="env-verifie-titre">Ce que la carte a vérifié</p>' + reglesLocales + contexte, 'cartes');
+      majSigneZone();
       // Cartouche « zone sensible » : l'étude d'incidence ne vaut que pour un
       // site Natura 2000 ; une ZNIEFF seule est dite sensible, sans plus.
       poserCartouche('sensible', natura.length ? "Zone sensible : étude d'incidence"
@@ -5407,6 +5512,11 @@
         : formNavireRequis
           ? `${proches.length} à moins de 100 m, le plus proche à ${Math.round(Math.min(...proches))} m.`
           : 'Aucun à moins de 100 m.';
+      // v2.76 : signe de la ligne ; la mention « positions simulées » du bloc ne
+      // reste qu'avec des voisins (sinon elle est dite dans « Non vérifié ici »).
+      signeVoisins(!aotChargees ? 'inconnu' : formNavireRequis ? 'alerte' : 'ok');
+      const sim = boatBlock.querySelector('.voisins-simule');
+      if (sim) sim.hidden = !formNavireRequis;
     }
 
     function recalculer() {
@@ -5448,6 +5558,7 @@
         toggle.hidden = true;
         detail.hidden = false;
         poserCartouche('collision', "Mouillages voisins : rayon d'évitage à vérifier");   // v2.61
+        signeVoisins('alerte');
         messagePopup('', null);
         vider();
         proximiteComplete = false;
@@ -5476,6 +5587,7 @@
       const sousTitre = `<span class="evitage-sous-titre">Estimation indicative qui ne
         remplace pas une vérification sur place.</span>`;
       bloc.className = n ? 'evitage-resultat chevauche' : 'evitage-resultat libre';
+      signeVoisins(n ? 'ko' : 'ok');
       document.getElementById('voisins-badge').hidden = true;   // v2.40 : le résultat a pris le relais
       msgEl.innerHTML = n
         ? `Le rayon d'évitage de votre navire est estimé à <strong>${rArrondi} m</strong> avec un

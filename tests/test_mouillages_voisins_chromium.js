@@ -41,9 +41,9 @@ async function cas(b, avecFond, nom){
   // v2.61 : quatre sections fixes, toujours dans cet ordre.
   chk(nom+' : ordre Zone autorisée, Environnement, Mouillages voisins, Profondeur et fond',
       i('Zone autorisée')===0 && i('Environnement')===1 && i('Mouillages voisins')===2 && i('Profondeur et fond')===3, ordre.join(' | '));
-  // v2.61 : « Non vérifié ici » est remonté juste sous le bandeau ; replié, sa ligne nomme les sources.
-  chk(nom+' : « Non vérifié ici » juste sous le bandeau, sources nommées', await page.evaluate(()=>{const n=document.querySelector('#env-block .env-nonverif');
-      return !!n && !n.open && n.previousElementSibling && n.previousElementSibling.classList.contains('env-verdict') && /Non vérifié ici \(\d+\) · \S/.test(n.querySelector('summary').textContent);}));
+  // v2.61 : « Non vérifié ici » est remonté juste sous le bandeau ; v2.76 : ouvert, il dit que les voisins sont simulés.
+  chk(nom+' : « Non vérifié ici » ouvert, juste sous le bandeau, voisins simulés cités (v2.76)', await page.evaluate(()=>{const n=document.querySelector('#env-block .env-nonverif');
+      return !!n && n.open && n.previousElementSibling && n.previousElementSibling.classList.contains('env-verdict') && /Non vérifié ici \(\d+\)/.test(n.querySelector('summary').textContent) && /Mouillages voisins : positions simulées/.test(n.textContent);}));
   chk(nom+' : état chiffré « n à moins de 100 m, le plus proche à x m »', /^\d+ à moins de 100 m, le plus proche à \d+ m\.$/.test(await page.evaluate(()=>document.getElementById('voisins-etat').textContent)),
       await page.evaluate(()=>document.getElementById('voisins-etat').textContent));
   chk(nom+' : mention « positions simulées » visible', await page.evaluate(()=>{const m=document.querySelector('#boat-block .voisins-simule');return !!m && m.offsetParent!==null && /positions simulées/.test(m.textContent);}));

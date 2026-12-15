@@ -92,14 +92,14 @@ const PHRASE_APB='Vous êtes dans une zone protégée par arrêté de biotope.';
  s = await etat();
  chk('bandeau rouge, titre commun, phrase de la DDTM', s.verdict === 'non' && s.titre === TITRE
      && s.texte === 'Consultez les zones autorisées par la DDTM, ou les ZMEL et les ports sur la carte.', s.texte);
- chk('lien « Voir les règles locales »', s.lien === 'Voir les règles locales', s.lien);
+ chk('plus de lien « Voir les règles locales » dans le bandeau (v2.76)', s.lien === '', s.lien);
  chk('carte de règle locale ET carte de l\'APB, dans cet ordre', s.carteDDTM && s.carteInterdit
      && s.ordre.indexOf('env-carte') < s.ordre.lastIndexOf('env-carte'), s.ordre);
  await page.screenshot({path:'/tmp/amidomar_interdit_horszone.png'});
- await page.locator('#env-block .env-verdict-lien').click(); await page.waitForTimeout(300);
+ await page.locator('#env-block .env-carte--ddtm .env-toggle-bloc').click(); await page.waitForTimeout(300);
  s = await etat();
- chk('le lien déplie la règle locale (pas l\'APB)', s.detailDDTM && !s.detailVisible && s.lien === 'Masquer les règles locales', s.lien);
- await page.locator('#env-block .env-verdict-lien').click(); await page.waitForTimeout(300);
+ chk('le lien de la ligne « Zone autorisée » déplie la règle locale (pas l\'APB)', s.detailDDTM && !s.detailVisible, JSON.stringify([s.detailDDTM,s.detailVisible]));
+ await page.locator('#env-block .env-carte--ddtm .env-toggle-bloc').click(); await page.waitForTimeout(300);
 
  console.log('--- §21.4c  Barre réduite ---');
  await page.setViewportSize({width:900,height:800}); await page.waitForTimeout(800);   // v2.68 : « Réduire » n'existe plus au-dessus de 1 000 px
