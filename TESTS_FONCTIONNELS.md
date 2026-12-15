@@ -3653,3 +3653,5 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 1. `?vue=existant` : accueil normal « Bienvenue sur la carte… », pas de liste de consignes (`test_accueil_chromium.js`, §30.4).
 2. `?vue=existant`, Côtes-d'Armor hors zone : coordonnées retenues, comme sans le paramètre (`test_regles_locales.js`, §17.3).
 3. `?vue=existant&test=1`, zone autorisée du Var : le bouton « Débuter ma demande » est présent, comme sur la carte normale (`test_preremplissage_dn_chromium.js`, §23.5).
+
+**Vérifié en réel sur la version publiée** — 15 déc. 2026, https://mtes-mct.github.io/carte-mouillage-amidomar/?vue=existant, navigateur intégré de l'app Claude : accueil normal « Bienvenue sur la carte des mouillages individuels d'AMIDOMAR », aucune liste de consignes ; point rejoué en Côtes-d'Armor (`48.80, -3.00`) → bandeau rouge « Nouvelle demande d'autorisation impossible dans cette zone », bloc « À reporter » masqué, message « Coordonnées GPS non proposées… ». Aucune erreur JavaScript. Série complète rejouée avant publication : au vert (`test_interface_chromium.js`, instable connu, 20/22 puis 22/22 en le relançant).
