@@ -3495,16 +3495,17 @@ point de départ est choisi par la recherche (en mer, comme un clic) ; le clic
 
 ## 30. Accueil dans le volet *(v2.64 ; remplace la fenêtre « 4 étapes »)*
 
-*Harnais : `test_accueil_chromium.js` (Playwright). Réseau coupé sauf LIMTM simulé (83). Dernière exécution : 14 déc. 2026, en local servi en HTTP (Chromium) — 22 OK, 0 échec.*
+*Harnais : `test_accueil_chromium.js` (Playwright). Réseau coupé sauf LIMTM simulé (83). Dernière exécution : 15 déc. 2026 (v2.72), en local servi en HTTP (Chromium) — 25 OK, 0 échec.*
 
 > Les tests plus anciens de ce document qui parlent de la « modale d'accueil », du bouton « Commencer » ou des étapes cochées (`et-0`, `et-1`) décrivent les versions antérieures à la v2.64.
 
 ### 30.1 Au chargement
-1. Aucune fenêtre ; le volet est ouvert sur l'accueil, titre « Où puis-je demander un mouillage ? ».
-2. Consigne, encadré ports et ZMEL (mots de l'ancienne étape 2), note pour le titulaire et l'instructeur.
+1. Aucune fenêtre ; le volet est ouvert sur l'accueil, titre « Bienvenue sur la carte des mouillages individuels d'AMIDOMAR » *(v2.72)*.
+2. *(v2.72)* Deux paragraphes : « Nouvelle demande ? », avec l'encadré ports et ZMEL, puis « Poursuite d'occupation ou instruction ? », avec la note sur les rayons d'évitage.
 3. « Effacer le point » masqué, « Réduire » présent ; ni coordonnées, ni section voisins, ni bandeau, ni repère.
 4. Le focus n'est pas pris. Échap ne ferme rien.
-5. Ordinateur : le volet a la hauteur de son texte et laisse le bouton des territoires dégagé.
+5. À 900 px : le volet a la hauteur de son texte et laisse le bouton des territoires dégagé.
+6. *(v2.72)* À 900 px : la liste des territoires s'ouvre au-dessus de l'accueil, tous ses boutons sont cliquables.
 
 ### 30.2 Réduire
 1. La barre réduite porte le titre de l'accueil.

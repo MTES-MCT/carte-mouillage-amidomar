@@ -54,7 +54,7 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  chk('poignée : au moins 24 px de haut', s.poigneeH >= 24, s.poigneeH+' px');
  await page.click('#coords-poignee'); await page.waitForTimeout(300);
  s = await lire();
- chk('accueil réduit : pas de bandeau, la ligne de résumé porte le titre de l\'accueil', s.bas && s.resume && /Où puis-je demander/.test(s.resumeTxt) && s.etat==='false' && s.nom==='Afficher le détail', JSON.stringify(s));
+ chk('accueil réduit : pas de bandeau, la ligne de résumé porte le titre de l\'accueil', s.bas && s.resume && /Bienvenue sur la carte/.test(s.resumeTxt) && s.etat==='false' && s.nom==='Afficher le détail', JSON.stringify(s));
  await page.click('#coords-poignee'); await page.waitForTimeout(300);
  console.log('--- §34.2  Une réponse arrive en position basse ---');
  await aller('43.2678, 6.6228');

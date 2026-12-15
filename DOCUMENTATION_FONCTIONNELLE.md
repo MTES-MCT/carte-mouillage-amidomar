@@ -1,7 +1,7 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.71 (décembre 2026)  
-**Dernière mise à jour:** 14 décembre 2026  
+**Version:** 2.72 (décembre 2026)  
+**Dernière mise à jour:** 15 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
 ---
@@ -62,10 +62,10 @@ Le panneau « Mon mouillage » (supprimé en v1.2), le formulaire intégré au p
 > **v2.64 — l'accueil s'affiche dans le volet** (solution validée par Nicolas le 14/12/2026, quatrième livraison de la refonte, version courte). **Ce bloc fait foi** ; la description de la modale qui suit est conservée pour l'historique.
 >
 > À l'ouverture, **aucune fenêtre** : le volet est ouvert (classe `accueil`, fonction `afficherAccueil`) avec, mot pour mot :
-> - titre « **Où puis-je demander un mouillage ?** » ;
-> - « Cliquez un endroit en mer, ou saisissez un lieu ou des coordonnées GPS dans la recherche : la réponse s'affiche ici. » ;
-> - encadré vert « **Un port ou une zone de mouillages organisés (ZMEL) près de chez vous ?** C'est de loin l'option la moins dommageable pour les fonds marins. Cliquez dessus pour savoir comment faire une demande. » (mots de l'ancienne étape 2) ;
-> - note en italique « Vous avez déjà une autorisation, ou vous instruisez un dossier ? Saisissez les coordonnées du mouillage : la carte vérifie la zone, l'environnement et les mouillages voisins. »
+> - *(textes de la v2.72, qui remplacent ceux de la v2.64)* titre « **Bienvenue sur la carte des mouillages individuels d'AMIDOMAR** », puis « Vérifiez si un emplacement convient à votre navire et à l'environnement. » ;
+> - premier paragraphe, « **Nouvelle demande ?** » : « Cliquez en mer, à l'endroit souhaité. La carte vous indique si une demande y est possible et les précautions à prendre pour protéger les fonds marins. » ;
+> - dans ce même paragraphe, encadré vert « Avez-vous pensé au port ou à la zone de mouillages organisés (ZMEL) ? C'est la solution qui abîme le moins les fonds marins. Cliquez sur l'une de ces zones pour savoir comment demander une place. » ;
+> - second paragraphe, « **Poursuite d'occupation ou instruction ?** » : « Saisissez les coordonnées GPS du mouillage dans la recherche. La carte affiche les règles de la zone, l'environnement et les mouillages voisins. », puis en italique « Les rayons d'évitage sont des estimations : vérifiez toujours sur place. »
 >
 > Comportement :
 > - le premier clic sur la carte (ou une recherche) remplace l'accueil par la réponse ;
@@ -1633,6 +1633,17 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.72 — 15 décembre 2026
+**Nouveau texte d'accueil, en deux paragraphes**
+- Besoin (Nicolas) : que chacun se reconnaisse dès l'ouverture — celui qui cherche un emplacement, le titulaire qui poursuit, l'instructeur.
+- Solution validée par Nicolas le 15/12/2026 : un titre de bienvenue, une phrase qui dit à quoi sert la carte, puis **deux paragraphes ouverts par une question**, « Nouvelle demande ? » (avec l'encadré ports et ZMEL) et « Poursuite d'occupation ou instruction ? ». Textes exacts au §3, étape 0.
+- Choix de rédaction : « si une **demande** y est possible », jamais « si le mouillage est autorisé » (la carte ne décide rien) ; la question de l'encadré n'est pas en gras, pour ne pas ressembler à un troisième titre.
+- Les deux questions sont de vrais sous-titres (`h3`), en Bleu France, séparés par un filet.
+- Entre 701 et 999 px, l'accueil plus long recouvrait la liste des territoires une fois ouverte : elle passe désormais **au-dessus du volet**. Défaut vu aux tests.
+- Sur téléphone, l'accueil atteint son plafond de 60 % de l'écran : la fin du second paragraphe se lit en faisant défiler le volet.
+- La vue `?vue=existant` ne change pas.
+- Tests : TESTS_FONCTIONNELS.md §30.
 
 ### v2.71 — 15 décembre 2026
 **Volet téléphone collé en bas, position haute sur tout l'écran**

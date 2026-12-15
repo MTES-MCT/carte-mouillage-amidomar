@@ -116,6 +116,12 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **15/12/2026** — v2.72, texte d'accueil : Nicolas tient à un **titre de
+  bienvenue** et à **deux paragraphes par profil**, ouverts par une question
+  (« Nouvelle demande ? », « Poursuite d'occupation ou instruction ? »).
+  Pièges : il affine parfois un texte dans un aparté de la discussion —
+  y chercher la dernière version avant d'intégrer ; un accueil plus long
+  change la hauteur du volet, vérifier ce qu'il recouvre à 900 px.
 - **15/12/2026** — v2.71, après essai de Nicolas sur son téléphone : la
   v2.70 avait ajouté la poignée sans changer la forme du volet (flottant,
   bridé à mi-écran). Leçons : sur téléphone, Nicolas attend le

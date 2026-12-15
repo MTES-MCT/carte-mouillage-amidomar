@@ -684,6 +684,10 @@
       /* ---------- Sélecteur de territoires (v2.52) ----------
          Grille de silhouettes, comme cartes.gouv.fr. Contours IGN Admin
          Express (Licence ouverte), simplifiés pour une vignette de 40 px. */
+      /* v2.72 : le volet flottant (z-index 1000), plus haut depuis le nouveau texte
+         d'accueil, recouvrait la liste des territoires : ouverte à la demande,
+         elle passe au-dessus. */
+      @media (min-width:701px) { #territoires-panel { z-index:1001; } }
       .territoires { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
       .territoire-btn { display:flex; flex-direction:column; align-items:center; gap:6px;
                         padding:10px 4px 8px; margin:0; background:#fff; border:1px solid #ddd;
@@ -830,6 +834,9 @@
       #env-block .accueil-titre { margin:0 0 8px; font-size:18px; font-weight:700; color:#000091; line-height:1.25; }
       #env-block .accueil-titre:focus { outline:none; }
       #env-block .accueil-texte { margin:0 0 12px; font-size:14px; line-height:1.5; color:#1e1e1e; }
+      /* v2.72 : deux paragraphes, chacun ouvert par une question et séparé par un filet. */
+      #env-block .accueil-sous-titre { margin:0 0 4px; padding-top:12px; border-top:1px solid #ddd;
+        font-size:15px; font-weight:700; color:#000091; line-height:1.35; }
       #env-block .accueil-encadre { margin:0 0 12px; padding:10px 12px; font-size:13.5px; line-height:1.5; color:#1e1e1e;
                                     background:#dffee6; border-left:3px solid #18753c; border-radius:3px; }
       #env-block .accueil-note { margin:0; font-size:12.5px; line-height:1.5; color:#3a3a3a; font-style:italic; }
@@ -2150,15 +2157,15 @@
 
     /* v2.64 : l'accueil s'affiche dans le volet, plus dans une fenêtre.
        Deux portes d'entrée, une seule carte et un seul index.html :
-       - URL sans paramètre : « Où puis-je demander un mouillage ? », pour
-         l'usager qui cherche un nouvel emplacement ;
+       - URL sans paramètre : « Bienvenue… » (v2.72), deux paragraphes : nouvelle
+         demande, puis poursuite d'occupation ou instruction ;
        - URL ?vue=existant : « Visualiser votre mouillage actuel », pour l'usager
          qui occupe déjà un emplacement et vient vérifier son dispositif.
        Toute autre valeur, ou l'absence de paramètre, retombe sur la vue par
        défaut. Le paramètre reste dans la barre d'adresse : l'URL est
        partageable telle quelle dans un document de démarche. */
     const vueExistant = new URLSearchParams(location.search).get('vue') === 'existant';
-    const ACCUEIL_TITRE = vueExistant ? 'Visualiser votre mouillage actuel' : 'Où puis-je demander un mouillage ?';
+    const ACCUEIL_TITRE = vueExistant ? 'Visualiser votre mouillage actuel' : "Bienvenue sur la carte des mouillages individuels d'AMIDOMAR";
     const ACCUEIL_HTML = vueExistant
       ? `<h2 class="accueil-titre" tabindex="-1">${ACCUEIL_TITRE}</h2>
          <ol class="accueil-liste">
@@ -2172,14 +2179,17 @@
              adapté au site.</li>
          </ol>`
       : `<h2 class="accueil-titre" tabindex="-1">${ACCUEIL_TITRE}</h2>
-         <p class="accueil-texte">Cliquez un endroit en mer, ou saisissez un lieu ou des coordonnées
-           GPS dans la recherche : la réponse s'affiche ici.</p>
-         <p class="accueil-encadre"><strong>Un port ou une zone de mouillages organisés (ZMEL) près de
-           chez vous ?</strong> C'est de loin l'option la moins dommageable pour les fonds marins.
-           Cliquez dessus pour savoir comment faire une demande.</p>
-         <p class="accueil-note">Vous avez déjà une autorisation, ou vous instruisez un dossier ?
-           Saisissez les coordonnées du mouillage : la carte vérifie la zone, l'environnement et
-           les mouillages voisins.</p>`;
+         <p class="accueil-texte">Vérifiez si un emplacement convient à votre navire et à l'environnement.</p>
+         <h3 class="accueil-sous-titre">Nouvelle demande ?</h3>
+         <p class="accueil-texte">Cliquez en mer, à l'endroit souhaité. La carte vous indique si une demande
+           y est possible et les précautions à prendre pour protéger les fonds marins.</p>
+         <p class="accueil-encadre">Avez-vous pensé au port ou à la zone de mouillages organisés (ZMEL) ?
+           C'est la solution qui abîme le moins les fonds marins. Cliquez sur l'une de ces zones pour
+           savoir comment demander une place.</p>
+         <h3 class="accueil-sous-titre">Poursuite d'occupation ou instruction ?</h3>
+         <p class="accueil-texte">Saisissez les coordonnées GPS du mouillage dans la recherche. La carte
+           affiche les règles de la zone, l'environnement et les mouillages voisins.</p>
+         <p class="accueil-note">Les rayons d'évitage sont des estimations : vérifiez toujours sur place.</p>`;
 
     /* ---------- Changement de fond de carte (v2.36) ----------
        setStyle() remplace tout le style : sans précaution, il emporte nos

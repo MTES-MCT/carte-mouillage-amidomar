@@ -12,7 +12,7 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
 const SEL_IN='.cartefacile-ctrl-search__input', SEL_R='.cartefacile-ctrl-search__result';
 let ok=0,ko=0; const chk=(l,c,d)=>{c?ok++:ko++;console.log((c?'OK   ':'ECHEC')+' | '+l+(d?' — '+d:''));};
 const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
-const TITRE='Où puis-je demander un mouillage ?';
+const TITRE="Bienvenue sur la carte des mouillages individuels d'AMIDOMAR";
 
 async function ouvrir(b, vp, query){
   const page=await b.newPage({viewport:vp});
@@ -35,7 +35,9 @@ const etat = page => page.evaluate(()=>{
   const t=e.querySelector('.accueil-titre');
   return { visible:p.classList.contains('visible'), accueil:p.classList.contains('accueil'), reduit:p.classList.contains('reduit'),
            titre: t ? t.textContent : '', titreVisible: vis(t),
-           texte: (e.querySelector('.accueil-texte')||{}).textContent || '', encadre: (e.querySelector('.accueil-encadre')||{}).textContent || '',
+           texte: [...e.querySelectorAll('.accueil-texte')].map(x=>x.textContent.replace(/\s+/g,' ')).join(' | '),
+           sousTitres: [...e.querySelectorAll('h3.accueil-sous-titre')].map(x=>x.textContent).join(' | '),
+           ordre: [...e.querySelectorAll('[class^=accueil-]')].map(x=>x.className.replace('accueil-','')).join(','), encadre: ((e.querySelector('.accueil-encadre')||{}).textContent || '').replace(/\s+/g,' '),
            note: (e.querySelector('.accueil-note')||{}).textContent || '', liste: e.querySelectorAll('.accueil-liste li').length,
            fenetre: !!document.getElementById('guide') || document.getElementById('modale').classList.contains('ouverte'),
            effacer: vis(document.getElementById('coords-fermer')), reduire: vis(document.getElementById('coords-reduire')),
@@ -56,17 +58,21 @@ const aller = async (page, txt) => { await page.fill(SEL_IN,''); await page.clic
   let {page,pe} = await ouvrir(b,{width:1440,height:900});
   let s = await etat(page);
   chk('aucune fenêtre : le volet est ouvert sur l\'accueil', s.visible && s.accueil && !s.fenetre && s.titreVisible, JSON.stringify(s));
-  chk('titre « Où puis-je demander un mouillage ? »', s.titre === TITRE, s.titre);
-  chk('consigne : cliquer en mer ou saisir un lieu / des coordonnées', /Cliquez un endroit en mer/.test(s.texte) && /la réponse s'affiche ici/.test(s.texte), s.texte);
-  chk('encadré ports et ZMEL, mots de l\'ancienne étape 2', /Un port ou une zone de mouillages organisés \(ZMEL\) près de\s+chez vous \?/.test(s.encadre) && /de loin l'option la moins dommageable pour les fonds marins/.test(s.encadre), s.encadre);
-  chk('note pour le titulaire et l\'instructeur', /vous instruisez un dossier/.test(s.note), s.note);
+  chk('titre « Bienvenue… » (v2.72)', s.titre === TITRE, s.titre);
+  chk('v2.72 : deux paragraphes, nouvelle demande puis poursuite ou instruction', s.sousTitres === "Nouvelle demande ? | Poursuite d'occupation ou instruction ?", s.sousTitres);
+  chk('consignes : cliquer en mer, saisir les coordonnées', /Cliquez en mer, à l'endroit souhaité/.test(s.texte) && /si une demande y est possible/.test(s.texte) && /Saisissez les coordonnées GPS/.test(s.texte), s.texte);
+  chk('encadré ports et ZMEL, dans le paragraphe « Nouvelle demande ? »', /Avez-vous pensé au port ou à la zone de mouillages organisés \(ZMEL\) \?/.test(s.encadre) && s.ordre === 'titre,texte,sous-titre,texte,encadre,sous-titre,texte,note', s.ordre);
+  chk('note : les rayons d\'évitage sont des estimations', /rayons d'évitage sont des estimations/.test(s.note), s.note);
   chk('pas de point : « Effacer le point » masqué ; pas de « Réduire » sur grand écran (v2.68, panneau permanent)', !s.effacer && !s.reduire);
   chk('ni coordonnées à copier, ni section voisins, ni bandeau, ni repère', !s.report && !s.voisins && !s.verdict && !s.repere);
   chk('le focus n\'est pas pris au chargement', !/accueil-titre|coords/.test(s.focus), s.focus);
   chk('grand écran (v2.68) : l\'accueil est dans le panneau permanent, à gauche de la carte et du bouton des territoires', await page.evaluate(()=>{const p=document.getElementById('coords-popup').getBoundingClientRect(), t=document.getElementById('btn-territoires').getBoundingClientRect(), m=document.getElementById('map').getBoundingClientRect(); return p.left === 0 && p.right <= m.left + 1 && p.right <= t.left;}), s.hauteur+' px');
   await page.setViewportSize({width:900,height:800}); await page.waitForTimeout(800);
   s = await etat(page);
-  chk('écran moyen (900 px) : volet flottant, « Réduire » présent, accueil à la hauteur de son texte, bouton des territoires dégagé', s.reduire && s.hauteur < 450 && await page.evaluate(()=>{const p=document.getElementById('coords-popup').getBoundingClientRect(), t=document.getElementById('btn-territoires').getBoundingClientRect(); return p.bottom < t.top - 100;}), s.hauteur+' px');
+  chk('écran moyen (900 px) : volet flottant, « Réduire » présent, accueil à la hauteur de son texte, bouton des territoires dégagé', s.reduire && s.hauteur < 600 && await page.evaluate(()=>{const p=document.getElementById('coords-popup').getBoundingClientRect(), t=document.getElementById('btn-territoires').getBoundingClientRect(); return t.right <= p.left || p.bottom <= t.top;}), s.hauteur+' px');
+  await page.click('#btn-territoires'); await page.waitForTimeout(300);
+  chk('v2.72 : écran moyen, la liste des territoires s\'ouvre au-dessus de l\'accueil', await page.evaluate(()=>{const l=[...document.querySelectorAll('.territoire-btn')]; return l.length>0 && l.every(x=>{const r=x.getBoundingClientRect(), d=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2); return x===d || x.contains(d);});}));
+  await page.click('#btn-territoires'); await page.waitForTimeout(300);
   await page.screenshot({path:'/tmp/amidomar_accueil_ordinateur.png'});
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
   chk('Échap sur l\'accueil : rien ne se ferme', (await etat(page)).accueil);
