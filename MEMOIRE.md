@@ -116,6 +116,11 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **15/12/2026** — v2.74 : liseré blanc étendu aux ZMEL et aux zones
+  portuaires (oui de Nicolas). Les cultures marines, reçues en images,
+  ne peuvent pas en avoir. Le même jour, Nicolas décide de **ne pas garder
+  la vue « mouillage existant »** (`?vue=existant`) : le panneau actuel
+  couvre les différents cas. Retrait à proposer puis à faire.
 - **15/12/2026** — v2.73, « Débuter ma demande ». La démarche de première
   demande est encore en test, et sa page demande de ne pas communiquer le
   lien aux usagers. Arbitrage de Nicolas : bouton visible de tous mais

@@ -1334,7 +1334,7 @@
          Licence Ouverte v2.0. */
       { groupe:'Usages de la mer',
         id:'zonesport', label:'Zones portuaires', couleur:'#006700',
-        picto:'polygone', statut:'verifie', opacite:0.15, delai:8000,
+        picto:'polygone', lisere:true, statut:'verifie', opacite:0.15, delai:8000,   // v2.74 : liseré blanc
         geojson:'https://services.data.shom.fr/INSPIRE/wfs?service=WFS&version=2.0.0' +
           '&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326' +
           '&propertyName=objnam,nobjnm,ninfom,geometry' +
@@ -1344,7 +1344,7 @@
 
       { groupe:'Usages de la mer',
         id:'zmel', label:'ZMEL', couleur:'#f9a825',
-        picto:'polygone', hachure:true, statut:'verifie',
+        picto:'polygone', lisere:true, hachure:true, statut:'verifie',   // v2.74 : liseré blanc
         geojson:'data/zmel.geojson', visible:true,
         note:"© Cerema / Géolittoral (sources CACEM et DGAMPA), millésime 2026, licence CC-BY — 701 contours, métropole et Antilles, repris le 04/12/2026. Capacité d'accueil et contact restent approximatifs : pas de champ e-mail dans la source." },
 
@@ -2852,7 +2852,8 @@
                                : { 'fill-color':c.couleurExpr || c.couleur, 'fill-opacity':c.opacite || 0.35 } });
             /* v2.53 : liseré blanc sous le contour (zones AOT) — l'orange seul
                n'atteignait pas le contraste de 3:1 sur la mer sombre (WCAG 1.4.11).
-               v2.67 : liseré opaque et plus large (5 px), contour Bleu France de 2 px. */
+               v2.67 : liseré opaque et plus large (5 px), contour Bleu France de 2 px.
+               v2.74 : même liseré pour les ZMEL et les zones portuaires (contour de 2 px). */
             if (c.lisere)
               map.addLayer({ id:c.id+'-halo', type:'line', source:c.id,
                 layout:{ visibility: c.visible ? 'visible':'none' },

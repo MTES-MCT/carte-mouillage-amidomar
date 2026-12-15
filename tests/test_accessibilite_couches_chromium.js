@@ -59,6 +59,15 @@ const DESSUS = ['aot-cercles-fill','aot-cercles-line','aot-points-c',
     legendeZ: (document.querySelector('#layer-panel svg pattern[id="hach-zones_aot"] line')||{getAttribute(){return ''}}).getAttribute('stroke') }));
   chk('zmel-fill en motif hachure-zmel, image chargée', h.pat === 'hachure-zmel' && h.img, h.pat);
   chk('contour ZMEL plein #f9a825 conservé', h.ligne === '#f9a825');
+  const lis = await page.evaluate(() => ['zmel','zonesport'].map(id => { const ids = map.getStyle().layers.map(l => l.id);
+    return { id, halo: map.getLayer(id+'-halo') ? map.getPaintProperty(id+'-halo','line-color')+' '+map.getPaintProperty(id+'-halo','line-width')+' '+map.getPaintProperty(id+'-halo','line-opacity') : 'absent',
+             sous: ids.indexOf(id+'-halo') + 1 === ids.indexOf(id+'-line'), w: map.getLayer(id+'-line') && map.getPaintProperty(id+'-line','line-width'),
+             vis: map.getLayer(id+'-halo') && map.getLayoutProperty(id+'-halo','visibility') }; }));
+  lis.forEach(l => chk('v2.74 : ' + l.id + ' — liseré blanc opaque de 5 px juste sous un contour de 2 px', l.halo === '#ffffff 5 1' && l.sous && l.w === 2, JSON.stringify(l)));
+  const dec = await page.evaluate(async () => { document.getElementById('tg-zmel').click(); await new Promise(r => setTimeout(r, 300));
+    const a = map.getLayoutProperty('zmel-halo','visibility'); document.getElementById('tg-zmel').click(); await new Promise(r => setTimeout(r, 300));
+    return [a, map.getLayoutProperty('zmel-halo','visibility')]; });
+  chk('v2.74 : case ZMEL décochée → le liseré disparaît avec la couche, puis revient', dec[0] === 'none' && dec[1] === 'visible', dec.join(' / '));
   chk('vignette de légende ZMEL hachurée', h.legende);
   chk('v2.67 : zones AOT hachurées — motif Bleu France, motif gris pour les professionnels, images chargées', /hachure-zones_aot-pro/.test(h.autres) && /"hachure-zones_aot"/.test(h.autres) && /professionnels/.test(h.autres) && h.imgZ, h.autres);
   chk('v2.67 : vignette de légende des zones AOT hachurée en Bleu France', h.legendeZ === '#000091', h.legendeZ);

@@ -3394,6 +3394,8 @@ qui est dessiné en son centre (rien par-dessus). Réécrit pour la v2.52 (37 v�
 
 > **v2.67 (14 déc. 2026)** : les zones de mouillage autorisées ne sont plus en aplat orange. Attendu désormais : `zones_aot-fill` en motif (hachures Bleu France, hachures grises pour les zones réservées aux professionnels, images `hachure-zones_aot` et `hachure-zones_aot-pro` chargées et conservées au changement de fond) ; contour `#000091` de 2 px ; liseré blanc opaque de 5 px ; vignette de légende hachurée en Bleu France. Les lignes ci-dessous qui parlent de contour orange, de liseré de 3,5 px ou de « zones AOT en aplat » décrivent les versions antérieures. Harnais : 19 OK, 0 échec en local. **Vérifié en réel sur la version publiée** le 14 déc. 2026 (navigateur intégré de l'app Claude, Saint-Tropez, zone « La Bouillabaisse ») : hachures Bleu France et liseré blanc lisibles sur le plan et sur la photo aérienne (eau sombre), images conservées après changement de fond, aucune erreur JavaScript ; non regardé : sable clair, zone réservée aux professionnels.
 
+> **v2.74 (15 déc. 2026)** : les ZMEL et les zones portuaires reçoivent le même liseré. Attendu : `zmel-halo` et `zonesport-halo` blancs, opaques, 5 px, placés juste sous leur contour, lui-même de 2 px ; case ZMEL décochée → le liseré disparaît avec la couche. Les cultures marines (images) ne sont pas concernées. À vérifier à l'œil en réel sur la photo.
+
 *Harnais : `test_accessibilite_couches_chromium.js` (Playwright, 1440 × 900). Voir DOCUMENTATION_FONCTIONNELLE.md §5.0.*
 
 ### 25.1 Ordre de dessin

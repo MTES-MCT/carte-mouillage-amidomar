@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.73 (décembre 2026)  
+**Version:** 2.74 (décembre 2026)  
 **Dernière mise à jour:** 15 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -965,6 +965,7 @@ Audit d'accessibilité demandé par Nicolas le 27/11/2026, confié à un agent i
 | Cercle du plaisancier | Trait rouge (chevauche) ou vert (libre), 2,5 px | Même couleur, **liseré blanc** de 5 px dessous (`mon-cercle-halo`) ; trait **en tirets** quand il chevauche (propriété `conflit`, `line-dasharray` piloté par l'objet) | Rouge et vert confondus par les daltoniens, surtout sous Natura 2000 (WCAG 1.4.1, 1.4.11) |
 | Zones de mouillage autorisées | Contour orange `#b34000`, 2,7:1 sur la mer sombre | Même contour, **liseré blanc** de 3,5 px dessous (`zones_aot-halo`, drapeau `lisere`) | Seuil de 3:1 non atteint (WCAG 1.4.11) |
 | Zones de mouillage autorisées *(v2.67)* | Aplat orange à 35 %, contour orange, liseré blanc de 3,5 px à 80 % | **Hachures Bleu France `#000091`** sur fond blanc translucide (55 %), contour Bleu France de 2 px, **liseré blanc opaque de 5 px** ; hachures et contour gris `#6a6a6a` pour les zones réservées aux professionnels | L'orange est la couleur de « l'attention » alors que ces zones sont celles où la demande est possible ; la forme (hachures) distingue la couche sans dépendre de la teinte |
+| ZMEL et zones portuaires *(v2.74)* | Contour seul, 1,5 px (jaune `#f9a825`, vert `#006700`) | Même contour à 2 px, **liseré blanc opaque de 5 px** dessous (`zmel-halo`, `zonesport-halo`, drapeau `lisere`) | Même défaut que l'ancien orange des zones autorisées sur la mer sombre de la photo |
 | ZMEL | Aplat orange à 35 % | **Hachures** orange en diagonale (`fill-pattern`, motif 8 × 8 dessiné en canevas, drapeau `hachure`) ; contour plein inchangé ; vignette de légende hachurée elle aussi | Se confondaient avec les AMP pour tous, avec Natura 2000 et les APB pour les daltoniens (WCAG 1.4.1) |
 
 **Ce qui ne peut pas être changé** : les zonages en tuiles (Natura 2000, APB, ZNIEFF, AMP, PNM, habitats, cultures) arrivent déjà colorés par le serveur ; seule leur opacité est réglable côté carte. **Écarté par l'agent** : des tirets sur les 248 cercles d'évitage (illisible), un motif sur les zones AOT (concurrence avec les ZMEL). **Non retenu à ce stade** (évolutions possibles) : opacité des tuiles de 0,7 à 0,55, trait des cercles d'évitage plus clair, vignettes de légende des ports, du maërl et de la posidonie.
@@ -1633,6 +1634,13 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.74 — 15 décembre 2026
+**Liseré blanc sous le contour des ZMEL et des zones portuaires**
+- Besoin : sur la photo aérienne, le contour jaune des ZMEL et le contour vert foncé des zones portuaires restaient peu lisibles sur la mer sombre, comme l'ancien orange des zones autorisées (traité en v2.67).
+- Solution validée par Nicolas le 15/12/2026 : même recette — liseré blanc opaque de 5 px sous le contour, porté à 2 px (drapeau `lisere`, déjà existant). Couleurs, hachures des ZMEL et aplat des ports inchangés. Le liseré suit la case de la couche.
+- **Non traité : les cultures marines.** Cette couche arrive en images depuis les serveurs des DDTM ; la carte ne peut pas lui ajouter de liseré. Il faudrait changer de mode d'affichage : autre sujet, non ouvert.
+- Tests : TESTS_FONCTIONNELS.md §25 ; trois contrôles ajoutés à `test_accessibilite_couches_chromium.js`.
 
 ### v2.73 — 15 décembre 2026
 **Bouton « Débuter ma demande » branché sur la démarche de première demande (en test)**
