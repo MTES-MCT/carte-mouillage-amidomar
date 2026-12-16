@@ -62,7 +62,7 @@ async function ouvrir(b, cas){
 
 async function cliquer(page){
   await page.fill(SEL_IN,''); await page.click(SEL_IN); await page.type(SEL_IN,'43.2678, 6.6228',{delay:10});
-  await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000);
+  await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); await page.evaluate(()=>{const b=document.querySelector('.env-autres-toggle[aria-expanded="false"]');if(b)b.click();}); /* v2.78 : sous un bandeau rouge, le reste est replié */
   return page.evaluate(()=>{
     const env=document.getElementById('env-block');
     const vig = env.querySelector('.env-vigilance');

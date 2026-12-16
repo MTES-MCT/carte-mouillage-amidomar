@@ -19,7 +19,7 @@ const SEL_IN='.cartefacile-ctrl-search__input', SEL_R='.cartefacile-ctrl-search_
 let ok=0,ko=0; const chk=(l,c,d)=>{c?ok++:ko++;console.log((c?'OK   ':'ECHEC')+' | '+l+(c||!d?'':' — '+d));};
 const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
 const TITRE="Nouvelle demande d'autorisation impossible dans cette zone";
-const PHRASE_APB='Vous êtes dans une zone protégée par arrêté de biotope.';
+const PHRASE_APB='Zone protégée par arrêté de biotope.';   // v2.78
 
 (async()=>{
  await new Promise(r=>srv.listen(8747,r));
@@ -91,7 +91,7 @@ const PHRASE_APB='Vous êtes dans une zone protégée par arrêté de biotope.';
  await aller('43.045, 6.155');
  s = await etat();
  chk('bandeau rouge, titre commun, phrase de la DDTM', s.verdict === 'non' && s.titre === TITRE
-     && s.texte === 'Consultez les zones autorisées par la DDTM, ou les ZMEL et les ports sur la carte.', s.texte);
+     && s.texte === 'La DDTM n’en délivre que dans ses zones autorisées.', s.texte);
  chk('plus de lien « Voir les règles locales » dans le bandeau (v2.76)', s.lien === '', s.lien);
  chk('carte de règle locale ET carte de l\'APB, dans cet ordre', s.carteDDTM && s.carteInterdit
      && s.ordre.indexOf('env-carte') < s.ordre.lastIndexOf('env-carte'), s.ordre);

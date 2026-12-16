@@ -116,6 +116,24 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **16/12/2026** — v2.78 : bandeaux de réponse réécrits. **Principe de
+  lecture fixé par Nicolas** : l'usager lit d'abord le bloc de couleur, qui
+  est la réponse. En rouge, tout le reste est facultatif sauf les zones
+  autorisées ; en vert, il doit repérer zone sensible et mouillages
+  voisins ; partout, le moins de redites possible. **Décisions du jour** :
+  (1) les titres des bandeaux ne changent pas (« Demande d'autorisation
+  possible / impossible dans cette zone ») — on demande une autorisation,
+  pas un mouillage, et « ancrage » est réservé à ce qui tient au fond ;
+  (2) les coordonnées GPS sont redonnées hors zone, **pour la poursuite
+  d'occupation** : la retenue de la v2.33 est renversée, la règle locale
+  ne ferme plus que la nouvelle demande (à dire aux DDTM 22 et 56) ;
+  (3) « Environnement » s'appelle « Zone sensible ». Méthode qui a marché :
+  avis d'experts simulés en plusieurs passes, puis démonstration sur la
+  carte en ligne corrigée par Nicolas, cinq fois de suite, avant d'écrire
+  une ligne de code. Il corrige la **structure** avant les mots (« c'est
+  mal structuré » : il voulait deux paragraphes titrés, pas une phrase).
+  Non validé, à ne pas faire sans lui : remplacer « corps-morts » par
+  « ancrages » dans la réponse ZMEL.
 - **15/12/2026** — v2.77 : panneau flottant collé au bas de l'écran entre
   701 et 999 px. Nicolas a vu sur une capture la bande de carte de 40 px
   laissée sous le panneau (reste de la bande des sources, repliée en

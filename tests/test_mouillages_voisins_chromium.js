@@ -32,15 +32,15 @@ async function cas(b, avecFond, nom){
   await page.waitForTimeout(2500);
   await page.evaluate(()=>{const g=document.getElementById('guide-fermer');if(g)g.click();});
   await page.fill(SEL_IN,''); await page.click(SEL_IN); await page.type(SEL_IN,'43.2678, 6.6228',{delay:10});
-  await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000);
+  await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); await page.evaluate(()=>{const b=document.querySelector('.env-autres-toggle[aria-expanded="false"]');if(b)b.click();}); /* v2.78 : sous un bandeau rouge, le reste est replié */
   const ordre = await page.evaluate(()=>[...document.getElementById('coords-contenu').querySelectorAll('h2.popup-section')]
       .filter(h=>h.offsetParent!==null).map(h=>h.textContent.trim()));
   console.log('   ordre :', ordre.join(' → '));
   const i=t=>ordre.findIndex(x=>x.startsWith(t));
   chk(nom+' : « Mouillages voisins » visible', i('Mouillages voisins')>=0);
   // v2.61 : quatre sections fixes, toujours dans cet ordre.
-  chk(nom+' : ordre Zone autorisée, Environnement, Mouillages voisins, Profondeur et fond',
-      i('Zone autorisée')===0 && i('Environnement')===1 && i('Mouillages voisins')===2 && i('Profondeur et fond')===3, ordre.join(' | '));
+  chk(nom+' : ordre Zones autorisées, Zone sensible, Mouillages voisins, Profondeur et fond (v2.78)',
+      i('Zones autorisées')===0 && i('Zone sensible')===1 && i('Mouillages voisins')===2 && i('Profondeur et fond')===3, ordre.join(' | '));
   // v2.61 : « Non vérifié ici » est remonté juste sous le bandeau ; v2.76 : ouvert, il dit que les voisins sont simulés.
   chk(nom+' : « Non vérifié ici » ouvert, juste sous le bandeau, voisins simulés cités (v2.76)', await page.evaluate(()=>{const n=document.querySelector('#env-block .env-nonverif');
       return !!n && n.open && n.previousElementSibling && n.previousElementSibling.classList.contains('env-verdict') && /Non vérifié ici \(\d+\)/.test(n.querySelector('summary').textContent) && /Mouillages voisins : positions simulées/.test(n.textContent);}));
@@ -81,7 +81,7 @@ async function sansVoisin(b){
   await page.waitForTimeout(2500);
   await page.evaluate(()=>{const g=document.getElementById('guide-fermer');if(g)g.click();});
   await page.fill(SEL_IN,''); await page.click(SEL_IN); await page.type(SEL_IN,'43.20, 6.70',{delay:10});
-  await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000);
+  await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); await page.evaluate(()=>{const b=document.querySelector('.env-autres-toggle[aria-expanded="false"]');if(b)b.click();}); /* v2.78 : sous un bandeau rouge, le reste est replié */
   const e=await page.evaluate(()=>({
     visible: document.getElementById('boat-block').offsetParent!==null,
     etat: document.getElementById('voisins-etat').textContent,
@@ -94,8 +94,8 @@ async function sansVoisin(b){
   chk('sans voisin : section « Mouillages voisins » affichée', e.visible);
   chk('sans voisin : « Aucun à moins de 100 m. »', e.etat==='Aucun à moins de 100 m.', e.etat);
   chk('sans voisin : pas de formulaire, pas de badge, pas de cartouche', !e.form && e.badge && !e.cart, JSON.stringify(e));
-  chk('sans voisin : « Environnement » dit son état quand rien n\'est repéré', /Aucune zone sensible/.test(e.env), e.env);
-  chk('sans voisin : les quatre sections sont là', ['Zone autorisée','Environnement','Mouillages voisins','Profondeur et fond'].every((t,k)=>(e.titres[k]||'').startsWith(t)), e.titres.join(' | '));
+  chk('sans voisin : « Zone sensible » dit son état quand rien n\'est repéré', /Aucune zone sensible/.test(e.env), e.env);
+  chk('sans voisin : les quatre sections sont là', ['Zones autorisées','Zone sensible','Mouillages voisins','Profondeur et fond'].every((t,k)=>(e.titres[k]||'').startsWith(t)), e.titres.join(' | '));
   chk('sans voisin : aucune pageerror', pe.length===0, pe.slice(0,2).join(' / '));
   await page.close();
 }
@@ -117,7 +117,7 @@ async function chargementTardif(b){
   await page.waitForTimeout(2500);
   await page.evaluate(()=>{const g=document.getElementById('guide-fermer');if(g)g.click();});
   await page.fill(SEL_IN,''); await page.click(SEL_IN); await page.type(SEL_IN,'43.2678, 6.6228',{delay:10});
-  await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000);
+  await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); await page.evaluate(()=>{const b=document.querySelector('.env-autres-toggle[aria-expanded="false"]');if(b)b.click();}); /* v2.78 : sous un bandeau rouge, le reste est replié */
   const etat=()=>page.evaluate(()=>({t:document.getElementById('voisins-etat').textContent,
     form:document.getElementById('proximite-block').offsetParent!==null,
     cart:(document.querySelector('#env-block .env-verdict-cartouche--collision')||{}).textContent||null}));

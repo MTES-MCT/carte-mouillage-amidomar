@@ -1558,6 +1558,15 @@ zones réservées aux professionnels.
 > Son entrée `SECOURS` est **volontairement vide**, et il n'y a
 > **volontairement aucun secours** pour les flux conchylicoles : mieux vaut dire
 > « vérification impossible » que servir une donnée périmée sur une interdiction.
+>
+> **v2.78 (16/12/2026)** — millésime 2026-12-16. `message_titre` et
+> `message_titre_zone` sont désormais la phrase courte affichée sous la ligne
+> « Zones autorisées par la DDTM du … » (22 : « Aucune zone ouverte aux
+> nouvelles demandes dans ce département » ; 56 et 83 : « Une nouvelle demande
+> n'est possible que dans une zone autorisée » / « Cet emplacement est dans une
+> zone autorisée »). `coordonnees_hors_zone: false` ne retient plus les
+> coordonnées : il ferme la nouvelle demande (bouton « Débuter ma demande »).
+> `message_hors_zone` reste dans le fichier mais **n'est plus affiché**.
 
 Jeux `SECOURS` embarqués dans le code : 3 vraies ZMEL (Étel, anse du Croûton à
 Antibes, baie de L'Île-Rousse), qui permettent à la carte de fonctionner si

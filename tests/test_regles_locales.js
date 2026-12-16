@@ -104,7 +104,7 @@ const giens = { lng: 6.155, lat: 43.045 };   // en mer, côté est de la presqu'
 const hg = T.blocReglesLocales(dep83, msgs, zones, giens);
 t('fiche 83 : deux secteurs déclarés, plages de cartes 1-30 et 31-99', (f83.secteurs || []).length === 2
   && f83.secteurs[0].cartes[0] === 1 && f83.secteurs[1].cartes[0] === 31);
-t('fiche 83 : le titre est le nouveau message (« délivre … uniquement dans les zones autorisées »)', /délivre de nouvelles AOT de mouillage individuel uniquement/.test(f83.message_titre));
+t('fiche 83 : titre de la ligne « Une nouvelle demande n\'est possible que dans une zone autorisée » (v2.78)', f83.message_titre === "Une nouvelle demande n'est possible que dans une zone autorisée" && f83.message_titre_zone === 'Cet emplacement est dans une zone autorisée');
 t('fiche 83 : le paragraphe « Zones connues à ce jour » a disparu (doublon)', !f83.message_detail.some(p => /Zones connues/.test(p)) && !f83.message_detail_zone.some(p => /autres zones connues/.test(p)));
 const secteurs = (hg.match(/class="env-secteur"/g) || []).length;
 t('deux <details class="env-secteur">, aucun ouvert par défaut', secteurs === 2 && !/<details[^>]*\bopen/.test(hg), String(secteurs));
@@ -163,20 +163,28 @@ t('83 : la liste du Var ne contient aucune zone du Morbihan', (h => nLiens(h) ==
 console.log('--- §21.1  bandeauVerdict (v2.40) ---');
 const V = (d, m, z, p) => T.bandeauVerdict(d, m, z, p);
 const classeV = h => (/env-verdict--(\w+)/.exec(h) || [])[1];
-t('83 dans une zone « tous » → vert « Demande d\'autorisation possible… », sous réserve de places',
-  (h => classeV(h) === 'ok' && h.includes("Demande d'autorisation possible dans cette zone") && h.includes('Sous réserve de places disponibles'))(V(dep83, msgs, zones, dedans)));
-t('83 hors zone → rouge, titre commun, « Consultez les zones autorisées par la DDTM… » (v2.48)',
+t('83 dans une zone « tous » → vert « Demande d\'autorisation possible… », sous réserve de validation de la DDTM (v2.78)',
+  (h => classeV(h) === 'ok' && h.includes("Demande d'autorisation possible dans cette zone") && h.includes('Sous réserve de validation de la DDTM.') && !h.includes('Sous réserve de places')
+    && h.includes('Avant votre demande, vérifiez :') && h.includes('Pour effectuer votre demande :') && !h.includes('data-saut="sensible"'))(V(dep83, msgs, zones, dedans)));
+t('83 hors zone → rouge, titre commun, « La DDTM n’en délivre que dans ses zones autorisées. », zones les plus proches (v2.78)',
   (h => classeV(h) === 'non' && h.includes("Nouvelle demande d'autorisation impossible dans cette zone")
-    && h.includes('Consultez les zones autorisées par la DDTM, ou les ZMEL et les ports sur la carte.'))(V(dep83, msgs, zones, dehors)));
-t('83 dans une zone « professionnels » → gris, titre commun, « Cette zone est réservée aux professionnels. » (v2.48)',
+    && h.includes('La DDTM n’en délivre que dans ses zones autorisées.') && h.includes('Pour une nouvelle demande, consultez :')
+    && h.includes('Zones autorisées les plus proches') && h.includes('ZMEL et ports sur la carte') && !h.includes('Vous avez déjà une autorisation ici'))(V(dep83, msgs, zones, dehors)));
+t('83 dans une zone « professionnels » → gris, titre commun, « Zone réservée aux professionnels. », sans paragraphe du titulaire (v2.78)',
   (h => classeV(h) === 'pro' && h.includes("Nouvelle demande d'autorisation impossible dans cette zone")
-    && h.includes('Cette zone est réservée aux professionnels.'))(V(dep83, msgs, [zPro], dedans)));
+    && h.includes('Zone réservée aux professionnels.') && !h.includes('Vous avez déjà une autorisation ici'))(V(dep83, msgs, [zPro], dedans)));
 t('22 (aucune zone) → rouge, titre commun, liste d\'attente de la DDTM (v2.48)',
   (h => classeV(h) === 'non' && h.includes("Nouvelle demande d'autorisation impossible dans cette zone")
-    && h.includes("Inscrivez-vous sur la liste d'attente de la DDTM ou consultez les ZMEL et les ports sur la carte."))(V(dep22, msgs, zones, dehors)));
-t('plus aucun ancien titre « Pas de nouvelle autorisation » ni « Zone réservée aux professionnels » (v2.48)',
+    && h.includes('La DDTM ne délivre plus de nouvelle autorisation dans ce département.') && h.includes('Liste d’attente de la DDTM'))(V(dep22, msgs, zones, dehors)));
+t('plus aucun ancien titre « Pas de nouvelle autorisation » (v2.48) ; titre commun partout',
   [V(dep22, msgs, zones, dehors), V(dep83, msgs, zones, dehors), V(dep83, msgs, [zPro], dedans)]
-    .every(h => !h.includes('Pas de nouvelle autorisation') && !h.includes('Zone réservée aux professionnels')));
+    .every(h => !h.includes('Pas de nouvelle autorisation') && h.includes("Nouvelle demande d'autorisation impossible dans cette zone")));
+t('paragraphe du titulaire (« Poursuite d’occupation ») seulement quand les coordonnées sont affichées (v2.78)',
+  T.bandeauVerdict(dep83, msgs, zones, dehors, null, { poursuite: true }).includes('Vous avez déjà une autorisation ici ?')
+  && T.bandeauVerdict(dep22, msgs, zones, dehors, null, { poursuite: true }).includes('data-saut="poursuite"')
+  && !T.bandeauVerdict(dep83, msgs, [zPro], dedans, null, { poursuite: true }).includes('Vous avez déjà une autorisation ici ?'));
+t('vert avec une zone sensible → lien « Zone sensible » en tête (v2.78)',
+  /vérifiez :<br><button[^>]*data-saut="sensible"/.test(T.bandeauVerdict(dep83, msgs, zones, dedans, null, { sensible: true, poursuite: true })));
 t('29 (pas de fiche) → neutre « Règles locales non renseignées ici »',
   (h => classeV(h) === 'neutre' && h.includes('Règles locales non renseignées ici'))(V(dep29, msgs, zones, dehors)));
 t('deux départements → neutre', classeV(V(dep2, msgs, zones, dehors)) === 'neutre');
@@ -196,7 +204,7 @@ console.log('--- §21.4  Interdiction au point (APB, cultures marines) — v2.48
 const I = { phrase: 'Vous êtes dans une zone protégée par arrêté de biotope.' };
 const VI = (d, m, z, p) => T.bandeauVerdict(d, m, z, p, I);
 t('règle locale qui interdit (22) → elle prime : phrase DDTM, aucun lien dans le bandeau (v2.76)',
-  (h => classeV(h) === 'non' && h.includes('liste d\'attente de la DDTM') && !h.includes(I.phrase)
+  (h => classeV(h) === 'non' && h.includes('La DDTM ne délivre plus de nouvelle autorisation') && !h.includes(I.phrase)
     && !h.includes('Voir les règles locales') && !h.includes('Voir le détail de la zone'))(VI(dep22, msgs, zones, dehors)));
 t('zone professionnelle (83) → elle prime aussi, gris', classeV(VI(dep83, msgs, [zPro], dedans)) === 'pro');
 t('83 dans une zone « tous » + APB → rouge, phrase de l\'interdiction, lien « Voir le détail de la zone »',

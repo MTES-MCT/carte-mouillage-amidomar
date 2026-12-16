@@ -1,12 +1,12 @@
 {
   "_lisez_moi": "Messages affichés sur la carte selon la DDTM dont relève l'emplacement cliqué. Fichier provisoire : il sera régénéré depuis la table DDTM de Grist quand l'interface instructeur existera, d'où les noms de champs ci-dessous, alignés sur ceux prévus pour cette table. TOUS LES CHAMPS SONT DU TEXTE BRUT, jamais du HTML : la carte échappe les valeurs et construit elle-même la mise en forme. N'y mettre aucune balise. Champ coordonnees_hors_zone (v2.33) : false = la DDTM ne délivre pas d'AOT en dehors des zones de data/zones-aot.geojson ouvertes à tous, la carte n'affiche alors les coordonnées GPS que dans ces zones (jamais dans une zone réservée uniquement aux professionnels) ; absent ou true = coordonnées affichées partout. Ce masquage n'est actif que si brouillon est à false : tant que la liste des zones est en cours de constitution, la carte dit la règle mais ne retient pas les coordonnées. Il ne s'applique pas à l'entrée ?vue=existant (titulaire d'une AOT en cours).",
-  "millesime": "2026-11-19",
+  "millesime": "2026-12-16",
   "ddtm": [
     {
       "ddtm": "22",
       "nom_departement": "Côtes-d'Armor",
       "brouillon": false,
-      "message_titre": "La DDTM des Côtes-d'Armor ne délivre plus de nouvelles AOT de mouillage individuel",
+      "message_titre": "Aucune zone ouverte aux nouvelles demandes dans ce département",
       "message_consequence": "",
       "libelle_bouton": "Voir la liste d'attente",
       "message_detail": [
@@ -22,7 +22,7 @@
       "ddtm": "56",
       "nom_departement": "Morbihan",
       "brouillon": false,
-      "message_titre": "La DDTM du Morbihan délivre de nouvelles AOT de mouillage individuel uniquement dans certaines zones autorisées",
+      "message_titre": "Une nouvelle demande n'est possible que dans une zone autorisée",
       "message_consequence": "",
       "libelle_bouton": "Voir les zones",
       "message_detail": [
@@ -33,7 +33,7 @@
       "libelle_lien": "",
       "_note_zones": "Comme pour le Var, les zones vivent dans data/zones-aot.geojson (propriété ddtm = 56), pas ici. Pas de champ secteurs : les zones sont listées par commune. Textes rédigés par Claude sur le modèle du 83 (13 nov. 2026), à faire relire par la DDTM 56. 20 nov. 2026 (v2.50) : mention « mouillage avant-arrière » retirée du détail en zone, elle ne concernait que Port Jean et Port Fouquet (Le Palais), zones retirées.",
       "libelle_toutes_zones": "Toutes les zones du Morbihan",
-      "message_titre_zone": "La DDTM du Morbihan délivre de nouvelles AOT de mouillage individuel dans cette zone",
+      "message_titre_zone": "Cet emplacement est dans une zone autorisée",
       "message_complement_zone": "",
       "message_detail_zone": [
         "La capacité indiquée est le nombre d'emplacements de la zone, pas le nombre de places encore libres. Certaines zones ont aussi leurs propres conditions (longueur maximale des navires) : rapprochez-vous de la DDTM du Morbihan pour connaître la disponibilité réelle et les conditions de la zone."
@@ -47,7 +47,7 @@
       "ddtm": "83",
       "nom_departement": "Var",
       "brouillon": true,
-      "message_titre": "La DDTM du Var délivre de nouvelles AOT de mouillage individuel uniquement dans certaines zones autorisées",
+      "message_titre": "Une nouvelle demande n'est possible que dans une zone autorisée",
       "message_consequence": "",
       "libelle_bouton": "Voir les zones",
       "message_detail": [
@@ -77,7 +77,7 @@
         }
       ],
       "_note_secteurs": "v2.37 : la liste des zones est rangée par secteur. Le secteur d'une zone se lit dans le numéro de carte DDTM de son champ source (« carte n°6 ») : cartes 1 à 26 pour l'ouest (27 à 30 non transmises, rangées à l'ouest par défaut — à confirmer avec la DDTM), 31 à 52 pour l'est. Une zone sans numéro de carte, ou hors de ces plages, apparaît sous « Autres zones ». Sans champ secteurs, les communes sont listées directement.",
-      "message_titre_zone": "La DDTM du Var délivre de nouvelles AOT de mouillage individuel dans cette zone",
+      "message_titre_zone": "Cet emplacement est dans une zone autorisée",
       "message_complement_zone": "",
       "message_detail_zone": [
         "La capacité indiquée est le nombre d'emplacements de la zone, pas le nombre de places encore libres : rapprochez-vous de la DDTM du Var pour connaître la disponibilité réelle."

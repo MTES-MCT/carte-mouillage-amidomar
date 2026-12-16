@@ -29,11 +29,11 @@ let ok=0,ko=0; const chk=(l,c,d)=>{c?ok++:ko++;console.log((c?'OK   ':'ECHEC')+'
  await page.waitForTimeout(2500);
  await page.evaluate(()=>{const g=document.getElementById('guide-fermer');if(g)g.click();});
  await page.fill(SEL_IN,''); await page.click(SEL_IN); await page.type(SEL_IN, '43.045, 6.155', {delay:10});
- await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000);
+ await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); await page.evaluate(()=>{const b=document.querySelector('.env-autres-toggle[aria-expanded="false"]');if(b)b.click();}); /* v2.78 : sous un bandeau rouge, le reste est replié */
 
  const carte = page.locator('#env-block .env-carte--ddtm').first();
  chk('carte orange du Var présente', await carte.count() === 1);
- chk('nouveau titre affiché', /délivre de nouvelles AOT de mouillage individuel uniquement/.test(await carte.innerText()));
+ chk('hors zone : la carte commence par « Les plus proches de votre emplacement », sans répéter la règle (v2.78)', /^Les plus proches de votre emplacement/.test((await carte.innerText()).trim()) && !/n'est possible que dans une zone/.test(await carte.innerText()));
  await carte.locator('.env-toggle-bloc').click();
  await page.waitForTimeout(300);
  const st = await page.evaluate(()=>{

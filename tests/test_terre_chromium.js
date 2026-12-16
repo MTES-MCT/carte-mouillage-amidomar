@@ -40,7 +40,7 @@ let numdep = '83';
  await page.waitForTimeout(2500);
  await page.evaluate(()=>{const g=document.getElementById('guide-fermer');if(g)g.click();});
  const aller = async (txt) => { await page.fill(SEL_IN,''); await page.click(SEL_IN); await page.type(SEL_IN, txt, {delay:10});
-   await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); };
+   await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); await page.evaluate(()=>{const b=document.querySelector('.env-autres-toggle[aria-expanded="false"]');if(b)b.click();}); /* v2.78 : sous un bandeau rouge, le reste est replié */ };
  const etat = () => page.evaluate(()=>{
    const vis = el => !!el && el.offsetParent !== null && el.getBoundingClientRect().height > 0;
    const src = map.getSource('mon-cercle');
@@ -85,7 +85,7 @@ let numdep = '83';
  await restaurer();
  await aller('47.50, -3.05');
  s = await etat();
- chk('départ : phrase « Coordonnées GPS non proposées… »', s.masque && /hors des zones autorisées par la DDTM/.test(s.masqueTexte), s.masqueTexte);
+ chk('départ : plus de phrase « Coordonnées GPS non proposées… » (v2.78 : les coordonnées sont données)', !s.masque && s.masqueTexte==='', s.masqueTexte);
  await clicATerre();
  s = await etat();
  chk('à terre : message « vous êtes à terre »', s.hint === A_TERRE, s.hint);

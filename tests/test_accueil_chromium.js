@@ -48,7 +48,7 @@ const etat = page => page.evaluate(()=>{
            hauteur: Math.round(p.getBoundingClientRect().height) };
 });
 const aller = async (page, txt) => { await page.fill(SEL_IN,''); await page.click(SEL_IN); await page.type(SEL_IN, txt, {delay:10});
-  await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); };
+  await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); await page.evaluate(()=>{const b=document.querySelector('.env-autres-toggle[aria-expanded="false"]');if(b)b.click();}); /* v2.78 : sous un bandeau rouge, le reste est replié */ };
 
 (async()=>{
   await new Promise(r=>srv.listen(8760,r));

@@ -61,7 +61,7 @@ async function ouvrir(b, o) {
 }
 async function aller(page, txt) {
   await page.fill(SEL_IN,''); await page.click(SEL_IN); await page.type(SEL_IN, txt, {delay:10});
-  await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000);
+  await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); await page.evaluate(()=>{const b=document.querySelector('.env-autres-toggle[aria-expanded="false"]');if(b)b.click();}); /* v2.78 : sous un bandeau rouge, le reste est replié */
 }
 // Clique le bouton (l'onglet DN ouvert est coupé par page.route) et renvoie l'adresse construite.
 async function lien(page) {
@@ -101,7 +101,7 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   // v2.61 : site Natura 2000 au point, cartouche « zone sensible » dans le bandeau, titre inchangé.
   const cs = await page.evaluate(()=>{const c=document.querySelector('#env-block .env-verdict .env-verdict-cartouche--sensible');
     return {t:c?c.textContent:null, titre:(document.querySelector('#env-block .env-verdict-titre')||{}).textContent};});
-  chk('cartouche « Zone sensible : étude d\'incidence » dans le bandeau (v2.61)', cs.t==="Zone sensible : étude d'incidence", JSON.stringify(cs));
+  chk('plus de cartouche « Zone sensible » (v2.78) : le lien « Zone sensible » du bandeau le remplace', cs.t===null && await page.evaluate(()=>{const x=document.querySelector('#env-block .env-verdict-saut[data-saut="sensible"]'); return !!x && !x.hidden;}), JSON.stringify(cs));
   chk('nouvel onglet (target=_blank, noopener)', l.target==='_blank' && /noopener/.test(l.rel));
   let q = params(l.href); console.log('   lien :', decodeURIComponent(l.href));
   chk('adresse /commencer/<démarche>', l.href.startsWith('https://demarche.numerique.gouv.fr/commencer/demarche-test?'), q.chemin);
@@ -114,9 +114,9 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   const vigN = await page.evaluate(()=>{
     const li=[...document.querySelectorAll('#env-block .env-vig-item')].find(x=>/Site Natura 2000/.test(x.querySelector('.env-vig-nom').textContent));
     const bloc=document.querySelector('#env-block .env-vigilance .env-detail-bloc');
-    return { etiquette: li ? li.querySelector('.env-vig-etiquette').textContent.trim() : null, detail: bloc ? bloc.textContent : '' };
+    return { etiquette: li ? (li.querySelector('.env-vig-etiquette') ? 'étiquette' : 'aucune') : null, titre: document.querySelector('#env-block h2.popup-section--vigilance').firstChild.textContent.trim(), detail: bloc ? bloc.textContent : '' };
   });
-  chk('point de vigilance Natura 2000 : étiquette « Zone sensible » (v2.55)', vigN.etiquette==='Zone sensible', vigN.etiquette);
+  chk('site Natura 2000 sous la ligne « Zone sensible », sans étiquette répétée (v2.78)', vigN.etiquette==='aucune' && vigN.titre==='Zone sensible', JSON.stringify([vigN.etiquette,vigN.titre]));
   chk('le détail annonce toujours l\'étude d\'incidence (v2.55)', /Une étude d'incidence sera réalisée/.test(vigN.detail), vigN.detail.slice(0,120));
   chk('nature du fond : tableau d\'un élément « Sable ou vase » (choix multiple, v2.73)', JSON.stringify(q.p['champ_FOND[]'])==='["Sable ou vase"]' && !q.p.champ_FOND, JSON.stringify(q.p['champ_FOND[]']));
   const ordre = await page.evaluate(()=>{const a=document.getElementById('dn-commencer'), c=document.querySelector('#report-block .report-cadre'), n=document.getElementById('dn-commencer-note'); return {avant: !!(a.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING), note:n.textContent, noteVisible:!n.hidden};});
@@ -132,10 +132,12 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   chk('aucune donnée du navire dans le lien (longueur, colonne)', !/(^|[=&])8([&]|$)/.test(new URL(l.href).search) && !/loa|longueur|immat/i.test(l.href));
   chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / ')); await page.close();
 
-  console.log('--- §23.3 Var hors zone (brouillon : coordonnées affichées), graviers, Natura vérifié vide ---');
-  ({page,pe} = await ouvrir(b, {configure:true, numdep:'83', fond:'NFG', natura:'vide'}));
+  // v2.78 : sous un bandeau rouge (Var hors zone compris, même en brouillon) le bouton n'est plus proposé.
+  // Le cas « hors zone » se joue donc dans un département sans fiche (bandeau neutre).
+  console.log('--- §23.3 Hors zone, département sans fiche (29), graviers, Natura vérifié vide ---');
+  ({page,pe} = await ouvrir(b, {configure:true, numdep:'29', fond:'NFG', natura:'vide'}));
   await aller(page, '43.20, 6.70');
-  chk('pas de site Natura 2000 : pas de cartouche « zone sensible » (v2.61)', await page.evaluate(()=>!document.querySelector('#env-block .env-verdict-cartouche--sensible')));
+  chk('pas de site Natura 2000 : ni cartouche ni lien « Zone sensible » dans le bandeau (v2.78)', await page.evaluate(()=>!document.querySelector('#env-block .env-verdict-cartouche--sensible') && !document.querySelector('#env-block .env-verdict-saut[data-saut="sensible"]:not([hidden])')));
   l = await lien(page); q = params(l.href||'https://x/');
   chk('bouton visible', l.visible===true);
   chk('Natura 2000 : false, sans nom de site', (q.p.champ_N2000||[])[0]==='false' && !q.p.champ_SITE);
@@ -144,7 +146,7 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / ')); await page.close();
 
   console.log('--- §23.4 Services muets : Natura en panne, Shom sans donnée ---');
-  ({page,pe} = await ouvrir(b, {configure:true, numdep:'83', fond:null, natura:'panne'}));
+  ({page,pe} = await ouvrir(b, {configure:true, numdep:'29', fond:null, natura:'panne'}));
   await aller(page, '43.20, 6.70');
   l = await lien(page); q = params(l.href||'https://x/');
   chk('bouton visible (GPS seul suffit)', l.visible===true && !!q.p.champ_GPS);
@@ -152,11 +154,16 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   chk('fond non cartographié : rien', !q.p.champ_FOND && !q.p['champ_FOND[]']);
   chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / ')); await page.close();
 
-  console.log('--- §23.5 Coordonnées retenues (Côtes-d\'Armor) ; ?vue=existant ignoré (v2.75) ---');
+  console.log('--- §23.5 Nouvelle demande fermée sous un bandeau rouge (Côtes-d\'Armor, Var hors zone) ; ?vue=existant ignoré (v2.75) ---');
   ({page,pe} = await ouvrir(b, {configure:true, numdep:'22', fond:'NFS', natura:'vide'}));
   await aller(page, '48.80, -3.00');
   l = await lien(page);
-  chk('22 hors port : bouton absent avec le bloc « à reporter »', l.visible===false);
+  chk('22 : bouton absent, coordonnées données pour la poursuite (v2.78)', l.visible===false && await page.evaluate(()=>document.getElementById('demande-nouvelle').hidden && document.getElementById('coords-row').offsetParent!==null));
+  await page.close();
+  ({page,pe} = await ouvrir(b, {configure:true, numdep:'83', fond:'NFS', natura:'vide'}));
+  await aller(page, '43.20, 6.70');
+  l = await lien(page);
+  chk('83 hors zone (fiche en brouillon) : bandeau rouge, donc bouton absent (v2.78)', l.visible===false);
   await page.close();
   ({page,pe} = await ouvrir(b, {configure:true, numdep:'83', fond:'NFS', natura:'vide', query:'?vue=existant&test=1'}));
   await aller(page, '43.2678, 6.6228');

@@ -45,22 +45,22 @@ let numdep='83', ok=0,ko=0; const chk=(l,c,d)=>{c?ok++:ko++;console.log((c?'OK  
  await page.evaluate(()=>{const g=document.getElementById('guide-fermer');if(g)g.click();});
  async function aller(txt){
    await page.fill(SEL_IN,''); await page.click(SEL_IN); await page.type(SEL_IN, txt, {delay:10});
-   await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000);
+   await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); await page.evaluate(()=>{const b=document.querySelector('.env-autres-toggle[aria-expanded="false"]');if(b)b.click();}); /* v2.78 : sous un bandeau rouge, le reste est replié */
    return page.evaluate(()=>{
      const g=id=>document.getElementById(id);
-     return { report: g('report-block').style.display, masque: g('report-masque').hidden, masqueTxt: g('report-masque').textContent,
+     return { report: g('report-block').style.display, masque: g('report-masque').hidden, masqueTxt: g('report-masque').textContent, nouvelle: !g('demande-nouvelle').hidden, bouton: !g('dn-commencer').hidden, poursuite: g('demande-poursuite').offsetParent!==null,
               env: g('env-block').innerHTML.slice(0,8000), resume: g('coords-resume-coords').textContent, coords: g('coords-text').textContent };
    });
  }
  console.log('--- Var, hors zone (43.20, 6.70) ---');
  let e = await aller('43.20, 6.70');
- chk('bloc « à reporter » masqué', e.report==='none', e.report);
- chk('paragraphe de masquage visible, texte du 83 (v2.42 : texte court commun)', !e.masque && /hors des zones autorisées par la DDTM/.test(e.masqueTxt), e.masqueTxt.slice(0,80));
+ chk('83 hors zone : coordonnées données pour la poursuite, sans « Nouvelle demande » (v2.78)', e.report!=='none' && e.poursuite && /43\.2000/.test(e.coords) && !e.nouvelle && !e.bouton, JSON.stringify([e.report,e.coords,e.nouvelle,e.bouton]));
+ chk('plus de paragraphe « Coordonnées GPS non proposées » (v2.78)', e.masque===true && e.masqueTxt==='', e.masqueTxt.slice(0,80));
  chk('carte orange des règles locales présente', /env-carte--ddtm[" ]/.test(e.env) && !/ddtm-ok/.test(e.env));
  chk('barre réduite : pas de coordonnées', e.resume==='', e.resume);
  // v2.61 : le panneau porte quatre sections fixes, le paragraphe est plus bas : on l'amène à l'écran en faisant défiler le panneau.
- const rc = await page.evaluate(()=>{const el=document.getElementById('report-masque');el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect();return {h:r.height,bottom:r.bottom,win:innerHeight};});
- chk('paragraphe de masquage réellement rendu et atteignable en faisant défiler le panneau', rc.h>0 && rc.bottom<=rc.win, JSON.stringify(rc));
+ const rc = await page.evaluate(()=>{const el=document.getElementById('coords-row');el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect();return {h:r.height,bottom:r.bottom,win:innerHeight};});
+ chk('coordonnées réellement rendues et atteignables en faisant défiler le panneau (v2.78)', rc.h>0 && rc.bottom<=rc.win, JSON.stringify(rc));
  await page.screenshot({path:'/tmp/amidomar_shot_var_hors_zone.png'});
  console.log('--- Var, dans la zone 1 La Bouillabaisse (43.2678, 6.6228) ---');
  e = await aller('43.2678, 6.6228');
@@ -72,8 +72,8 @@ let numdep='83', ok=0,ko=0; const chk=(l,c,d)=>{c?ok++:ko++;console.log((c?'OK  
  numdep='56';
  console.log('--- Morbihan, hors zone, baie de Quiberon (47.50, -3.05) — v2.38 ---');
  e = await aller('47.50, -3.05');
- chk('56 : bloc « à reporter » masqué', e.report==='none', e.report);
- chk('56 : paragraphe de masquage, texte du 56', !e.masque && /hors des zones autorisées par la DDTM/.test(e.masqueTxt), e.masqueTxt.slice(0,80));
+ chk('56 hors zone : coordonnées données pour la poursuite, sans « Nouvelle demande » (v2.78)', e.report!=='none' && /47\.5000/.test(e.coords) && !e.nouvelle && !e.bouton, JSON.stringify([e.report,e.coords,e.nouvelle]));
+ chk('56 : plus de paragraphe de masquage', e.masque===true);
  chk('56 : carte orange, liste des zones du Morbihan', /env-carte--ddtm[" ]/.test(e.env) && /Toutes les zones du Morbihan/.test(e.env));
  await page.screenshot({path:'/tmp/amidomar_shot_56_hors_zone.png'});
  console.log('--- Morbihan, dans Riantec — Stervins (rade de Lorient) ---');
@@ -85,8 +85,8 @@ let numdep='83', ok=0,ko=0; const chk=(l,c,d)=>{c?ok++:ko++;console.log((c?'OK  
  numdep='22';
  console.log('--- Côtes-d\'Armor, en mer (48.80, -3.00) ---');
  e = await aller('48.80, -3.00');
- chk('bloc « à reporter » masqué', e.report==='none', e.report);
- chk('paragraphe de masquage, texte du 22', !e.masque && /ne délivre plus de nouvelles AOT ici/.test(e.masqueTxt), e.masqueTxt.slice(0,80));
+ chk('22 : coordonnées données pour la poursuite, sans « Nouvelle demande » (v2.78)', e.report!=='none' && /48\.8000/.test(e.coords) && !e.nouvelle && !e.bouton, JSON.stringify([e.report,e.coords,e.nouvelle]));
+ chk('22 : plus de paragraphe de masquage', e.masque===true);
  await page.screenshot({path:'/tmp/amidomar_shot_22.png'});
  console.log('pageerror :', pe.length, pe.slice(0,3));
  console.log('RESULTAT visu : '+ok+' OK, '+ko+' ECHEC');

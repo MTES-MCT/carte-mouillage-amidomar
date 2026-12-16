@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.77 (décembre 2026)  
+**Version:** 2.78 (décembre 2026)  
 **Dernière mise à jour:** 15 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -197,6 +197,37 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 
 #### C5 — Autre point sur l'eau : contexte environnemental et valeurs à reporter *(réorganisé en v2.16, repassé en v2.40, quatre sections fixes en v2.61)*
 
+> **v2.78 — le bandeau dit la réponse, puis où aller** (validé par Nicolas le 16/12/2026, après plusieurs démonstrations sur la carte en ligne). **Ce bloc fait foi là où il contredit les blocs v2.76, v2.62 et v2.61 ci-dessous, ainsi que « Coordonnées retenues par une règle locale » (§ v2.33).** Principe de lecture donné par Nicolas : l'usager lit **d'abord le bloc de couleur**, qui est la réponse principale. En rouge, tout ce qui est dessous est facultatif, sauf les zones autorisées quand il y en a. En vert, il doit repérer les points d'attention secondaires (zone sensible, mouillages voisins). Le reste : le moins de redites possible.
+>
+> 1. **Bandeau vert.** Titre inchangé « **Demande d'autorisation possible dans cette zone** » (décision de Nicolas du 16/12/2026 : on demande une autorisation, pas un mouillage). Ligne « **Sous réserve de validation de la DDTM.** » (avant : « Sous réserve de places disponibles. »). Puis deux paragraphes de liens soulignés :
+>    - « **Avant votre demande, vérifiez :** » — « Zone sensible » (seulement si la ligne a quelque chose à dire) · « Mouillages voisins » · « Profondeur et fond ». Chaque lien fait défiler le panneau jusqu'à sa ligne.
+>    - « **Pour effectuer votre demande :** » — « Nouvelle demande » · « Poursuite d'occupation », qui mènent aux deux parties de la rubrique du bas (point 6). « Nouvelle demande » n'apparaît que si le bouton « Débuter ma demande » est proposé.
+> 2. **Bandeaux rouges et gris.** Titre commun inchangé « **Nouvelle demande d'autorisation impossible dans cette zone** ». Une ligne dit pourquoi, un paragraphe dit où aller, un second s'adresse au titulaire :
+>
+>    | Cas | Ligne | « Pour une nouvelle demande, consultez : » | « Vous avez déjà une autorisation ici ? » |
+>    |---|---|---|---|
+>    | Hors des zones de la DDTM | « La DDTM n'en délivre que dans ses zones autorisées. » | « Zones autorisées les plus proches » (lien vers la ligne des zones) · « ZMEL et ports sur la carte » | « Poursuite d'occupation » |
+>    | DDTM sans zone (Côtes-d'Armor) | « La DDTM ne délivre plus de nouvelle autorisation dans ce département. » | « Liste d'attente de la DDTM » (lien vers la ligne, qui porte le lien d'inscription) · « ZMEL et ports sur la carte » | « Poursuite d'occupation » |
+>    | Zone réservée aux professionnels (gris) | « Zone réservée aux professionnels. » | « Zones autorisées les plus proches » · « ZMEL et ports sur la carte » | — |
+>    | Arrêté de biotope, parcelle de cultures marines | « Zone protégée par arrêté de biotope. » / « Parcelle de cultures marines. » (la règle locale prime si elle interdit aussi) | « ZMEL et ports sur la carte » (et les zones les plus proches si la règle locale interdit aussi) | — |
+>
+>    « **ZMEL et ports sur la carte** » est un lien tant qu'une des deux couches est décochée : il les affiche (même mécanisme que « Afficher sur la carte », v2.65). Les deux couches affichées, c'est un simple texte. Les bandeaux neutres (règles locales non renseignées, à vérifier, à lire) sont inchangés.
+> 3. **Plus de cartouche « Zone sensible »** dans le bandeau : le lien « Zone sensible » le remplace. Les cartouches des mouillages voisins restent (« Mouillages voisins : rayon d'évitage à vérifier », « Risque de collision : à lire ci-dessous »), placés avant les paragraphes de liens. Dans la **barre réduite** et le volet réduit du téléphone, les paragraphes de liens sont masqués : il reste le titre, la ligne et les cartouches.
+> 4. **Ligne des zones.** Titre « **Zones autorisées par la DDTM du Morbihan** » (« des Côtes-d'Armor », « du Var », « du Finistère »… ; avant : « Zone autorisée »). La mention « Emplacement rattaché à : » disparaît, le nom de la DDTM est dans le titre. À la limite de deux départements : titre « Zones autorisées », l'avertissement et une carte par DDTM, comme avant. Sous le titre :
+>    - dans une zone : « Cet emplacement est dans une zone autorisée (*nom de la zone*) » + « Voir les autres zones » ;
+>    - hors zone, DDTM avec zones : **les trois zones les plus proches affichées d'office** (« Les plus proches de votre emplacement », nom cliquable, capacité, distance), puis « Voir toutes les zones » ; la phrase de règle n'est plus répétée, le bandeau la dit ;
+>    - DDTM sans zone : « Aucune zone ouverte aux nouvelles demandes dans ce département », suivi **d'office** du texte de la DDTM et du lien « S'inscrire sur la liste d'attente » (plus de bouton à déplier) ;
+>    - zone professionnelle, fiche sans retenue (`coordonnees_hors_zone` absent) : carte à déplier, comme avant ;
+>    - sans fiche : « Non renseigné : la carte ne connaît pas les règles locales de cette DDTM. »
+> 5. **« Environnement » devient « Zone sensible ».** L'étiquette « Zone sensible » n'est donc plus répétée devant « Site Natura 2000 » et « ZNIEFF » ; « Habitat fragile » et « Période sensible » gardent la leur.
+> 6. **Quand la demande est impossible (rouge, gris)** : sous la ligne des zones, un bouton « **Autres informations sur cet emplacement** » replie « Non vérifié ici », « Zone sensible », « Mouillages voisins » et « Profondeur et fond ». Rien n'est retiré : un titulaire en poursuite peut les ouvrir. Un risque de collision (cartouche rouge) les déplie de lui-même.
+> 7. **Rubrique du bas : « Pour effectuer votre demande »** (avant : « À reporter dans le formulaire de demande »), en deux parties :
+>    - « **Nouvelle demande d'occupation ?** » — bouton « Débuter ma demande » et sa note ; **absente** sous tout bandeau rouge ou gris (hors zone, DDTM sans zone, zone professionnelle), fiche en brouillon comprise (Var) : le bas du panneau ne contredit pas le bandeau ;
+>    - « **Demande de poursuite d'occupation ?** » — « Reportez ces informations dans le formulaire de poursuite : », puis le nom de la zone Natura 2000 (s'il y en a une) et les coordonnées GPS, chacun avec « Copier ».
+> 8. **Les coordonnées GPS ne sont plus retenues** (décision de Nicolas du 16/12/2026, **renverse la règle de la v2.33**) : le titulaire installé hors zone en a besoin pour sa poursuite d'occupation, que le bandeau lui annonce. Le paragraphe orange « Coordonnées GPS non proposées… » n'est plus affiché (le champ `message_hors_zone` des fiches reste dans les données, inutilisé). Ce que la règle locale retient désormais, c'est la **nouvelle demande** : pas de bouton « Débuter ma demande » sous un bandeau rouge ou gris (avant la v2.78, le Var, en brouillon, gardait le bouton sous un bandeau rouge). La barre réduite donne les coordonnées dans tous les cas. Sur un arrêté de biotope ou une parcelle de cultures marines, rien ne change : pas de rubrique du bas, pas de coordonnées. **À dire aux DDTM concernées** (22, 56) : la carte redonne des coordonnées hors zone, pour la poursuite seulement.
+>
+> **Limites connues, dites à Nicolas** : le bandeau vert fait 8 à 9 lignes (plus du quart de l'écran d'un téléphone, volet ouvert) ; il n'y a pas encore de lien vers le formulaire de poursuite (démarche non publiée) ; le vocabulaire (DDTM, ZMEL, ZNIEFF) reste sans explication. Les avis d'« experts » qui ont nourri ces textes étaient des panels simulés, pas des agents de DDTM ni des plaisanciers.
+>
 > **v2.76 — panneau épuré** (présentation validée par Nicolas le 15/12/2026, après démonstration sur la carte en ligne ; elle applique l'habillage de la maquette « Refonte carte AMIDOMAR », que la v2.61 n'avait pas repris). **Ce bloc fait foi là où il contredit les blocs v2.61 et v2.62 ci-dessous.** Contenu, ordre et textes inchangés ; seule la présentation change, sur tous les écrans.
 >
 > 1. **« Non vérifié ici (n) » est ouvert**, sous le bandeau : fond gris, filet gris à gauche, une phrase par réserve, et sous chacune son lien « Que faire ici ». La dernière phrase est toujours « **Mouillages voisins : positions simulées sur ce prototype.** » : le bloc est donc toujours présent, et *n* compte cette réserve. **Renverse** le repli gardé en v2.61 (les réserves tiennent maintenant en une phrase chacune).
@@ -744,6 +775,8 @@ Trois conséquences pour l'usager :
 **Secours hors ligne** volontairement **vide** (`SECOURS['data/ddtm-messages.json']`) : un message d'orientation périmé est pire que pas de message, et ce secours ne sert qu'à l'ouverture par double-clic.
 
 #### Coordonnées retenues par une règle locale *(v2.33)*
+
+> **v2.78 — règle renversée (décision de Nicolas, 16/12/2026).** Les coordonnées GPS sont de nouveau données partout en mer (hors arrêté de biotope et parcelle de cultures marines) : elles servent à la **poursuite d'occupation** du titulaire. La décision décrite ci-dessous (`coordonnees_hors_zone`, garde-fous `brouillon` et zones professionnelles) est conservée telle quelle, mais elle ferme désormais **la nouvelle demande** (bouton « Débuter ma demande » et sous-titre « Nouvelle demande d'occupation ? » absents), plus les coordonnées. Le paragraphe `#report-masque` n'est plus affiché. Le reste de cette section est gardé pour l'historique.
 
 **Pourquoi.** Dans les Côtes-d'Armor, aucune nouvelle AOT de mouillage individuel n'est délivrée en dehors des ports et des ZMEL ; dans le Var, aucune en dehors des zones dédiées. Jusqu'ici la carte énonçait la règle (carte orange) mais proposait tout de même des coordonnées GPS à recopier : l'usager pouvait engager une démarche qui n'aboutirait pas. Depuis la v2.33, **la même règle locale retient les coordonnées** là où la DDTM ne délivre pas.
 
@@ -1658,6 +1691,17 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.78 — 16 décembre 2026
+**Bandeaux de réponse réécrits : la réponse, puis où aller ; coordonnées redonnées pour la poursuite**
+- Demande de Nicolas (16/12/2026) : rendre les bandeaux vert et rouge plus clairs. En rouge, dire à l'usager de chercher ailleurs et où ; en vert, lui faire comprendre qu'il peut déposer une demande mais qu'il doit lire les points d'attention. Principe de lecture qu'il a fixé : le bloc de couleur est lu en premier ; en rouge le reste est facultatif sauf les zones autorisées ; en vert, repérer zone sensible et mouillages voisins ; pas de redite.
+- Méthode : trois séries d'avis d'experts **simulés** (droit du domaine public, rédaction administrative claire, ergonomie, plaisanciers novice et titulaire), puis cinq démonstrations sur la carte en ligne, corrigées par Nicolas à chaque fois. Validation finale : « Oui, livre » (16/12/2026).
+- Ce qui change : voir le bloc « v2.78 » du §4.0 C5, qui fait foi. En bref : bandeau vert « Sous réserve de validation de la DDTM. » + « Avant votre demande, vérifiez : » + « Pour effectuer votre demande : » ; bandeaux rouges avec une ligne de raison, « Pour une nouvelle demande, consultez : » et « Vous avez déjà une autorisation ici ? » ; ligne « Zones autorisées par la DDTM du … » sans « Emplacement rattaché à », zones les plus proches d'office hors zone ; « Environnement » → « Zone sensible » ; en rouge, le reste derrière « Autres informations sur cet emplacement » ; rubrique du bas « Pour effectuer votre demande » en deux parties.
+- Décisions de Nicolas du 16/12/2026 : (1) les titres des bandeaux ne changent pas — on demande une autorisation, pas un mouillage ; (2) **les coordonnées GPS sont redonnées hors zone, pour la poursuite d'occupation** : la règle de la v2.33 est renversée, la règle locale ne retient plus que la nouvelle demande (bouton « Débuter ma demande »).
+- Données : `data/ddtm-messages.json`, millésime 2026-12-16. `message_titre` devient « Aucune zone ouverte aux nouvelles demandes dans ce département » (22) et « Une nouvelle demande n'est possible que dans une zone autorisée » (56, 83) ; `message_titre_zone` devient « Cet emplacement est dans une zone autorisée » (56, 83). Textes de détail, liens et `message_hors_zone` inchangés (ce dernier n'est plus affiché).
+- Écarts par rapport à la dernière démonstration, signalés à Nicolas : en vert la phrase est « Cet emplacement est dans une zone autorisée (Riantec — Stervins) » et non « dans la zone Riantec — Stervins. » (le nom reste ajouté par le code, pour toutes les zones) ; en Côtes-d'Armor le texte de la DDTM et le lien d'inscription sont affichés d'office sous la ligne (le lien du bandeau y mène) ; « ZMEL et ports sur la carte » n'est un lien que si une des deux couches est décochée ; les cartouches des mouillages voisins sont gardés.
+- Alertes des experts non traitées : jargon (DDTM, ZMEL, ZNIEFF, évaluation des incidences) ; « positions simulées » fait douter un novice ; à vérifier avec une DDTM : « évaluation des incidences Natura 2000 » plutôt qu'« étude d'incidence », une ZNIEFF seule n'impose rien, tout arrêté de biotope n'interdit pas les corps-morts, la liste d'attente ne donne pas de priorité.
+- Tests : nouveau `test_bandeaux_chromium.js` (§36) ; harnais existants adaptés aux nouveaux textes. Voir `TESTS_FONCTIONNELS.md` §36.
 
 ### v2.77 — 15 décembre 2026
 **Panneau flottant collé au bas de l'écran (largeurs de 701 à 999 px)**

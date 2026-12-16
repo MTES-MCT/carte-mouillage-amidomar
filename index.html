@@ -546,6 +546,33 @@
       #env-block .env-carte--ouverte .env-vig-detail + .env-vig-detail { margin-top:10px; }
       #env-block .env-vig-detail-entete { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:3px; }
       #env-block .env-vig-detail-entete .env-vig-detail-nom { margin:0; color:#161616; }
+      /* ---------- v2.78 : bandeau en paragraphes, repli en rouge, rubrique du bas ----------
+         Le bandeau est lu en premier : titre, une ligne, puis un ou deux
+         paragraphes de liens qui mènent aux lignes du panneau (vert) ou aux
+         autres solutions (rouge). En rouge, tout ce qui suit la ligne des zones
+         est replié derrière « Autres informations sur cet emplacement ». */
+      #env-block .env-verdict-para { display:block; margin:8px 0 0; font-size:13.5px; line-height:1.55; font-weight:400; }
+      #env-block .env-verdict-saut { display:inline; margin:0; padding:0; border:none; background:none; font:inherit; font-weight:700;
+        color:inherit; text-decoration:underline; text-underline-offset:2px; cursor:pointer; white-space:nowrap; }
+      #env-block .env-verdict-saut:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+      #env-block .env-verdict-saut[hidden], #env-block .env-verdict-sep[hidden] { display:none; }
+      #env-block .env-verdict .env-couche-afficher { display:inline; margin:0; color:inherit; font-size:inherit; white-space:normal; }
+      #env-block .env-verdict .env-couche-afficher:not([hidden]) + .env-verdict-alt-texte { display:none; }
+      #coords-popup.reduit #env-block .env-verdict-para { display:none; }
+      #env-block .env-autres-toggle { display:block; width:100%; margin:14px 0 0; padding:12px 0 2px; border:none; border-top:1px solid #ddd;
+        background:none; text-align:left; font:inherit; font-size:13.5px; font-weight:700; color:#000091; cursor:pointer; }
+      #env-block .env-autres-toggle::after { content:' ▴'; }
+      #env-block.env-replie .env-autres-toggle::after { content:' ▾'; }
+      #env-block .env-autres-toggle:focus-visible { outline:2px solid #0a76f6; outline-offset:2px; }
+      #env-block.env-replie > .env-autres-toggle ~ * { display:none !important; }
+      #coords-popup #env-block .env-carte--zones > .env-sous-titre:first-child { margin-top:0; }
+      #coords-popup #env-block .env-carte--zones > .env-toggle-bloc { margin-top:6px; }
+      #coords-popup #env-block .env-carte--fixe > .env-detail-bloc { padding:6px 0 0; border:none; }
+      .demande-sous-titre { margin:14px 0 6px; font-size:14px; font-weight:700; color:#161616; text-align:left; }
+      .demande-sous-titre[hidden] { display:none; }
+      .demande-sous-titre:focus { outline:none; }
+      .demande-texte { margin:0 0 8px; font-size:13.5px; line-height:1.5; color:#161616; text-align:left; }
+      #report-block .dn-commencer { margin-top:0; }
       /* ---------- v2.76 : panneau épuré (maquette « Refonte carte AMIDOMAR ») ----------
          Décision de Nicolas du 15/12/2026, après démonstration sur la carte en
          ligne : « Non vérifié ici » ouvert sous le bandeau, un titre « Ce que
@@ -1035,9 +1062,15 @@
              que la configuration DN n'est pas remplie ou que les vérifications
              du point sont en cours. L'adresse est construite au clic.
              v2.73 : « Débuter ma demande », placé avant les valeurs à recopier. -->
+        <!-- v2.78 : rubrique « Pour effectuer votre demande », en deux parties.
+             La nouvelle demande (bouton) n'est proposée que là où elle est
+             possible ; les valeurs à recopier servent à la poursuite. -->
+        <h2 class="popup-section popup-section--report" id="demande-titre">Pour effectuer votre demande</h2>
+        <h3 class="demande-sous-titre" id="demande-nouvelle" tabindex="-1" hidden>Nouvelle demande d'occupation ?</h3>
         <a id="dn-commencer" class="dn-commencer" href="#" target="_blank" rel="noopener" hidden>Débuter ma demande<span class="sr-only"> (nouvel onglet)</span></a>
         <p id="dn-commencer-note" class="dn-commencer-note" hidden>Formulaire en cours de test : un dossier déposé ici ne sera pas instruit. Il s'ouvre déjà rempli avec ce que la carte sait de cet emplacement.</p>
-        <h2 class="popup-section popup-section--report">À reporter dans le formulaire de demande</h2>
+        <h3 class="demande-sous-titre" id="demande-poursuite" tabindex="-1">Demande de poursuite d'occupation ?</h3>
+        <p class="demande-texte">Reportez ces informations dans le formulaire de poursuite :</p>
         <div class="report-cadre">
           <div id="zone-row" class="report-ligne">
             <div class="report-valeur">
@@ -2217,7 +2250,7 @@
     // (v2.3) est supprimé. La colonne d'eau reste saisie à la main tant qu'une
     // source SHOM interrogeable au clic n'a pas été validée.
     boatBlock.innerHTML = `
-      <h2 class="popup-section popup-section--voisins">Mouillages voisins${pictosCouches(['aot'])}${lienAfficherCouches(['aot'])}<span class="popup-badge popup-badge--info popup-compte" id="voisins-badge">À compléter</span></h2>
+      <h2 class="popup-section popup-section--voisins" tabindex="-1">Mouillages voisins${pictosCouches(['aot'])}${lienAfficherCouches(['aot'])}<span class="popup-badge popup-badge--info popup-compte" id="voisins-badge">À compléter</span></h2>
       <p class="env-ligne-etat" id="voisins-etat"></p>
       <div class="jaune-box" id="proximite-block">
         <div class="proximite-header">
@@ -3180,9 +3213,12 @@
     }
     function majBoutonDN(ctx) {
       contexteDN = ctx || null;
-      const voir = !!contexteDN && dnConfigure();   // v2.75 : plus d'exception « vue existant »
+      // v2.78 : pas de nouvelle demande là où la règle locale la ferme.
+      const voir = !!contexteDN && dnConfigure() && !coordonneesMasquees;
       dnBouton.hidden = !voir;
       dnNote.hidden = !voir;
+      document.getElementById('demande-nouvelle').hidden = !voir;
+      majSauts();
       // v2.73 : démarche en test — le bouton est montré à tous, mais il n'ouvre
       // le formulaire qu'avec « ?test=1 » (arbitrage de Nicolas, 15/12/2026).
       const actif = dnActif();
@@ -3296,7 +3332,7 @@
       resumeCompte.className = 'coords-resume-compte' + (classe ? ' ' + classe : '');
       // Pas de coordonnées à terre : le panneau déplié n'en montre pas non plus
       // (#coords-popup.terre #report-block { display:none }).
-      resumeCoords.textContent = (position && !popup.classList.contains('terre') && !coordonneesMasquees)
+      resumeCoords.textContent = (position && !popup.classList.contains('terre'))   // v2.78 : coordonnées toujours données
         ? coordsText.textContent : '';
       // La barre ne bouge pas quand l'usager clique un nouveau point : sans
       // signal, il doute d'avoir cliqué.
@@ -3398,7 +3434,7 @@
         // voisins, Profondeur et fond » ; « Non vérifié ici » est remonté sous
         // le bandeau et ne sert plus d'ancre.
         const ancre = envBlock.querySelector('h2.popup-section--precision');
-        if (ancre) envBlock.insertBefore(boatBlock, ancre);
+        if (ancre) ancre.parentNode.insertBefore(boatBlock, ancre);
         else envBlock.appendChild(boatBlock);
       } else if (boatBlock.parentNode !== contenuPopup) {
         contenuPopup.insertBefore(boatBlock, envBlock.nextSibling);
@@ -3435,8 +3471,10 @@
       if (!texte) { if (c) c.remove(); return; }
       if (!c) {
         c = document.createElement('span');
-        hote.insertBefore(c, hote.querySelector('.env-verdict-lien'));
+        hote.insertBefore(c, hote.querySelector('.env-verdict-lien, .env-verdict-para'));   // v2.78 : avant les paragraphes
       }
+      // v2.78 : « à lire ci-dessous » ne doit pas renvoyer à une partie repliée.
+      if (rouge) replierAutres(false);
       c.className = 'env-verdict-cartouche env-verdict-cartouche--' + cle +
                     (rouge ? ' env-verdict-cartouche--rouge' : '');
       if (c.textContent !== texte) c.textContent = texte;
@@ -3510,6 +3548,10 @@
       // v2.62 : « Voir les règles locales » (ou « Voir le détail de la zone »)
       // du bandeau déplie le détail de la carte visée, sous sa ligne, et
       // l'amène à l'écran ; un second clic le replie.
+      const repli = e.target.closest('.env-autres-toggle');
+      if (repli && envBlock.contains(repli)) { replierAutres(!envBlock.classList.contains('env-replie')); return; }
+      const saut = e.target.closest('.env-verdict-saut');
+      if (saut && saut.dataset.saut && envBlock.contains(saut)) { suivreSaut(saut.dataset.saut); return; }
       const versRegle = e.target.closest('.env-verdict-lien');
       if (versRegle && envBlock.contains(versRegle)) {
         const cible = carteDuBandeau(versRegle);
@@ -3537,6 +3579,48 @@
       if (!detail) return;
       basculerDetail(carte, detail.hidden);
     });
+
+    /* v2.78 : repli « Autres informations sur cet emplacement » (bandeau rouge
+       ou gris). La classe est sur #env-block : tout ce qui suit le bouton est
+       masqué, bloc « Mouillages voisins » compris (déplacé, jamais recréé). */
+    function replierAutres(replier) {
+      const b = envBlock.querySelector('.env-autres-toggle');
+      if (!b) { envBlock.classList.remove('env-replie'); return; }
+      envBlock.classList.toggle('env-replie', replier);
+      b.setAttribute('aria-expanded', String(!replier));
+    }
+    /* v2.78 : liens du bandeau. Chacun amène sa cible en haut du panneau et lui
+       donne le focus (lecteur d'écran). Un lien sans cible visible est masqué
+       (majSauts) : « Nouvelle demande » quand le bouton n'est pas proposé. */
+    function cibleSaut(cle) {
+      return cle === 'sensible' ? envBlock.querySelector('h2.popup-section--vigilance')
+        : cle === 'voisins' ? boatBlock.querySelector('h2.popup-section--voisins')
+        : cle === 'fond' ? envBlock.querySelector('h2.popup-section--precision')
+        : cle === 'zones' ? envBlock.querySelector('h2.popup-section--regles')
+        : cle === 'nouvelle' ? document.getElementById('demande-nouvelle')
+        : cle === 'poursuite' ? document.getElementById('demande-poursuite') : null;
+    }
+    function majSauts() {
+      envBlock.querySelectorAll('.env-verdict-saut[data-saut]').forEach(b => {
+        const c = cibleSaut(b.dataset.saut);
+        const absent = !c || c.hidden || (b.dataset.saut === 'zones' && !envBlock.querySelector('.env-carte--ddtm, .env-carte--ddtm-pro'));
+        b.hidden = absent;
+        const sep = b.previousElementSibling && b.previousElementSibling.matches('.env-verdict-sep')
+          ? b.previousElementSibling : (b.nextElementSibling && b.nextElementSibling.matches('.env-verdict-sep') ? b.nextElementSibling : null);
+        if (sep) sep.hidden = absent;
+      });
+    }
+    function suivreSaut(cle) {
+      const c = cibleSaut(cle);
+      if (!c) return;
+      if (cle === 'sensible' || cle === 'voisins' || cle === 'fond') replierAutres(false);
+      if (cle === 'zones') {   // zone professionnelle : la liste est dans le détail de la carte
+        const carte = envBlock.querySelector('.env-carte--ddtm-pro');
+        if (carte && carte.querySelector('.env-detail-bloc[hidden]')) basculerDetail(carte, true);
+      }
+      c.scrollIntoView({ block:'start' });
+      if (c.tabIndex < 0) c.focus({ preventScroll:true });
+    }
 
     /* v2.62 : carte que vise le lien du bandeau (règle locale, ou interdiction
        au point depuis la v2.48). */
@@ -3926,16 +4010,15 @@
        paragraphe qui dit pourquoi. `null` remet l'état normal (nouveau clic,
        fermeture). Le texte vient du fichier de messages : échappé, comme le
        reste. */
+    /* v2.78 (décision de Nicolas, 16/12/2026) : les coordonnées ne sont plus
+       retenues. Le titulaire installé hors zone en a besoin pour sa poursuite
+       d'occupation, que le bandeau lui annonce. La même décision ferme
+       désormais la seule « nouvelle demande » : bouton et sous-titre masqués
+       (majBoutonDN). Le paragraphe #report-masque n'est plus affiché. */
     function masquerCoordonnees(decision) {
       coordonneesMasquees = !!(decision && decision.masquer);
-      if (coordonneesMasquees) {
-        reportBlock.style.display = 'none';
-        reportMasque.textContent = decision.raison;
-        reportMasque.hidden = false;
-      } else {
-        reportMasque.hidden = true;
-        reportMasque.textContent = '';
-      }
+      reportMasque.hidden = true;
+      reportMasque.textContent = '';
     }
 
     // Cadrage sur une zone depuis le popup. Conservé dans une table indexée
@@ -4020,14 +4103,22 @@
                       >${echapper(titre)}</button>${pro}${detail ? `<span class="env-zone-meta">${echapper(detail)}</span>` : ''}</span>`;
       return `<li>${corps}${distance != null ? `<span class="env-zone-distance">${formaterDistance(distance)}</span>` : ''}</li>`;
     }
-    function listeZonesGroupees(zs, fiche, lngLat) {
-      let html = '';
+    /* v2.78 : `separe` rend { proches, toutes } — hors zone, les plus proches
+       sont affichées d'office sur la ligne, le reste derrière « Voir toutes
+       les zones ». */
+    function listeZonesGroupees(zs, fiche, lngLat, separe) {
+      let html = '', htmlProches = '';
       if (lngLat && CONFIG.zonesProches > 0) {
         const proches = zs.map(z => ({ z, d: distanceZone(lngLat, z) }))
           .filter(o => isFinite(o.d)).sort((a, b) => a.d - b.d).slice(0, CONFIG.zonesProches);
-        if (proches.length) html += `<h3 class="env-sous-titre">Les plus proches de votre emplacement</h3>
+        if (proches.length) htmlProches = `<h3 class="env-sous-titre">Les plus proches de votre emplacement</h3>
           <ul class="env-liste env-liste--proches">${proches.map(o => itemZone(o.z, { complet: true, distance: o.d })).join('')}</ul>`;
       }
+      if (separe) return { proches: htmlProches, toutes: listeZonesGroupees.suite(zs, fiche) };
+      return htmlProches + listeZonesGroupees.suite(zs, fiche);
+    }
+    listeZonesGroupees.suite = function (zs, fiche) {
+      let html = '';
       const communes = (liste) => {
         const parCommune = new Map();
         liste.forEach(z => {
@@ -4085,6 +4176,19 @@
        inconnu — on ne devine pas. Un département connu mais sans message
        particulier (29, 56 à ce jour) affiche uniquement la ligne de
        rattachement : savoir de qui l'on relève a une valeur en soi. */
+    /* v2.78 : « du Morbihan », « des Côtes-d'Armor »… pour le titre de la ligne.
+       Départements littoraux de métropole ; ailleurs, « (département 2A) ». */
+    const ARTICLE_DEPARTEMENT = {
+      '06':'des Alpes-Maritimes', '11':"de l'Aude", '13':'des Bouches-du-Rhône', '14':'du Calvados',
+      '17':'de la Charente-Maritime', '22':"des Côtes-d'Armor", '29':'du Finistère', '2A':'de la Corse-du-Sud',
+      '2B':'de la Haute-Corse', '30':'du Gard', '33':'de la Gironde', '34':"de l'Hérault",
+      '35':"d'Ille-et-Vilaine", '40':'des Landes', '44':'de la Loire-Atlantique', '50':'de la Manche',
+      '56':'du Morbihan', '59':'du Nord', '62':'du Pas-de-Calais', '64':'des Pyrénées-Atlantiques',
+      '66':'des Pyrénées-Orientales', '76':'de la Seine-Maritime', '80':'de la Somme', '83':'du Var', '85':'de la Vendée'
+    };
+    function nomDDTM(f) {
+      return ARTICLE_DEPARTEMENT[String(f.ddtm)] || `(département ${f.ddtm})`;
+    }
     function blocReglesLocales(dep, messages, zones, lngLat) {
       if (!dep || !dep.departements.length) return '';
       zonesListees = [];
@@ -4097,7 +4201,13 @@
       // Deux départements : c'est une phrase, et elle porte une conséquence
       // (les règles diffèrent) — elle passe donc sous le titre, en pleine
       // largeur, où elle sera lue.
-      const titre = '<h2 class="popup-section popup-section--regles">Zone autorisée</h2>';   // v2.61 ; avant : « Règles locales »
+      // v2.78 : « Zones autorisées par la DDTM du Morbihan ». Le nom de la DDTM
+      // passe dans le titre et remplace « Emplacement rattaché à » ; le pluriel
+      // nomme un sujet, la phrase de la ligne porte la réponse (signe compris).
+      // À la limite de deux départements : titre court, une carte par DDTM.
+      const libelleTitre = dep.departements.length > 1 ? 'Zones autorisées'
+        : 'Zones autorisées par la DDTM ' + nomDDTM(fiches[0]);
+      const titre = `<h2 class="popup-section popup-section--regles" tabindex="-1">${echapper(libelleTitre)}</h2>`;   // v2.61 : « Zone autorisée » ; avant : « Règles locales »
       let entete;
       if (dep.departements.length > 1) {
         entete = `<div class="popup-entete-section">${titre}</div>
@@ -4105,10 +4215,7 @@
                     ${fiches.map(f => echapper(nommer(f))).join(' et ')}, qui n'appliquent
                     pas les mêmes règles.</p>`;
       } else {
-        entete = `<div class="popup-entete-section">${titre}
-                    <span class="popup-rattachement">Emplacement rattaché à&nbsp;:
-                      ${echapper(nommer(fiches[0]))}</span>
-                  </div>`;
+        entete = `<div class="popup-entete-section">${titre}</div>`;
       }
 
       // v2.24 : la zone qui contient le point, calculée une fois pour toutes.
@@ -4171,7 +4278,20 @@
         const sesZones = (zones || [])
           .filter(z => String((z.properties||{}).ddtm) === String(f.ddtm))
           .filter(z => !(enZone || enZonePro) || z !== zoneIci);
-        if (sesZones.length) {
+        // v2.78 : hors zone (une seule DDTM, qui ne délivre que dans ses zones),
+        // la ligne ne répète plus le bandeau. Avec des zones : les plus proches
+        // d'office, le reste derrière « Voir toutes les zones ». Sans zone : la
+        // phrase et son détail, ouverts (le bandeau y renvoie).
+        const horsZoneStricte = !enZone && !enZonePro && f.coordonnees_hors_zone === false && fiches.length === 1;
+        let zonesSeparees = null;
+        if (horsZoneStricte && sesZones.length) {
+          zonesSeparees = listeZonesGroupees(sesZones, f, lngLat, true);
+          if (!zonesSeparees.proches) zonesSeparees = null;
+        }
+        if (zonesSeparees) {
+          paragraphes.unshift(zonesSeparees.toutes
+            + `<p class="env-caveat">Cliquez le nom d'une zone pour la voir sur la carte.</p>`);
+        } else if (sesZones.length) {
           // v2.37 : liste rangée par secteur et commune, zones proches en tête.
           // Elle passe en premier dans le détail : le paragraphe d'introduction
           // qui la précédait (« Zones connues à ce jour, sur 16 communes… »)
@@ -4192,6 +4312,13 @@
         if (f.brouillon) paragraphes.push(
           `<p class="env-caveat">Information provisoire, en cours de validation
              avec la DDTM ${echapper(f.nom_departement || f.ddtm)}.</p>`);
+        if (zonesSeparees) return `<div class="env-carte env-carte--ddtm env-carte--zones">${zonesSeparees.proches}
+            <button type="button" class="env-toggle-bloc" aria-expanded="false"
+                    data-libelle="Voir toutes les zones">Voir toutes les zones</button>
+            <div class="env-detail-bloc" hidden>${paragraphes.join('')}</div></div>`;
+        if (horsZoneStricte && !sesZones.length) return `<div class="env-carte env-carte--ddtm env-carte--fixe">
+            <div class="env-carte-entete"><span class="env-carte-resume"><strong>${echapper(source.titre)}</strong></span></div>
+            <div class="env-detail-bloc">${paragraphes.join('')}</div></div>`;
         return carteEnv({
           type: enZonePro ? 'ddtm-pro' : enZone ? 'ddtm-ok' : 'ddtm',
           titre: source.titre,
@@ -4210,8 +4337,8 @@
       // (Finistère…), une ligne d'état remplace la carte absente.
       // v2.65 : pastille des zones autorisées quand la règle locale en dessine.
       if (/env-zone-lien|env-carte--ddtm-ok|env-carte--ddtm-pro/.test(cartes.join('')))
-        entete = entete.replace('Zone autorisée</h2>',
-          `Zone autorisée${pictosCouches(['zones_aot'])}${lienAfficherCouches(['zones_aot'])}</h2>`);
+        entete = entete.replace('</h2>',
+          `${pictosCouches(['zones_aot'])}${lienAfficherCouches(['zones_aot'])}</h2>`);
       return entete + (cartes.length ? cartes.join('')
         : '<p class="env-ligne-etat">Non renseigné : la carte ne connaît pas les règles locales de cette DDTM.</p>');
     }
@@ -4243,8 +4370,40 @@
        communes : elles suivent le cas (DDTM sans zone / avec zones), pas le
        département. */
     const TITRE_IMPOSSIBLE = "Nouvelle demande d'autorisation impossible dans cette zone";
-    function bandeauVerdict(dep, messages, zones, lngLat, interdit) {
-      const rendu = (classe, titre, texte, lien) =>
+    /* v2.78 (validé par Nicolas le 16/12/2026 après démonstration) : le bandeau
+       est lu en premier, il dit la réponse puis où aller. Titre inchangé, une
+       ligne, puis un ou deux paragraphes de liens :
+         - vert : « Avant votre demande, vérifiez : » (Zone sensible s'il y en a
+           une, Mouillages voisins, Profondeur et fond) et « Pour effectuer
+           votre demande : » (Nouvelle demande, Poursuite d'occupation) ;
+         - rouge : « Pour une nouvelle demande, consultez : » (zones autorisées
+           les plus proches ou liste d'attente, ZMEL et ports) et « Vous avez
+           déjà une autorisation ici ? » (Poursuite d'occupation) ;
+         - gris et interdiction au point : le premier paragraphe seul.
+       Les liens font défiler le panneau jusqu'à leur ligne (`data-saut`). Ils
+       sont masqués dans la barre réduite. `opts.sensible` : la ligne « Zone
+       sensible » a quelque chose à dire ; `opts.poursuite` : les coordonnées
+       sont affichées en bas (faux dans le flux « interdiction »). */
+    function bandeauVerdict(dep, messages, zones, lngLat, interdit, opts) {
+      opts = opts || {};
+      const saut = (cle, libelle) => `<button type="button" class="env-verdict-saut" data-saut="${cle}">${libelle}</button>`;
+      const para = (intro, elems) => `<span class="env-verdict-para">${intro}<br>${
+        elems.filter(Boolean).join('<span class="env-verdict-sep"> · </span>')}</span>`;
+      // Lien tant qu'une des deux couches est décochée (il les affiche), texte sinon.
+      const alternatives = `<span class="env-verdict-alt"><button type="button" class="env-couche-afficher env-verdict-saut" data-couches="zmel,ports" hidden>ZMEL et ports sur la carte</button><span class="env-verdict-alt-texte">ZMEL et ports sur la carte</span></span>`;
+      const titulaire = opts.poursuite
+        ? para('Vous avez déjà une autorisation ici ?', [saut('poursuite', 'Poursuite d’occupation')]) : '';
+      const paragraphes = (cas) =>
+          cas === 'ok' ? para('Avant votre demande, vérifiez :', [
+              opts.sensible ? saut('sensible', 'Zone sensible') : '',
+              saut('voisins', 'Mouillages voisins'), saut('fond', 'Profondeur et fond')])
+            + para('Pour effectuer votre demande :', [saut('nouvelle', 'Nouvelle demande'), saut('poursuite', 'Poursuite d’occupation')])
+        : cas === 'horszone' ? para('Pour une nouvelle demande, consultez :', [saut('zones', 'Zones autorisées les plus proches'), alternatives]) + titulaire
+        : cas === 'ferme' ? para('Pour une nouvelle demande, consultez :', [saut('zones', 'Liste d’attente de la DDTM'), alternatives]) + titulaire
+        : cas === 'pro' ? para('Pour une nouvelle demande, consultez :', [saut('zones', 'Zones autorisées les plus proches'), alternatives])
+        : cas === 'interdit' ? para('Pour une nouvelle demande, consultez :', [alternatives])
+        : '';
+      const rendu = (classe, titre, texte, lien, cas) =>
         `<div class="env-verdict env-verdict--${classe}" role="status"><div>
            <span class="env-verdict-titre">${echapper(titre)}</span>` +
            (texte ? `<span class="env-verdict-texte">${echapper(texte)}</span>` : '') +
@@ -4256,10 +4415,11 @@
            (lien === 'interdit'
              ? '<button type="button" class="env-verdict-lien" data-cible="interdit" aria-expanded="false">Voir le détail de la zone</button>'
              : '') +   // v2.76 : « Voir les règles locales » quitte le bandeau — le lien de la ligne « Zone autorisée » ouvre le même détail
+           paragraphes(cas) +
         `</div></div>`;
       const local = verdictLocal(dep, messages, zones, lngLat);
       if (interdit && (!local || (local[0] !== 'non' && local[0] !== 'pro')))
-        return rendu('non', TITRE_IMPOSSIBLE, interdit.phrase, 'interdit');
+        return rendu('non', TITRE_IMPOSSIBLE, interdit.phrase, 'interdit', 'interdit');
       return local ? rendu(...local) : '';
     }
     function verdictLocal(dep, messages, zones, lngLat) {
@@ -4280,16 +4440,19 @@
       // v2.48 : la zone professionnelle garde le gris (décision de Nicolas,
       // 19/11/2026) mais prend le titre commun.
       if (deCetteDDTM && zoneReserveePro(zoneIci)) return rendu('pro',
-        TITRE_IMPOSSIBLE, 'Cette zone est réservée aux professionnels.', true);
+        TITRE_IMPOSSIBLE, 'Zone réservée aux professionnels.', true, 'pro');
+      // v2.78 : « Sous réserve de validation de la DDTM » (Nicolas, 16/12/2026) ;
+      // avant : « Sous réserve de places disponibles ».
       if (deCetteDDTM) return rendu('ok',
-        "Demande d'autorisation possible dans cette zone", 'Sous réserve de places disponibles.', true);
+        "Demande d'autorisation possible dans cette zone", 'Sous réserve de validation de la DDTM.', true, 'ok');
       // v2.48 : la liste d'attente est tenue par la DDTM (Nicolas, 19/11/2026).
       // « Les ZMEL et les ports sur la carte » et non « les places » : la carte
       // ne connaît pas les places disponibles.
+      // v2.78 : la ligne dit pourquoi, les paragraphes de liens disent où aller.
       if (!sesZones.length) return rendu('non', TITRE_IMPOSSIBLE,
-        'Inscrivez-vous sur la liste d\'attente de la DDTM ou consultez les ZMEL et les ports sur la carte.', true);
+        'La DDTM ne délivre plus de nouvelle autorisation dans ce département.', true, 'ferme');
       return rendu('non', TITRE_IMPOSSIBLE,
-        'Consultez les zones autorisées par la DDTM, ou les ZMEL et les ports sur la carte.', true);
+        'La DDTM n’en délivre que dans ses zones autorisées.', true, 'horszone');
     }
 
     /* ---------- Nature du fond (Shom, Natures de fond au 1/50 000) — v2.15 ----------
@@ -4914,19 +5077,22 @@
       // v2.61 : la section est toujours là. Sans point de vigilance, elle le dit
       // (renverse « rien trouvé, rien affiché » de la v2.19) ; si une source n'a
       // pas répondu, elle renvoie à « Non vérifié ici » au lieu d'affirmer.
-      if (!points.length) return `<h2 class="popup-section popup-section--vigilance" data-etat="${incomplet ? 'inconnu' : 'ok'}">Environnement</h2>` +
+      // v2.78 : la ligne s'appelle « Zone sensible » (avant : « Environnement ») ;
+      // l'étiquette « Zone sensible » n'est donc plus répétée devant chaque nom.
+      // « Habitat fragile » et « Période sensible » gardent la leur.
+      if (!points.length) return `<h2 class="popup-section popup-section--vigilance" tabindex="-1" data-etat="${incomplet ? 'inconnu' : 'ok'}">Zone sensible</h2>` +
         `<p class="env-ligne-etat">${incomplet
           ? 'Aucune zone sensible repérée par les sources qui ont répondu : voir « Non vérifié ici ».'
           : 'Aucune zone sensible ni habitat fragile repéré.'}</p>`;
       const tries = points.slice().sort((a, b) => a.ordre - b.ordre);
       // v2.76 : l'étiquette précède le nom (« Zone sensible : Site Natura 2000 »).
-      const liste = tries.map(p => `<li class="env-vig-item"><span class="env-vig-etiquette">${echapper(p.etiquette)}</span><span class="env-vig-nom">${echapper(p.nom)}${p.couches ? pictosCouches(p.couches) : ''}${
+      const liste = tries.map(p => `<li class="env-vig-item">${p.etiquette === 'Zone sensible' ? '' : `<span class="env-vig-etiquette">${echapper(p.etiquette)}</span>`}<span class="env-vig-nom">${echapper(p.nom)}${p.couches ? pictosCouches(p.couches) : ''}${
           p.sous ? `<span class="env-vig-sous">${echapper(p.sous)}</span>` : ''}${p.couches ? lienAfficherCouches(p.couches) : ''}</span></li>`).join('');
       const details = tries.map(p => `<div class="env-vig-detail"><div class="env-vig-detail-entete">
           <span class="env-vig-detail-nom">${echapper(p.nom + (p.sous ? ' — ' + p.sous : ''))}</span>
           <span class="env-vig-etiquette">${echapper(p.etiquette)}</span></div>${p.detail}</div>`).join('');
       const avert = tries.some(p => p.inventaire) ? AVERTISSEMENT_INVENTAIRE : '';
-      return `<h2 class="popup-section popup-section--vigilance" data-etat="alerte">Environnement</h2>
+      return `<h2 class="popup-section popup-section--vigilance" tabindex="-1" data-etat="alerte">Zone sensible</h2>
              <div class="env-carte env-vigilance">
                <ul class="env-vig-liste">${liste}</ul>
                <button type="button" class="env-toggle-bloc" aria-expanded="false"
@@ -5245,7 +5411,7 @@
       let interdit = null;
       if (apb.length) {
         interdit = {
-          phrase: 'Vous êtes dans une zone protégée par arrêté de biotope.',
+          phrase: 'Zone protégée par arrêté de biotope.',   // v2.78 : sans « Vous êtes dans »
           carte: carteEnv({ type:'interdit', titre:'Arrêté de protection de biotope', couches:['apb'],
             consequence:'Mouillage interdit', bouton:'Voir le détail',
             detail: `<p><strong>Vous êtes dans un arrêté de protection de biotope — ${apb.map(echapper).join(', ')}.</strong></p>
@@ -5257,7 +5423,7 @@
         // publie que le numéro et l'espèce).
         const precisions = [cm.commune, cm.espece].filter(Boolean).join(', ');
         interdit = {
-          phrase: 'Vous êtes sur une parcelle de cultures marines.',
+          phrase: 'Parcelle de cultures marines.',
           carte: carteEnv({ type:'interdit', titre:'Parcelle de cultures marines', couches:['cultures'],
             consequence:'Mouillage interdit', bouton:'Voir le détail',
             detail: `<p><strong>Vous êtes sur une parcelle de cultures marines${cm.parcelle ? ' — parcelle ' + echapper(cm.parcelle) : ''}.</strong></p>` +
@@ -5284,6 +5450,7 @@
           (regleBloque ? blocReglesLocales(depI, fichesI, zonesI, lngLat) : '') +
           interdit.carte,
           'cartes');
+        majSauts();   // v2.78
         deplierSiReduit();   // interdiction : verdict, pas détail
         return;
       }
@@ -5408,9 +5575,12 @@
 
       // v2.22 : les règles locales passent DEVANT le contexte environnemental.
       const reglesLocales = blocReglesLocales(dep, fiches, zones, lngLat);
-      const verdict = bandeauVerdict(dep, fiches, zones, lngLat);
+      const verdict = bandeauVerdict(dep, fiches, zones, lngLat, null, { sensible: points.length > 0, poursuite: true });
       // v2.33 : la même règle locale peut retenir les coordonnées.
       masquerCoordonnees(decisionCoordonnees(dep, fiches, zones, lngLat));
+      // v2.78 : sous un bandeau rouge ou gris, jamais de « Nouvelle demande »,
+      // même quand la fiche est en brouillon (Var) : le bas ne contredit pas le haut.
+      if (/env-verdict--(non|pro)/.test(verdict)) coordonneesMasquees = true;
       // v2.45 : le point est vérifié, le lien DN peut partir (bouton dans le
       // bloc « à reporter », donc absent quand les coordonnées sont retenues).
       majBoutonDN({ lat, lng, dep, fond, zone: zoneAOTauPoint(lngLat, zones),
@@ -5431,18 +5601,28 @@
       const environnementIncomplet = !!echec || hab.incertaines.length > 0 || fau.incertaines.length > 0;
       const contexte =
         blocVigilance(points, environnementIncomplet) +
-        `<h2 class="popup-section popup-section--precision" data-etat="${precisions.length ? 'mesure' : 'inconnu'}">Profondeur et fond</h2>` +
+        `<h2 class="popup-section popup-section--precision" tabindex="-1" data-etat="${precisions.length ? 'mesure' : 'inconnu'}">Profondeur et fond</h2>` +
         (precisions.length
           ? `<div class="env-precisions">${precisions.join('')}</div>`
           : '<p class="env-ligne-etat">Non vérifié ici : voir sous le bandeau.</p>');
       verifEnCours = false;
-      afficherEnvironnement(verdict + nonVerifie +
-        '<p class="env-verifie-titre">Ce que la carte a vérifié</p>' + reglesLocales + contexte, 'cartes');
+      /* v2.78 : quand la demande est impossible (rouge, gris), seule la ligne
+         des zones reste ouverte ; « Non vérifié ici » et les trois autres
+         lignes passent derrière « Autres informations sur cet emplacement »
+         (repliées, pas retirées : un titulaire en poursuite en a besoin). */
+      const impossible = /env-verdict--(non|pro)/.test(verdict);
+      afficherEnvironnement(impossible
+        ? verdict + '<p class="env-verifie-titre">Ce que la carte a vérifié</p>' + reglesLocales +
+          '<button type="button" class="env-autres-toggle" aria-expanded="false">Autres informations sur cet emplacement</button>' +
+          nonVerifie + contexte
+        : verdict + nonVerifie +
+          '<p class="env-verifie-titre">Ce que la carte a vérifié</p>' + reglesLocales + contexte, 'cartes');
+      if (impossible) replierAutres(true);
       majSigneZone();
-      // Cartouche « zone sensible » : l'étude d'incidence ne vaut que pour un
-      // site Natura 2000 ; une ZNIEFF seule est dite sensible, sans plus.
-      poserCartouche('sensible', natura.length ? "Zone sensible : étude d'incidence"
-                                 : znieff.length ? 'Zone sensible' : '');
+      majSauts();
+      // v2.78 : plus de cartouche « zone sensible » — le lien « Zone sensible »
+      // du bandeau vert mène à la ligne, qui dit l'étude d'incidence.
+      void natura; void znieff;
 
       // v2.22 : second contrôle. Le popup vient de grandir en recevant les
       // cartes ; comme il est ancré en bas, il s'étend vers le haut et peut

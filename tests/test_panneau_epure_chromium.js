@@ -31,7 +31,7 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  await page.waitForTimeout(2500);
  await page.evaluate(()=>{const g=document.getElementById('guide-fermer');if(g)g.click();});
  const aller = async (txt) => { await page.fill(SEL_IN,''); await page.click(SEL_IN); await page.type(SEL_IN, txt, {delay:10});
-   await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); };
+   await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); await page.evaluate(()=>{const b=document.querySelector('.env-autres-toggle[aria-expanded="false"]');if(b)b.click();}); /* v2.78 : sous un bandeau rouge, le reste est replié */ };
 
  await aller('43.045, 6.155');
  const s = await page.evaluate(()=>{
@@ -44,7 +44,7 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
    const lignes = nv ? nv.querySelectorAll('.env-nonverif-corps > .env-carte, .env-nonverif-corps > .env-nonverif-ligne').length : 0;
    return {
      nvOuvert: !!nv && nv.open && vis(nv.querySelector('.env-nonverif-corps')),
-     nvSousBandeau: !!nv && nv.previousElementSibling === v,
+     nvSousBandeau: !!nv && (nv.previousElementSibling === v || nv.previousElementSibling.classList.contains('env-autres-toggle')),   // v2.78 : sous un bandeau rouge, derrière « Autres informations »
      nvTitre: nv ? nv.querySelector('summary').textContent.trim() : '', lignes,
      nvVoisins: nv ? (nv.querySelector('#nonverif-voisins')||{}).textContent || '' : '',
      titre: t ? t.textContent.trim() : '', titreAvant: !!t && !!hs[0] && (t.compareDocumentPosition(hs[0]) & 4) > 0,
@@ -61,13 +61,13 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
      simule: vis(document.querySelector('#boat-block .voisins-simule')), voisins: (document.getElementById('voisins-etat')||{}).textContent||'',
    };
  });
- chk('« Non vérifié ici » : ouvert, juste sous le bandeau', s.nvOuvert && s.nvSousBandeau, JSON.stringify([s.nvOuvert,s.nvSousBandeau]));
+ chk('« Non vérifié ici » : ouvert, sous le bandeau (v2.78 : sous « Autres informations » quand le bandeau est rouge)', s.nvOuvert && s.nvSousBandeau, JSON.stringify([s.nvOuvert,s.nvSousBandeau]));
  chk('… son titre compte ses lignes', s.lignes>=1 && s.nvTitre==='Non vérifié ici ('+s.lignes+')', s.nvTitre+' / '+s.lignes);
  chk('… et il dit que les mouillages voisins sont des positions simulées', /Mouillages voisins : positions simulées sur ce prototype\./.test(s.nvVoisins), s.nvVoisins);
  chk('titre « Ce que la carte a vérifié » avant la première ligne', s.titre==='Ce que la carte a vérifié' && s.titreAvant, s.titre);
- chk('quatre lignes, dans l\'ordre', s.noms.join('|')==='Zone autorisée|Environnement|Mouillages voisins|Profondeur et fond', s.noms.join('|'));
+ chk('quatre lignes, dans l\'ordre', s.noms.join('|')==='Zones autorisées par la DDTM du Var|Zone sensible|Mouillages voisins|Profondeur et fond', s.noms.join('|'));
  chk('chaque ligne porte un état', s.etats.every(x=>['ok','alerte','ko','inconnu','mesure'].includes(x)), s.etats.join('|'));
- chk('Environnement avec un herbier : signe « ! », nom en orange', s.etats[1]==='alerte' && /!/.test(s.signeEnv) && s.couleurEnv==='rgb(179, 64, 0)', s.signeEnv+' '+s.couleurEnv);
+ chk('Zone sensible (v2.78, ex « Environnement ») avec un herbier : signe « ! », nom en orange', s.etats[1]==='alerte' && /!/.test(s.signeEnv) && s.couleurEnv==='rgb(179, 64, 0)', s.signeEnv+' '+s.couleurEnv);
  chk('Profondeur et fond : signe de mesure ou « non vérifié »', ['mesure','inconnu'].includes(s.etats[3]), s.etats[3]);
  chk('plus de lien « Voir les règles locales » dans le bandeau', !s.lienBandeau);
  chk('plus de compteur à côté de « Environnement »', !s.compte);
@@ -77,11 +77,11 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  chk('la pastille de couche reste à côté du nom (v2.65)', s.pastille);
  chk('mention « positions simulées » du bloc : seulement avec des voisins', s.simule === !/^Aucun/.test(s.voisins.trim()), s.voisins+' / '+s.simule);
 
- // Le lien de la ligne « Zone autorisée » déplie le détail sur place
+ // Le lien de la ligne « Zones autorisées » déplie le détail sur place
  const zone = await page.evaluate(()=>{const c=document.querySelector('#env-block .env-carte--ddtm, #env-block .env-carte--ddtm-ok, #env-block .env-carte--ddtm-pro');
    const b=c&&c.querySelector('.env-toggle-bloc'); if(!b) return null; b.click(); const d=c.querySelector('.env-detail-bloc');
    return { ouvert: !d.hidden, libelle: b.textContent.trim(), etat: document.querySelector('h2.popup-section--regles').dataset.etat };});
- chk('le lien de la ligne « Zone autorisée » déplie la règle locale', !!zone && zone.ouvert && /^Masquer/.test(zone.libelle), JSON.stringify(zone));
+ chk('le lien de la ligne « Zones autorisées » déplie la règle locale', !!zone && zone.ouvert && /^Masquer/.test(zone.libelle), JSON.stringify(zone));
 
  // Sources de la carte
  const a1 = await page.evaluate(()=>{const a=document.querySelector('#map-wrap .maplibregl-ctrl-attrib'), m=document.querySelector('#map-wrap .amd-navigation');

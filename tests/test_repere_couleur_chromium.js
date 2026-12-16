@@ -31,7 +31,7 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  await page.waitForTimeout(2500);
  await page.evaluate(()=>{const g=document.getElementById('guide-fermer');if(g)g.click();});
  const aller = async (txt) => { await page.fill(SEL_IN,''); await page.click(SEL_IN); await page.type(SEL_IN, txt, {delay:10});
-   await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); };
+   await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); await page.evaluate(()=>{const b=document.querySelector('.env-autres-toggle[aria-expanded="false"]');if(b)b.click();}); /* v2.78 : sous un bandeau rouge, le reste est replié */ };
 
 
  const lire = () => page.evaluate(()=>{

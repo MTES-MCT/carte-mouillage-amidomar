@@ -33,7 +33,7 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  await page.waitForTimeout(2500);
  await page.evaluate(()=>{const g=document.getElementById('guide-fermer');if(g)g.click();});
  const aller = async (txt) => { await page.fill(SEL_IN,''); await page.click(SEL_IN); await page.type(SEL_IN, txt, {delay:10});
-   await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); };
+   await page.waitForTimeout(1200); await page.click(SEL_R); await page.waitForTimeout(9000); await page.evaluate(()=>{const b=document.querySelector('.env-autres-toggle[aria-expanded="false"]');if(b)b.click();}); /* v2.78 : sous un bandeau rouge, le reste est replié */ };
  const etat = () => page.evaluate(()=>{
    const p=document.getElementById('coords-popup'), e=document.getElementById('env-block');
    const vis = el => !!el && el.offsetParent !== null && el.getBoundingClientRect().height > 0;
@@ -43,7 +43,8 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
             reglesVisible: vis(e.querySelector('h2.popup-section--regles')),
             verdictVisible: vis(e.querySelector('.env-verdict')),
             reportVisible: vis(document.getElementById('report-block')),
-            listeZonesVisible: vis(e.querySelector('.env-liste--proches')),
+            listeZonesVisible: vis(e.querySelector('.env-carte--ddtm > .env-detail-bloc')),   // v2.78 : la liste complète ; les plus proches sont affichées d'office
+            prochesVisible: vis(e.querySelector('.env-liste--proches')),
             carteZonesALEcran: dansVolet(e.querySelector('.env-carte--ddtm')),
             detailVigVisible: vis(e.querySelector('.env-vigilance .env-detail-bloc')),
             bz: bz ? bz.textContent+'|'+bz.getAttribute('aria-expanded') : '', bv: bv ? bv.textContent+'|'+bv.getAttribute('aria-expanded') : '',
@@ -57,9 +58,9 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  console.log('--- §22.1  Synthèse, tout replié ---');
  let s = await etat();
  const cadre0 = {haut:s.haut, hauteur:s.hauteur};
- chk('verdict, règles, environnement visibles ; aucun détail déplié', s.verdictVisible && s.reglesVisible && s.vigilanceVisible && !s.listeZonesVisible && !s.detailVigVisible, JSON.stringify(s));
- chk('libellés « Voir les zones », « Voir ce que ça implique », « Voir les règles locales », aria-expanded=false',
-     s.bz === 'Voir les zones|false' && s.bv === 'Voir ce que ça implique|false' && s.lien === '', s.bz+' / '+s.bv+' / '+s.lien);
+ chk('verdict, règles, environnement visibles ; aucun détail déplié', s.verdictVisible && s.reglesVisible && s.vigilanceVisible && s.prochesVisible && !s.listeZonesVisible && !s.detailVigVisible, JSON.stringify(s));
+ chk('libellés « Voir toutes les zones » (v2.78), « Voir ce que ça implique », « Voir les règles locales », aria-expanded=false',
+     s.bz === 'Voir toutes les zones|false' && s.bv === 'Voir ce que ça implique|false' && s.lien === '', s.bz+' / '+s.bv+' / '+s.lien);
  const chev = () => page.evaluate(()=>getComputedStyle(document.querySelector('.env-carte--ddtm .env-toggle-bloc'),'::after').content);
  chk('chevron vers le bas tant que c\'est replié', /▾/.test(await chev()), await chev());
 
@@ -68,8 +69,8 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  s = await etat();
  chk('la liste des zones est dépliée dans sa carte, marquée ouverte', s.listeZonesVisible && s.ouverteZ, JSON.stringify(s));
  chk('le reste du panneau reste là (verdict, environnement) : plus de vue à part', s.verdictVisible || s.vigilanceVisible, JSON.stringify(s));
- chk('bouton « Masquer les zones », lien du bandeau « Masquer les règles locales », aria-expanded=true',
-     s.bz === 'Masquer les zones|true', s.bz+' / '+s.lien);
+ chk('bouton « Masquer toutes les zones », lien du bandeau « Masquer les règles locales », aria-expanded=true',
+     s.bz === 'Masquer toutes les zones|true', s.bz+' / '+s.lien);
  chk('chevron vers le haut une fois déplié', /▴/.test(await chev()), await chev());
  chk('filet à gauche du détail déplié', await page.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('.env-carte--ddtm > .env-detail-bloc')).borderLeftWidth) >= 3));
  chk('aucun reste de la vue détail (lien de retour, rappel)', !s.restes);
@@ -81,13 +82,13 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  console.log('--- §22.3  « Masquer les zones » replie ---');
  await page.locator('#env-block .env-carte--ddtm .env-toggle-bloc').click(); await page.waitForTimeout(300);
  s = await etat();
- chk('liste repliée, libellés et aria-expanded revenus', !s.listeZonesVisible && !s.ouverteZ && s.bz === 'Voir les zones|false', s.bz+' / '+s.lien);
+ chk('liste repliée, libellés et aria-expanded revenus', !s.listeZonesVisible && !s.ouverteZ && s.bz === 'Voir toutes les zones|false', s.bz+' / '+s.lien);
 
  console.log('--- §22.4  « Voir ce que ça implique » ---');
  await page.locator('#env-block .env-vigilance .env-toggle-bloc').click(); await page.waitForTimeout(300);
  s = await etat();
  chk('détail de l\'environnement déplié sous sa liste, règles toujours présentes', s.detailVigVisible && s.reglesVisible && s.bv === 'Masquer ce que ça implique|true', JSON.stringify(s));
- chk('la règle locale n\'est pas touchée', s.bz === 'Voir les zones|false', s.bz);
+ chk('la règle locale n\'est pas touchée', s.bz === 'Voir toutes les zones|false', s.bz);
  chk('le détail porte l\'étiquette du point', await page.evaluate(()=>/Espèce protégée/.test(document.querySelector('.env-vigilance .env-detail-bloc').textContent)));
  await page.screenshot({path:'/tmp/amidomar_deplie_environnement.png'});
  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
@@ -100,10 +101,10 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  chk('le bandeau n\'a plus de lien « Voir les règles locales » (v2.76)', s.lien === '', s.lien);
  await page.locator('#env-block .env-carte--ddtm .env-toggle-bloc').click(); await page.waitForTimeout(400);
  s = await etat();
- chk('le lien de la ligne « Zone autorisée » déplie la règle, sous sa ligne', s.listeZonesVisible && s.carteZonesALEcran && s.bz === 'Masquer les zones|true', JSON.stringify(s));
+ chk('le lien de la ligne « Zones autorisées » déplie la règle, sous sa ligne', s.listeZonesVisible && s.carteZonesALEcran && s.bz === 'Masquer toutes les zones|true', JSON.stringify(s));
  await page.locator('#env-block .env-carte--ddtm .env-toggle-bloc').click(); await page.waitForTimeout(300);
  s = await etat();
- chk('second clic sur le lien : replié', !s.listeZonesVisible && s.bz === 'Voir les zones|false', s.bz);
+ chk('second clic sur le lien : replié', !s.listeZonesVisible && s.bz === 'Voir toutes les zones|false', s.bz);
  await page.locator('#env-block .env-carte--ddtm .env-toggle-bloc').click(); await page.waitForTimeout(300);
  await aller('43.2678, 6.6228');
  s = await etat();
