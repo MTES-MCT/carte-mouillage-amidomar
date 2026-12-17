@@ -1187,14 +1187,25 @@
         natureFond:  'champ_Q2hhbXAtNzIxOTE3MQ', // « Nature du fond » (choix multiple) — tableau de libellés exacts
         herbier50m:  'champ_Q2hhbXAtNzIxOTMxNQ'  // « …sur un herbier ou un fond de maërl, ou à moins de 50 m ? » (choix simple) — « Oui » ou rien, jamais « Non » (v2.80)
       },
-      // Famille Shom (voir NATURES_FOND) → option de la liste DN. Arbitrage de
-      // Nicolas du 17/11/2026, le même que la passe « contexte » de la base :
-      // graviers → rien. Le Shom ne voit ni herbier, ni maërl : voir fondHabitat.
-      natureFond: { sable: 'Sable ou vase', vase: 'Sable ou vase', dur: 'Roche' },
+      // v2.84 (Nicolas, 17/12/2026) : code Shom (voir NATURES_FOND) → options de
+      // la liste DN, où « Sable » et « Vase » sont désormais séparés. La famille ne
+      // suffit plus (« sables vaseux » = les deux). Même table que la passe
+      // « contexte » de la base. Graviers seuls (NFG) → rien. ATTENTION : une seule
+      // valeur inconnue de DN fait refuser TOUT le tableau, sans message.
+      // Le Shom ne voit ni herbier, ni maërl : voir fondHabitat.
+      natureFond: {
+        NFS:['Sable'], NFSF:['Sable'], NFSG:['Sable'], NFGS:['Sable'], NFSFG:['Sable'],
+        NFV:['Vase'], NFGV:['Vase'], NFVG:['Vase'],
+        NFSV:['Sable','Vase'], NFSFV:['Sable','Vase'], NFVS:['Sable','Vase'], NFVSF:['Sable','Vase'],
+        NFSGV:['Sable','Vase'], NFSSi:['Sable','Vase'], NFSFSi:['Sable','Vase'],
+        NFCS:['Sable','Roche'], NFSC:['Sable','Roche'], NFSFC:['Sable','Roche'],
+        NFRoche:['Roche'], NFC:['Roche'], NFCG:['Roche'], NFGC:['Roche'], NFCV:['Roche'],
+        NFG:[]
+      },
       // v2.81 (Nicolas, 17/12/2026) : herbier et maërl connus de l'OFB AU POINT
       // EXACT, ajoutés à la réponse du Shom. À 50 m seulement : rien, cela ne dit
       // pas le fond sous le mouillage. Jamais la matte morte. Libellés exacts des
-      // options DN, relevés le 17/12/2026 (un libellé inexact est ignoré sans message).
+      // options DN, relevés le 17/12/2026 (un libellé inexact fait refuser tout le tableau).
       fondHabitat: { herbiers: 'Herbier (posidonie, zostère)', maerl: 'Maërl' },
       /* Commune et lieu-dit : connus seulement DANS une zone de mouillage
          autorisée de la carte (Var, Morbihan) — arbitrage de Nicolas du
@@ -3271,7 +3282,7 @@
       if (saisie && isFinite(saisie.r)) ajouter(c.rayon, String(Math.round(saisie.r)));
       // v2.73 : choix multiple côté DN → tableau. v2.81 : Shom, puis habitats de l'OFB au point.
       const fonds = [], hab = ctx.habitats || {};
-      if (ctx.fond && ctx.fond.famille) fonds.push(DN_PREREMPLISSAGE.natureFond[ctx.fond.famille]);
+      if (ctx.fond && ctx.fond.code) fonds.push(...(DN_PREREMPLISSAGE.natureFond[ctx.fond.code] || []));   // v2.84 : par code
       if (hab.herbiers && hab.herbiers.length) fonds.push(DN_PREREMPLISSAGE.fondHabitat.herbiers);
       if (hab.maerl) fonds.push(DN_PREREMPLISSAGE.fondHabitat.maerl);
       const options = fonds.filter(Boolean);
@@ -4546,7 +4557,8 @@
                     encodeURIComponent('NDF_BDD_WLD_WGS84G_WFS:natures_fond_50000');
 
     // code Shom → [libellé officiel, famille]. Familles : 'sable', 'vase',
-    // 'graviers', 'dur' — elles ne servent qu'à choisir le conseil affiché.
+    // 'graviers', 'dur' — elles ne servent qu'à choisir le conseil affiché. Un code ajouté ici
+    // s'ajoute aussi dans DN_PREREMPLISSAGE.natureFond (v2.84).
     const NATURES_FOND = {
       NFRoche:['Roche','dur'],              NFC:['Cailloutis','dur'],
       NFCG:['Cailloutis et graviers','dur'], NFGC:['Graviers et cailloutis','dur'],
@@ -4591,7 +4603,7 @@
                   lien:  "Voir les bonnes pratiques d'ancrage sur sol dur" }
     };
 
-    /* Renvoie { libelle, famille } si la donnée existe au point, { absent:true }
+    /* Renvoie { code, libelle, famille } si la donnée existe au point, { absent:true }
        si la zone n'est pas cartographiée, ou null si le service n'a pas répondu —
        trois cas bien distincts, le troisième ne devant rien afficher du tout. */
     async function interrogerNatureFond(lngLat) {
@@ -4609,7 +4621,7 @@
         const n = NATURES_FOND[code];
         // Code inconnu (nouvelle valeur côté Shom) : on affiche le cas « à
         // vérifier » plutôt qu'un code brut incompréhensible pour l'usager.
-        return n ? { libelle: n[0], famille: n[1] } : { absent: true };
+        return n ? { code, libelle: n[0], famille: n[1] } : { absent: true };
       } catch (e) { return null; } finally { clearTimeout(t); }
     }
 

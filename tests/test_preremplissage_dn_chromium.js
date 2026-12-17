@@ -133,7 +133,7 @@ const params = href => { liensVus.push(href); const u=new URL(href); const p={};
   });
   chk('site Natura 2000 sous la ligne « Zone sensible », sans étiquette répétée (v2.78)', vigN.etiquette==='aucune' && vigN.titre==='Zone sensible', JSON.stringify([vigN.etiquette,vigN.titre]));
   chk('le détail annonce toujours l\'étude d\'incidence (v2.55)', /Une étude d'incidence sera réalisée/.test(vigN.detail), vigN.detail.slice(0,120));
-  chk('nature du fond : tableau d\'un élément « Sable ou vase » (choix multiple, v2.73)', JSON.stringify(q.p['champ_FOND[]'])==='["Sable ou vase"]' && !q.p.champ_FOND, JSON.stringify(q.p['champ_FOND[]']));
+  chk('nature du fond : tableau d\'un élément « Sable » (choix multiple, v2.84)', JSON.stringify(q.p['champ_FOND[]'])==='["Sable"]' && !q.p.champ_FOND, JSON.stringify(q.p['champ_FOND[]']));
   const ordre = await page.evaluate(()=>{const a=document.getElementById('dn-commencer'), c=document.querySelector('#report-block .report-cadre'), n=document.getElementById('dn-commencer-note'); return {avant: !!(a.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING), note:n.textContent, noteVisible:!n.hidden};});
   chk('bouton placé avant les valeurs à recopier, avertissement « en cours de test » dessous (v2.73)', ordre.avant && ordre.noteVisible && /en cours de test/.test(ordre.note) && /ne sera pas instruit/.test(ordre.note), JSON.stringify(ordre));
   chk('pas de rayon tant que le calcul n\'est pas fait', !q.p.champ_RAYON);
@@ -201,18 +201,20 @@ const params = href => { liensVus.push(href); const u=new URL(href); const p={};
   console.log('--- §23.8 Herbier ou maërl à moins de 50 m : « Oui » ou rien (v2.80) ---');
   const vigilance = p => p.evaluate(()=>[...document.querySelectorAll('#env-block .env-vig-nom')].map(x=>x.textContent).filter(x=>/herbier|maërl/i.test(x)).length);
   const CAS = [ // libellé, point, OFB simulé, valeur attendue, points de vigilance herbier / maërl attendus, nature du fond attendue (v2.81 ; Shom : sables sauf mention)
-    ['posidonie au point',                        '43.2678, 6.6228',  {herbiers:'exact'},                'Oui', 1, '["Sable ou vase","Herbier (posidonie, zostère)"]'],
-    ['posidonie à moins de 50 m, rien au point',  '43.0320, 6.1700',  {herbiers:'50m'},                  'Oui', 0, '["Sable ou vase"]'],
-    ['maërl au point',                            '48.3000, -4.4500', {maerl:'exact'},                   'Oui', 1, '["Sable ou vase","Maërl"]'],
-    ['maërl à moins de 50 m, rien au point',      '48.3006, -4.4500', {maerl:'50m'},                     'Oui', 0, '["Sable ou vase"]'],
-    ['rien à moins de 50 m',                      '48.3012, -4.4500', {},                                null,  0, '["Sable ou vase"]'],
-    ['herbiers muets, maërl trouvé',              '48.3006, -4.4500', {herbiers:'muet', maerl:'50m'},    'Oui', 0, '["Sable ou vase"]'],
-    ['herbiers muets, maërl vide',                '48.3012, -4.4500', {herbiers:'muet'},                 null,  0, '["Sable ou vase"]'],
-    ['les deux couches muettes',                  '48.3000, -4.4500', {herbiers:'muet', maerl:'muet'},   null,  0, '["Sable ou vase"]'],
-    ['maërl au point, graviers (essai de Nicolas)','47.76827, -4.00691',{maerl:'exact'},                 'Oui', 1, '["Maërl"]', 'NFSG'],
+    ['posidonie au point',                        '43.2678, 6.6228',  {herbiers:'exact'},                'Oui', 1, '["Sable","Herbier (posidonie, zostère)"]'],
+    ['posidonie à moins de 50 m, rien au point',  '43.0320, 6.1700',  {herbiers:'50m'},                  'Oui', 0, '["Sable"]'],
+    ['maërl au point',                            '48.3000, -4.4500', {maerl:'exact'},                   'Oui', 1, '["Sable","Maërl"]'],
+    ['maërl à moins de 50 m, rien au point',      '48.3006, -4.4500', {maerl:'50m'},                     'Oui', 0, '["Sable"]'],
+    ['rien à moins de 50 m',                      '48.3012, -4.4500', {},                                null,  0, '["Sable"]'],
+    ['herbiers muets, maërl trouvé',              '48.3006, -4.4500', {herbiers:'muet', maerl:'50m'},    'Oui', 0, '["Sable"]'],
+    ['herbiers muets, maërl vide',                '48.3012, -4.4500', {herbiers:'muet'},                 null,  0, '["Sable"]'],
+    ['les deux couches muettes',                  '48.3000, -4.4500', {herbiers:'muet', maerl:'muet'},   null,  0, '["Sable"]'],
+    ['maërl au point, sables et graviers (essai de Nicolas)','47.76827, -4.00691',{maerl:'exact'},         'Oui', 1, '["Sable","Maërl"]', 'NFSG'],   // v2.84
+    ['maërl au point, graviers seuls',            '48.3000, -4.4500', {maerl:'exact'},                   'Oui', 1, '["Maërl"]', 'NFG'],
+    ['posidonie au point, sables vaseux (v2.84)', '43.2678, 6.6228',  {herbiers:'exact'},                'Oui', 1, '["Sable","Vase","Herbier (posidonie, zostère)"]', 'NFSV'],
     ['maërl au point, Shom sans donnée',          '48.3000, -4.4500', {maerl:'exact'},                   'Oui', 1, '["Maërl"]', null],
     ['herbier et maërl au point, roche',          '48.3000, -4.4500', {herbiers:'exact', maerl:'exact'}, 'Oui', 2, '["Roche","Herbier (posidonie, zostère)","Maërl"]', 'NFRoche'],
-    ['maërl à moins de 50 m, graviers',           '48.3006, -4.4500', {maerl:'50m'},                     'Oui', 0, undefined, 'NFSG'] ];
+    ['maërl à moins de 50 m, graviers',           '48.3006, -4.4500', {maerl:'50m'},                     'Oui', 0, undefined, 'NFG'] ];
   for (const [nom, point, ofb, attendu, nbVig, fondAttendu, fond='NFS'] of CAS) {
     ({page,pe} = await ouvrir(b, {configure:true, numdep:'29', fond, natura:'site', ofb}));   // 29 : pas de règle locale, bouton toujours proposé
     await aller(page, point);
@@ -245,6 +247,27 @@ const params = href => { liensVus.push(href); const u=new URL(href); const p={};
     chk(nom+' : '+(attendu||'aucun nom envoyé'), l.visible===true && !!q.p.champ_Q2hhbXAtNjMxNDY4Mg && JSON.stringify(q.p[SITE])===attendu, JSON.stringify(q.p[SITE]));
     chk(nom+' : aucune pageerror', pe.length===0, pe.slice(0,2).join(' / ')); await page.close();
   }
+
+  console.log('--- §23.10 Nature du fond par code Shom, « Sable » et « Vase » séparés : vraie clé (v2.84) ---');
+  const FOND = 'champ_Q2hhbXAtNzIxOTE3MQ[]';
+  const TABLE = { 'Sable':'NFS NFSF NFSG NFGS NFSFG', 'Vase':'NFV NFGV NFVG', 'Sable+Vase':'NFSV NFSFV NFVS NFVSF NFSGV NFSSi NFSFSi',
+                  'Sable+Roche':'NFCS NFSC NFSFC', 'Roche':'NFRoche NFC NFCG NFGC NFCV', '':'NFG' };
+  const OPTIONS_DN = ['Sable','Vase','Herbier (posidonie, zostère)','Matte morte de posidonie','Maërl','Roche','Je ne sais pas'];   // relevées le 17/12/2026
+  ({page,pe} = await ouvrir(b, {configure:false, numdep:'29', fond:'NFS', natura:'vide', query:'?test=1'}));
+  for (const [opts, codes] of Object.entries(TABLE)) for (const code of codes.split(' ')) {
+    // Chaîne réelle réponse du Shom → lien : seule la réponse du service est remplacée.
+    const href = await page.evaluate(async code => { const f = window.fetch;
+      window.fetch = async () => new Response(JSON.stringify({features:[{properties:{typelem:code}}]}));
+      try { const fond = await interrogerNatureFond({lat:48.3, lng:-4.45}); return adresseDN({lat:48.3, lng:-4.45, fond}, null); } finally { window.fetch = f; } }, code);
+    const recu = params(href).p[FOND];
+    chk(code+' → '+(opts||'rien'), (recu||[]).join('+')===opts, JSON.stringify(recu));
+  }
+  const tables = await page.evaluate(()=>({carte:Object.keys(NATURES_FOND).sort().join(), dn:Object.keys(DN_PREREMPLISSAGE.natureFond).sort().join(),
+    options:[...new Set(Object.values(DN_PREREMPLISSAGE.natureFond).flat().concat(Object.values(DN_PREREMPLISSAGE.fondHabitat)))]}));
+  chk('tous les codes connus de la carte ont leur correspondance DN', tables.carte===tables.dn);
+  chk('toutes les options envoyées existent dans le formulaire', tables.options.every(x=>OPTIONS_DN.includes(x)), tables.options.join(', '));
+  chk('« Sable ou vase » n\'est dans aucun des liens construits', !liensVus.some(h=>/sable ou vase/i.test(decodeURIComponent(h).replace(/\+/g,' '))), liensVus.length+' liens');
+  chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / ')); await page.close();
 
   console.log('RESULTAT §23 (Chromium) : '+ok+' OK, '+ko+' ECHEC');
   await b.close(); srv.close();

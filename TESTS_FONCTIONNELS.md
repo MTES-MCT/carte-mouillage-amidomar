@@ -3315,7 +3315,7 @@ LIMTM simulé (83) et un herbier de posidonie simulé. Dernière exécution : 14
 
 ### 23.2 Toutes les valeurs (clés fictives)
 1. Même point, Natura 2000 trouvé (« Site de test »), fond « Sables » : bouton visible, libellé exact, `target="_blank"` + `noopener`.
-2. Lien `https://demarche.numerique.gouv.fr/commencer/<démarche>?…` avec : GPS `43.267800, 6.622800` ; département `83` ; commune `[]=83990&[]=83119` (Saint-Tropez) ; lieu-dit « La Bouillabaisse » ; Natura `true` + nom du site ; fond en tableau d'un élément `[]=Sable ou vase` *(v2.73)*.
+2. Lien `https://demarche.numerique.gouv.fr/commencer/<démarche>?…` avec : GPS `43.267800, 6.622800` ; département `83` ; commune `[]=83990&[]=83119` (Saint-Tropez) ; lieu-dit « La Bouillabaisse » ; Natura `true` + nom du site ; fond en tableau d'un élément `[]=Sable` *(v2.84)*.
 6. *(v2.73)* Bouton placé avant le cadre des valeurs à recopier ; note « Formulaire en cours de test : un dossier déposé ici ne sera pas instruit… ».
 3. Pas de rayon tant que le calcul n'est pas fait ; après saisie 8 m / 4 m → rayon `14`.
 4. Aucune donnée du navire (longueur, colonne, immatriculation) dans le lien.
@@ -3355,7 +3355,7 @@ OFB simulé, département 29 (pas de règle locale, donc bouton toujours propos�
 1. Deux requêtes `DWITHIN` (herbiers, maërl ; pas le coralligène), rayon `68.4` à 43,032° de latitude.
 2. Fichier livré : `Oui` sur la vraie clé de la question, en valeur simple (pas de `[]`).
 3. « Non » n'apparaît dans aucun des liens construits par le harnais.
-4. *(v2.81)* Nature du fond, tableau `[]` : réponse du Shom, plus l'habitat connu de l'OFB **au point exact**. Sables + posidonie au point → « Sable ou vase » et « Herbier (posidonie, zostère) » ; sables + maërl au point → « Sable ou vase » et « Maërl » ; graviers ou Shom sans donnée + maërl au point → « Maërl » seul ; roche + herbier + maërl → les trois ; habitat à moins de 50 m seulement, ou OFB muet → réponse du Shom seule (rien avec des graviers).
+4. *(v2.81)* Nature du fond, tableau `[]` : réponse du Shom, plus l'habitat connu de l'OFB **au point exact**. *(libellés v2.84)* Sables + posidonie au point → « Sable » et « Herbier (posidonie, zostère) » ; sables (ou sables et graviers) + maërl au point → « Sable » et « Maërl » ; sables vaseux + posidonie → « Sable », « Vase » et « Herbier (posidonie, zostère) » ; graviers seuls ou Shom sans donnée + maërl au point → « Maërl » seul ; roche + herbier + maërl → les trois ; habitat à moins de 50 m seulement, ou OFB muet → réponse du Shom seule (rien avec des graviers).
 
 > **Essai de Nicolas dans DN, 17 déc. 2026** (v2.80 publiée, `?test=1`, 47.76827, -4.00691) : Natura 2000 rempli, question herbier / maërl sur « Oui » avec la mention « Donnée remplie automatiquement ». « Nature du fond » vide, d'où la v2.81.
 
@@ -3376,9 +3376,26 @@ Fichier livré avec `?test=1` (vraie clé), département 29, zonages simulés au
 
 **Vérifié sur la version publiée (v2.83)** — 17 déc. 2026, Chromium piloté (Playwright, 1 280 × 900), `?test=1`, services réels : 47.76827, -4.00691 → « Archipel des Glénan ; Archipel de Glenan » ; 48.3012, -4.4500 → Natura `false`, aucun nom. Aucune erreur JavaScript. Lien non ouvert.
 
+### 23.10 Nature du fond par code Shom *(v2.84)*
+Fichier livré avec `?test=1` (vraie clé `champ_Q2hhbXAtNzIxOTE3MQ[]`), réponse du Shom simulée, les 24 codes un par un :
+
+| Options dans le lien | Codes |
+|---|---|
+| Sable | NFS, NFSF, NFSG, NFGS, NFSFG |
+| Vase | NFV, NFGV, NFVG |
+| Sable **et** Vase | NFSV, NFSFV, NFVS, NFVSF, NFSGV, NFSSi, NFSFSi |
+| Sable **et** Roche | NFCS, NFSC, NFSFC |
+| Roche | NFRoche, NFC, NFCG, NFGC, NFCV |
+| aucune | NFG |
+
+1. Tout code connu de la carte a une correspondance ; toute option envoyée existe dans le formulaire.
+2. « Sable ou vase » n'apparaît dans aucun des liens construits par le harnais.
+
+**Exécution du 17 déc. 2026 (v2.84)** — `test_preremplissage_dn_chromium.js` 136/136 ; reste de la série au vert, sauf `test_interface_chromium.js`, instable : 0 à 3 échecs selon le passage (virgule ambiguë, inversion), les mêmes sur la v2.83 rejouée le même jour. Options du formulaire relues sur la page publique de préremplissage : les sept libellés attendus, sans « Sable ou vase ». Table identique à celle de la base. En local avec les **vrais services** : 47.76827, -4.00691 (sables et graviers) → « Sable », « Maërl » ; 43.2678, 6.6228 (vases et sables fins) → « Sable », « Vase », « Herbier (posidonie, zostère) » ; 48.3012, -4.4500 (Shom sans donnée) → rien.
+
 ### 23.6 Non couvert par le harnais — à vérifier sur DN, une fois les clés relevées
-- Ouvrir un vrai lien sur 152356 (crée un brouillon = écriture DN, avec l'accord de Nicolas) et vérifier champ par champ que chaque valeur arrive : format accepté par le champ formaté « Coordonnées GPS », option « Sable ou vase » / « Roche » existante, commune reconnue, `true` qui ouvre bien le bloc conditionnel Natura.
-- *(v2.80)* Avec `?test=1`, sur un point en site Natura 2000 proche d'un herbier : la question « herbier ou maërl » s'ouvre sur « Oui » (**fait** par Nicolas le 17/12/2026). *(v2.81)* Au 47.76827, -4.00691, « Nature du fond » s'ouvre sur « Maërl » : **pas encore fait**. Crée un brouillon, à ne pas déposer.
+- Ouvrir un vrai lien sur 152356 (crée un brouillon = écriture DN, avec l'accord de Nicolas) et vérifier champ par champ que chaque valeur arrive : format accepté par le champ formaté « Coordonnées GPS », options « Sable » / « Vase » / « Roche » existantes, commune reconnue, `true` qui ouvre bien le bloc conditionnel Natura.
+- *(v2.80)* Avec `?test=1`, sur un point en site Natura 2000 proche d'un herbier : la question « herbier ou maërl » s'ouvre sur « Oui » (**fait** par Nicolas le 17/12/2026). *(v2.81)* Au 47.76827, -4.00691, « Nature du fond » s'ouvre sur « Sable » et « Maërl » *(v2.84)* : **pas encore fait**. Crée un brouillon, à ne pas déposer.
 - *(v2.83)* Avec `?test=1`, sur un point en site Natura 2000 (47.76827, -4.00691) : « Nom du ou des sites Natura 2000 » s'ouvre rempli. **Pas encore fait** (crée un brouillon, à ne pas déposer).
 - **À refaire après toute retouche du formulaire DN** : une clé changée est ignorée sans message.
 - Rendu à 390 px et dans l'iframe d'amidomar.beta.gouv.fr (ouverture du nouvel onglet).

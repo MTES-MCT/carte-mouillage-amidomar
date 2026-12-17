@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.83 (décembre 2026)  
+**Version:** 2.84 (décembre 2026)  
 **Dernière mise à jour:** 17 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -991,14 +991,25 @@ La **carte fantôme** de détection terre/mer (§4.4) n'est pas concernée : ell
 | Lieu-dit | même condition | `lieu` de la zone, ex. « La Bouillabaisse » |
 | Natura 2000 | API Carto (ou son repli) a répondu : site trouvé → `true` + nom(s) ; vérifié vide → `false`. Service injoignable → **rien** (jamais « non » par défaut) | `true` / `false` ; *(v2.83)* noms dans le champ « Nom du ou des sites Natura 2000 », séparés par « ; » (certains noms contiennent une virgule) |
 | Rayon d'évitage | calcul fait dans la carte (mouillage existant à moins de 100 m **et** longueur + colonne saisies, §4.2) | mètres entiers |
-| Nature du fond | le Shom répond : sables, vases → « Sable ou vase » ; roche, cailloutis → « Roche » ; graviers → rien. *(v2.81)* S'y ajoutent « Herbier (posidonie, zostère) » et « Maërl » quand l'OFB en connaît un **au point exact** (à 50 m seulement : rien, cela ne dit pas le fond sous le mouillage) ; jamais la matte morte. Pour la part du Shom, même règle que la passe « contexte » de la base (arbitrage du 17/11/2026) | libellé exact de l'option DN |
+| Nature du fond | *(v2.84)* le Shom répond : correspondance par **code**, voir le tableau ci-dessous ; une ou deux options (« Sable », « Vase », « Roche »), graviers seuls → rien. *(v2.81)* S'y ajoutent « Herbier (posidonie, zostère) » et « Maërl » quand l'OFB en connaît un **au point exact** (à 50 m seulement : rien, cela ne dit pas le fond sous le mouillage) ; jamais la matte morte. Pour la part du Shom, même règle que la passe « contexte » de la base (arbitrages des 17/11 et 17/12/2026) | libellé exact de l'option DN |
 | Herbier ou maërl à moins de 50 m *(v2.80)* | un herbier ou un fond de maërl est connu de l'OFB à moins de 50 m (une seule des deux couches suffit, même si l'autre est muette) → « Oui ». Rien de connu ou service muet → **rien**, et **jamais « Non »** : l'inventaire n'est pas opposable, et un « Non » à tort ferait sauter la description des incidences (besoin validé par Nicolas le 17/12/2026). Même méthode que la base des AOT | `Oui`, libellé exact de l'option DN (choix simple) |
+
+**Nature du fond : code Shom → options cochées** *(v2.84, validé par Nicolas le 17/12/2026)* :
+
+| Options cochées | Codes Shom |
+|---|---|
+| Sable | NFS, NFSF, NFSG, NFGS, NFSFG |
+| Vase | NFV, NFGV, NFVG |
+| Sable **et** Vase | NFSV, NFSFV, NFVS, NFVSF, NFSGV, NFSSi, NFSFSi |
+| Sable **et** Roche | NFCS, NFSC, NFSFC |
+| Roche | NFRoche, NFC, NFCG, NFGC, NFCV |
+| aucune | NFG |
 
 **Jamais dans le lien** : longueur ou immatriculation du navire, colonne d'eau saisie, ni rien qui désigne l'usager. Le lien contient la position du mouillage souhaité, comme le bouton « Copier ».
 
 **Quand le bouton est caché** — tant que `DN_PREREMPLISSAGE.demarche` ou la clé du champ GPS est vide (état livré en v2.45 : les clés DN ne sont pas encore relevées) ; pendant les vérifications du point (un lien partirait à moitié vide) ; dans la vue `?vue=existant` (pas une première demande) ; après « Effacer le point ».
 
-**Configuration** — bloc `DN_PREREMPLISSAGE` (§6). Les clés `champ_…` se relèvent sur la page `/preremplir/<nom>` de la démarche (option « opendata » activée côté DN). **Piège** : un champ DN supprimé puis recréé change de clé, et DN ignore alors la valeur **sans message** ; une valeur hors liste ou hors bornes est ignorée de même. Après toute retouche du formulaire DN, revérifier le lien (TESTS_FONCTIONNELS.md §23.6).
+**Configuration** — bloc `DN_PREREMPLISSAGE` (§6). Les clés `champ_…` se relèvent sur la page `/preremplir/<nom>` de la démarche (option « opendata » activée côté DN). **Piège** : un champ DN supprimé puis recréé change de clé, et DN ignore alors la valeur **sans message** ; une valeur hors liste ou hors bornes est ignorée de même. Dans un choix multiple, **une seule** valeur inconnue fait refuser tout le tableau *(constaté le 17/12/2026)*. Après toute retouche du formulaire DN, revérifier le lien (TESTS_FONCTIONNELS.md §23.6).
 
 **Limites** — l'usager peut modifier les valeurs préremplies (c'est sa déclaration) ; les brouillons d'une démarche en mode test sont supprimés à chaque retouche du formulaire DN.
 
@@ -1124,7 +1135,7 @@ const DN_PREREMPLISSAGE = {
   base: 'https://demarche.numerique.gouv.fr/commencer/',
   demarche: '',   // nom de la démarche 152356 dans l'adresse — vide : bouton caché
   champs: { gps:'', departement:'', commune:'', lieuDit:'', natura:'', naturaSite:'', rayon:'', natureFond:'', herbier50m:'' },
-  natureFond: { sable:'Sable ou vase', vase:'Sable ou vase', dur:'Roche' },  // famille Shom → option DN
+  natureFond: { NFS:['Sable'], NFSV:['Sable','Vase'], NFCS:['Sable','Roche'], … },  // code Shom → options DN, 24 codes (v2.84)
   fondHabitat: { herbiers:'Herbier (posidonie, zostère)', maerl:'Maërl' },   // OFB au point exact → option DN (v2.81)
   communes: { 'Saint-Tropez':['83990','83119'], … }                         // [code postal, INSEE]
 };
@@ -1709,6 +1720,16 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.84 — 17 décembre 2026
+**Lien vers la Première demande : « Sable » et « Vase » séparés dans la « Nature du fond »**
+- Besoin validé par Nicolas (17/12/2026) : le formulaire propose désormais « Sable » et « Vase » à la place de « Sable ou vase ». La carte envoyait encore l'ancien libellé, et DN refuse **tout** le tableau dès qu'une valeur est inconnue : ni sable, ni vase, ni l'herbier ou le maërl envoyés avec eux n'étaient plus préremplis.
+- Ce qui change : la correspondance se fait par **code Shom** (tableau du §4.8) et non plus par famille. Un fond mixte coche deux options (« Sables vaseux » → « Sable » et « Vase »).
+- Effets voulus : sables et cailloutis → « Sable » **et** « Roche » (au lieu de « Roche » seule) ; sables et graviers → « Sable », graviers envasés → « Vase » (rien auparavant). Graviers seuls : toujours rien.
+- Inchangé : la clé du champ, l'affichage de la carte et ses conseils d'ancrage (toujours par famille), l'ajout de l'herbier et du maërl (v2.81).
+- Même table que la base des AOT, qui préremplit la Poursuite.
+- Vérifié en lecture le 17/12/2026 sur la page publique de préremplissage : clé inchangée, « Sable ou vase » absent, « Sable » et « Vase » présents.
+- Tests : §23.10 de `TESTS_FONCTIONNELS.md`.
 
 ### v2.83 — 17 décembre 2026
 **Lien vers la Première demande : nom du ou des sites Natura 2000 prérempli**
