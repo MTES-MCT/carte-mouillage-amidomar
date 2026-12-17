@@ -3365,6 +3365,8 @@ OFB simulé, département 29 (pas de règle locale, donc bouton toujours propos�
 
 **Exécution du 17 déc. 2026 (v2.81)** — `test_preremplissage_dn_chromium.js` 92/92, série complète au vert.
 
+**Vérifié sur la version publiée (v2.81)** — 17 déc. 2026, navigateur intégré, `?test=1`, services réels : 47.76827, -4.00691 → Natura `true`, herbier `Oui`, nature du fond « Maërl » ; 48.3006, -4.4500 (maërl à moins de 50 m seulement) → `Oui`, pas de nature du fond ; 43.2678, 6.6228 → `Oui`, « Sable ou vase » et « Herbier (posidonie, zostère) ». Aucune erreur JavaScript. Lien non ouvert.
+
 ### 23.6 Non couvert par le harnais — à vérifier sur DN, une fois les clés relevées
 - Ouvrir un vrai lien sur 152356 (crée un brouillon = écriture DN, avec l'accord de Nicolas) et vérifier champ par champ que chaque valeur arrive : format accepté par le champ formaté « Coordonnées GPS », option « Sable ou vase » / « Roche » existante, commune reconnue, `true` qui ouvre bien le bloc conditionnel Natura.
 - *(v2.80)* Avec `?test=1`, sur un point en site Natura 2000 proche d'un herbier : la question « herbier ou maërl » s'ouvre sur « Oui » (**fait** par Nicolas le 17/12/2026). *(v2.81)* Au 47.76827, -4.00691, « Nature du fond » s'ouvre sur « Maërl » : **pas encore fait**. Crée un brouillon, à ne pas déposer.
