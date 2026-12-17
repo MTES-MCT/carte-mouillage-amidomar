@@ -1177,7 +1177,8 @@
         natura:      'champ_Q2hhbXAtNjMxNDc3NQ', // « …en zone Natura 2000 ? » (oui/non) — true / false
         naturaSite:  '',          // nom du ou des sites Natura 2000 — pas de champ au 14/12/2026
         rayon:       'champ_Q2hhbXAtNzIxOTE3Mw', // « Rayon d'évitage » (nombre) — mètres entiers
-        natureFond:  'champ_Q2hhbXAtNzIxOTE3MQ' // « Nature du fond » (choix multiple) — tableau de libellés exacts
+        natureFond:  'champ_Q2hhbXAtNzIxOTE3MQ', // « Nature du fond » (choix multiple) — tableau de libellés exacts
+        herbier50m:  'champ_Q2hhbXAtNzIxOTMxNQ'  // « …sur un herbier ou un fond de maërl, ou à moins de 50 m ? » (choix simple) — « Oui » ou rien, jamais « Non » (v2.80)
       },
       // Famille Shom (voir NATURES_FOND) → option de la liste DN. Arbitrage de
       // Nicolas du 17/11/2026, le même que la passe « contexte » de la base :
@@ -3238,7 +3239,7 @@
     function dnActif() {
       return dnConfigure() && !(DN_PREREMPLISSAGE.reserveAuTest && !new URLSearchParams(location.search).has('test'));
     }
-    /* ctx = { lat, lng, dep, natura, fond, zone } tels que reçus au clic ;
+    /* ctx = { lat, lng, dep, natura, fond, zone, herbier50m } tels que reçus au clic ;
        saisie = lireSaisieEvitage() ou null. Renvoie [[clé, valeur]…], une
        valeur tableau étant envoyée en « clé[]=… » (champ Commune de DN). */
     function valeursDN(ctx, saisie) {
@@ -3260,6 +3261,9 @@
         const option = DN_PREREMPLISSAGE.natureFond[ctx.fond.famille];
         if (option) ajouter(c.natureFond, [option]);
       }
+      // v2.80 : « Oui » ou rien. Jamais « Non » : l'inventaire de l'OFB n'est pas
+      // opposable, et un « Non » à tort ferait sauter la description des incidences.
+      if (ctx.herbier50m === true) ajouter(c.herbier50m, 'Oui');
       return v;
     }
     function adresseDN(ctx, saisie) {
@@ -4920,8 +4924,14 @@
     };
 
     // Renvoie la liste des propriétés des objets au point, ou undefined en cas d'échec.
-    async function interrogerUnHabitat(h, lngLat, signal) {
-      const filtre = `INTERSECTS(geom, SRID=4326;POINT(${lngLat.lng} ${lngLat.lat}))`;
+    // `rayon` (facultatif, en mètres réels) : cherche autour du point au lieu du point exact.
+    async function interrogerUnHabitat(h, lngLat, signal, rayon) {
+      const point = `SRID=4326;POINT(${lngLat.lng} ${lngLat.lat})`;
+      // v2.80 : le service compte en mètres Mercator, plus courts que les mètres
+      // réels (50 n'en feraient que 36 en Méditerranée) : on corrige de 1/cos(latitude).
+      const filtre = rayon
+        ? `DWITHIN(geom,${point},${(rayon / Math.cos(lngLat.lat * Math.PI / 180)).toFixed(1)},meters)`
+        : `INTERSECTS(geom, ${point})`;
       const rep = await fetch(WFS_OFB_HABITAT + h.couche + '&propertyName=' + h.champs +
                               '&CQL_FILTER=' + encodeURIComponent(filtre), { signal });
       if (!rep.ok) throw new Error('http ' + rep.status);
@@ -4948,6 +4958,24 @@
         });
         return { herbiers, maerl: !!(maerl && maerl.length), coralligene: !!(cora && cora.length),
                  echec: [herb, maerl, cora].some(r => r === undefined) };
+      } finally { clearTimeout(t); }
+    }
+
+    /* ---------- v2.80 : herbier ou maërl à moins de 50 m (lien DN seulement) ----------
+       Répond à la question « sur un herbier ou un fond de maërl, ou à moins de
+       50 m ? » de la Première demande. Ne change RIEN à l'écran : les points de
+       vigilance restent calculés au point exact. Pas le coralligène, sur lequel
+       la question ne porte pas. Même méthode que la base des AOT.
+       Vrai si une des deux couches trouve, même si l'autre est muette ; faux
+       sinon, ce qui veut dire « on ne sait pas » et n'est jamais envoyé. */
+    const RAYON_HERBIER_DN = 50;   // m — distance fixée par la question du formulaire
+    async function herbierOuMaerlProche(lngLat) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), CONFIG.delaiHabitats);
+      try {
+        const listes = await Promise.all(['herbiers', 'maerl'].map(k =>
+          interrogerUnHabitat(HABITATS_OFB[k], lngLat, ctrl.signal, RAYON_HERBIER_DN).catch(() => [])));
+        return listes.some(l => l.length > 0);
       } finally { clearTimeout(t); }
     }
 
@@ -5550,7 +5578,7 @@
       // bloc entier s'affiche d'un coup, sans faire sautiller le popup.
       // v2.39 : les habitats sensibles de l'OFB rejoignent le même peloton.
       // v2.43 : les sites sensibles pour les oiseaux et les phoques (OFB) aussi.
-      const [{ natura, znieff, echec }, fond, dep, fiches, zones, prof, habitats, faune] = await Promise.all([
+      const [{ natura, znieff, echec }, fond, dep, fiches, zones, prof, habitats, faune, herbier50m] = await Promise.all([
         interrogerZonesProtegees(lngLat),
         interrogerNatureFond(lngLat),
         interrogerDepartement(lngLat),
@@ -5558,7 +5586,8 @@
         chargerZonesAOT(),
         promesseProfondeur,
         interrogerHabitatsSensibles(lngLat),
-        interrogerSitesFaune(lngLat)
+        interrogerSitesFaune(lngLat),
+        herbierOuMaerlProche(lngLat)   // v2.80 : pour le lien DN seulement
       ]);
       if (jeton !== jetonClic) return;            // clic remplacé pendant l'attente
 
@@ -5627,7 +5656,7 @@
       if (/env-verdict--(non|pro)/.test(verdict)) coordonneesMasquees = true;
       // v2.45 : le point est vérifié, le lien DN peut partir (bouton dans le
       // bloc « à reporter », donc absent quand les coordonnées sont retenues).
-      majBoutonDN({ lat, lng, dep, fond, zone: zoneAOTauPoint(lngLat, zones),
+      majBoutonDN({ lat, lng, dep, fond, herbier50m, zone: zoneAOTauPoint(lngLat, zones),
                     natura: (natura.length || !echec) ? natura : null });
 
       /* v2.61 : « Non vérifié ici » remonte sous le bandeau (un verdict ne doit

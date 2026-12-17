@@ -3170,7 +3170,7 @@ réseau coupé. Dernière exécution : 18 nov. 2026 — 22/22.*
 3. Bloc replié : détail caché, **un seul** bouton, compte de l'intitulé = nombre de points.
 4. Détail : le message de l'OFB tel quel (« Posidonie : espèce protégée. Pour mouiller j'évite les zones sombres… »), le lien vers l'arrêté du préfet maritime n°123/2019, l'avertissement « il ne fait pas foi » **une seule fois**.
 5. **Pas de blocage** : bloc non rouge, bloc « À reporter » affiché.
-6. Trois requêtes OFB au point, `propertyName` limité à `herbier,subtitle,url` / `legende` / `biocenose` ; aucun champ `auteur` ni `validateur` demandé.
+6. Trois requêtes OFB au point (plus deux à 50 m pour le lien DN, *v2.80*, §23.8), `propertyName` limité à `herbier,subtitle,url` / `legende` / `biocenose` ; aucun champ `auteur` ni `validateur` demandé.
 7. 0 `pageerror`.
 
 ### 20.3 Maërl et coralligène au point
@@ -3338,8 +3338,29 @@ LIMTM simulé (83) et un herbier de posidonie simulé. Dernière exécution : 14
 
 > **Essai de Nicolas, 15 déc. 2026** (v2.73 publiée, `?test=1`) : le formulaire de la démarche en test s'ouvre prérempli, toutes les valeurs arrivent (« Oui, tout est rempli »). À refaire après toute retouche du formulaire et à la publication de la démarche.
 
+### 23.8 Herbier ou maërl à moins de 50 m *(v2.80)*
+OFB simulé, département 29 (pas de règle locale, donc bouton toujours proposé), Natura 2000 trouvé :
+
+| Cas | Valeur dans le lien | Point de vigilance herbier / maërl |
+|---|---|---|
+| posidonie au point (43.2678, 6.6228) | `Oui` | oui |
+| posidonie à moins de 50 m, rien au point (43.0320, 6.1700) | `Oui` | **aucun** |
+| maërl au point (48.3000, -4.4500) | `Oui` | oui |
+| maërl à moins de 50 m, rien au point (48.3006, -4.4500) | `Oui` | **aucun** |
+| rien à moins de 50 m (48.3012, -4.4500) | absente | aucun |
+| herbiers muets, maërl trouvé à moins de 50 m | `Oui` | aucun |
+| herbiers muets, maërl vide | absente | aucun |
+| les deux couches muettes | absente, autres valeurs toujours envoyées | aucun |
+
+1. Deux requêtes `DWITHIN` (herbiers, maërl ; pas le coralligène), rayon `68.4` à 43,032° de latitude.
+2. Fichier livré : `Oui` sur la vraie clé de la question, en valeur simple (pas de `[]`).
+3. « Non » n'apparaît dans aucun des liens construits par le harnais.
+
+**Exécution du 17 déc. 2026 (v2.80, sur la v2.79)** — `test_preremplissage_dn_chromium.js` 68/68 ; série complète au vert. Les cinq premiers points du tableau ont aussi été rejoués avec le **vrai service de l'OFB** (département simulé) : mêmes valeurs. Deux harnais instables : `test_accessibilite_couches_chromium.js` a dépassé son délai de chargement une fois, puis 22/22 trois fois ; `test_interface_chromium.js` échoue par moments sur 1 à 3 contrôles, **y compris sur la v2.78** : il interroge le vrai service de recherche d'adresses. Réseau coupé, la v2.78 et cette version donnent le même résultat.
+
 ### 23.6 Non couvert par le harnais — à vérifier sur DN, une fois les clés relevées
 - Ouvrir un vrai lien sur 152356 (crée un brouillon = écriture DN, avec l'accord de Nicolas) et vérifier champ par champ que chaque valeur arrive : format accepté par le champ formaté « Coordonnées GPS », option « Sable ou vase » / « Roche » existante, commune reconnue, `true` qui ouvre bien le bloc conditionnel Natura.
+- *(v2.80)* Avec `?test=1`, sur un point en site Natura 2000 proche d'un herbier : la question « herbier ou maërl » s'ouvre sur « Oui » et reste modifiable. Crée un brouillon, à ne pas déposer. **Pas encore fait.**
 - **À refaire après toute retouche du formulaire DN** : une clé changée est ignorée sans message.
 - Rendu à 390 px et dans l'iframe d'amidomar.beta.gouv.fr (ouverture du nouvel onglet).
 

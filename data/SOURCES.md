@@ -534,6 +534,22 @@ détaillés** : à 6.6228 / 43.2678 un secteur Posidonie répond, à 6.622611 /
 43.26771 (20 m plus loin) plus rien. Un clic peut donc dire « herbier » là où la
 couche affichée n'en dessine pas, et inversement.
 
+**Recherche à 50 m** (v2.80, 17/12/2026) — pour préremplir la question DN
+« herbier ou maërl à moins de 50 m », couches Nav&Co et maërl 2024 :
+`DWITHIN(geom,SRID=4326;POINT(lon lat),<rayon>,meters)`. **Piège : le service
+compte en mètres Mercator** (couches en EPSG:3857), malgré l'unité `meters` : 50
+n'y font que 50 × cos(latitude) mètres réels, environ 36 m en Méditerranée.
+Envoyer `rayon = 50 / cos(latitude)`, soit 68,4 à Hyères et 75,2 à Brest.
+Réponses constatées le 17/12/2026 :
+
+| Point (lat, lon) | Au point exact | À moins de 50 m |
+|---|---|---|
+| 43.2678, 6.6228 | posidonie | posidonie |
+| 43.0320, 6.1700 | rien | posidonie |
+| 48.3000, -4.4500 | maërl | maërl |
+| 48.3006, -4.4500 | rien | maërl |
+| 48.3012, -4.4500 | rien | rien |
+
 **Message Nav&Co** (relu le 18/11, 3 527 secteurs) : titre unique « Zone
 fragile : vigilance mouillage » ; `subtitle` en quatre variantes (posidonie ;
 zostère marine ou naine « en évolution », avec ou sans « espèce protégée ») ;

@@ -116,6 +116,12 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **17/12/2026** — v2.80 : « Oui » prérempli à la question herbier / maërl
+  du formulaire. Même règle que pour Natura 2000 : ne jamais envoyer un
+  « Non » que la carte ne peut pas garantir. Piège : deux sessions
+  préparaient chacune une « v2.79 » le même jour — vérifier `origin/main` et
+  les autres sessions avant de prendre un numéro. Avant d'attribuer un échec
+  de harnais à l'instabilité, le rejouer sur la version précédente.
 - **17/12/2026** — v2.79 : bandeau orange « habitat sensible ». Règle
   posée par Nicolas : sur un herbier, du maërl ou du coralligène, la carte
   **invite** à déplacer le mouillage — jamais un ordre ni un refus, car ce

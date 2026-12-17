@@ -115,7 +115,7 @@ const habitat = e => e.points.filter(p => /Herbier|maërl|Coralligène/.test(p.n
     chk("l'avertissement « indicatif » est présent une seule fois", (e.detail.match(/il ne fait pas foi/g)||[]).length===1);
     chk('pas de blocage : bloc non rouge, coordonnées affichées', e.classe!=='env-rouge' && e.coords, e.classe);
     chk('3 couches OFB interrogées au point, champs limités',
-        requetesOFB.length===3 && requetesOFB.every(u=>/propertyName=(herbier,subtitle,url|legende|biocenose)&/.test(u)), requetesOFB.length+' requêtes');
+        requetesOFB.filter(u=>/INTERSECTS/.test(u)).length===3 && requetesOFB.length===5 /* v2.80 : + 2 recherches à 50 m, pour le lien DN */ && requetesOFB.every(u=>/propertyName=(herbier,subtitle,url|legende|biocenose)&/.test(u)), requetesOFB.length+' requêtes');
     chk('aucun nom d\'auteur demandé', requetesOFB.every(u=>!/auteur|validateur/.test(u)));
     await page.screenshot({path:'/tmp/amidomar_habitats_posidonie.png'});
     chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / '));

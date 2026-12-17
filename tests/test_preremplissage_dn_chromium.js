@@ -18,7 +18,7 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
 
 const HTML = fs.readFileSync(ROOT+'/index.html','utf8');
 const CLES = { demarche:'demarche-test', gps:'champ_GPS', departement:'champ_DEP', commune:'champ_COM',
-               lieuDit:'champ_LIEU', natura:'champ_N2000', naturaSite:'champ_SITE', rayon:'champ_RAYON', natureFond:'champ_FOND' };
+               lieuDit:'champ_LIEU', natura:'champ_N2000', naturaSite:'champ_SITE', rayon:'champ_RAYON', natureFond:'champ_FOND', herbier50m:'champ_HERBIER' };
 function htmlConfigure() {
   // v2.73 : le fichier livré porte les vraies clés ; on les remplace par des clés fictives.
   let h = HTML.replace(/demarche: '[^']*',/, `demarche: '${CLES.demarche}',`);
@@ -27,10 +27,13 @@ function htmlConfigure() {
   return h;
 }
 
-/* o = { configure, numdep, fond (code Shom ou null), natura ('site' | 'vide' | 'panne'), query } */
+/* o = { configure, numdep, fond (code Shom ou null), natura ('site' | 'vide' | 'panne'), query,
+   ofb (v2.80) : { herbiers, maerl } → 'exact' (trouvé au point, donc aussi à 50 m) | '50m' (à 50 m seulement)
+   | 'muet' (service coupé) ; absent = rien. Les requêtes reçues sont rangées dans page.ofbVues. */
 async function ouvrir(b, o) {
   const page = await b.newPage({viewport:{width:1440,height:900}});
   const pe=[]; page.on('pageerror',e=>pe.push(e.message));
+  page.ofbVues = [];
   await page.route('**/*', async route => {
     const u = route.request().url();
     if (u.startsWith(`http://127.0.0.1:${PORT}/`)) {
@@ -50,8 +53,15 @@ async function ouvrir(b, o) {
       return route.fulfill({status:200,contentType:'application/json',
         body: FC(site ? [{type:'Feature',properties:{sitename:'Site de test'}}] : [])});
     }
-    if (u.includes('wxs.ofb.fr/geoserver/habitat/wfs'))
-      return route.fulfill({status:200,contentType:'application/json',body:FC([])});
+    if (u.includes('wxs.ofb.fr/geoserver/habitat/wfs')) {
+      const d = decodeURIComponent(u); page.ofbVues.push(d);
+      const k = /herbiers_emprise_simple/.test(d) ? 'herbiers' : /banc_maerl/.test(d) ? 'maerl' : 'coralligene';
+      const etat = (o.ofb || {})[k], a50 = /DWITHIN/.test(d);
+      if (etat === 'muet') return route.abort();
+      const trouve = etat === 'exact' || (etat === '50m' && a50);
+      const props = k === 'herbiers' ? {herbier:'Posidonie',subtitle:'message de test',url:''} : {legende:'Bancs de maërl'};
+      return route.fulfill({status:200,contentType:'application/json',body:FC(trouve ? [{type:'Feature',properties:props}] : [])});
+    }
     return route.abort();   // WFS de repli Natura compris : en « panne », tout échoue
   });
   await page.goto(`http://127.0.0.1:${PORT}/index.html${o.query!==undefined ? o.query : (o.configure ? '?test=1' : '')}`,{waitUntil:'load'});
@@ -74,7 +84,8 @@ async function lien(page) {
     return { visible:true, href:a.href, target:a.target, rel:a.rel, texte:a.textContent.trim() };
   });
 }
-const params = href => { const u=new URL(href); const p={}; u.searchParams.forEach((v,k)=>{ (p[k]=p[k]||[]).push(v); }); return { chemin:u.pathname, p }; };
+const liensVus = [];   // v2.80 : tous les liens construits, pour le contrôle « jamais Non »
+const params = href => { liensVus.push(href); const u=new URL(href); const p={}; u.searchParams.forEach((v,k)=>{ (p[k]=p[k]||[]).push(v); }); return { chemin:u.pathname, p }; };
 
 (async()=>{
   await new Promise(r=>srv.listen(PORT,r));
@@ -182,6 +193,37 @@ const params = href => { const u=new URL(href); const p={}; u.searchParams.forEa
   const cles = Object.keys(q.p).sort();
   chk('cinq champs envoyés : GPS, commune, lieu-dit, Natura 2000, nature du fond ; ni département ni nom de site', cles.length===5 && cles.every(k=>/^champ_Q2hhbXAt[A-Za-z0-9]+(\[\])?$/.test(k)), cles.join(' '));
   chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / ')); await page.close();
+
+  console.log('--- §23.8 Herbier ou maërl à moins de 50 m : « Oui » ou rien (v2.80) ---');
+  const vigilance = p => p.evaluate(()=>[...document.querySelectorAll('#env-block .env-vig-nom')].map(x=>x.textContent).filter(x=>/herbier|maërl/i.test(x)).length);
+  const CAS = [ // libellé, point, OFB simulé, valeur attendue, points de vigilance herbier / maërl attendus
+    ['posidonie au point',                        '43.2678, 6.6228',  {herbiers:'exact'},                'Oui', 1],
+    ['posidonie à moins de 50 m, rien au point',  '43.0320, 6.1700',  {herbiers:'50m'},                  'Oui', 0],
+    ['maërl au point',                            '48.3000, -4.4500', {maerl:'exact'},                   'Oui', 1],
+    ['maërl à moins de 50 m, rien au point',      '48.3006, -4.4500', {maerl:'50m'},                     'Oui', 0],
+    ['rien à moins de 50 m',                      '48.3012, -4.4500', {},                                null,  0],
+    ['herbiers muets, maërl trouvé',              '48.3006, -4.4500', {herbiers:'muet', maerl:'50m'},    'Oui', 0],
+    ['herbiers muets, maërl vide',                '48.3012, -4.4500', {herbiers:'muet'},                 null,  0],
+    ['les deux couches muettes',                  '48.3000, -4.4500', {herbiers:'muet', maerl:'muet'},   null,  0] ];
+  for (const [nom, point, ofb, attendu, nbVig] of CAS) {
+    ({page,pe} = await ouvrir(b, {configure:true, numdep:'29', fond:'NFS', natura:'site', ofb}));   // 29 : pas de règle locale, bouton toujours proposé
+    await aller(page, point);
+    l = await lien(page); q = params(l.href||'https://x/');
+    chk(nom+' : '+(attendu ? '« Oui »' : 'valeur absente'), l.visible===true && JSON.stringify(q.p.champ_HERBIER)===(attendu ? '["Oui"]' : undefined) && !q.p['champ_HERBIER[]'], JSON.stringify(q.p.champ_HERBIER));
+    chk(nom+' : autres valeurs toujours envoyées, '+nbVig+' point de vigilance herbier / maërl à l\'écran', !!q.p.champ_GPS && (q.p.champ_N2000||[])[0]==='true' && await vigilance(page)===nbVig, String(await vigilance(page)));
+    if (nom === 'posidonie à moins de 50 m, rien au point') {
+      const r50 = page.ofbVues.filter(u=>/DWITHIN/.test(u));
+      chk('recherche à 50 m : herbiers et maërl seulement, pas le coralligène', r50.length===2 && !r50.some(u=>/coralligene/.test(u)), r50.length+' requêtes');
+      chk('rayon corrigé en mètres Mercator : 68.4 à 43,032° (50 / cos)', r50.every(u=>/DWITHIN\(geom,SRID=4326;POINT\(6\.17 43\.032\),68\.4,meters\)/.test(u)), (r50[0]||'').split('CQL_FILTER=')[1]);
+    }
+    chk(nom+' : aucune pageerror', pe.length===0, pe.slice(0,2).join(' / ')); await page.close();
+  }
+  ({page,pe} = await ouvrir(b, {configure:false, numdep:'83', fond:'NFS', natura:'site', query:'?test=1', ofb:{herbiers:'exact'}}));
+  await aller(page, '43.2678, 6.6228');
+  l = await lien(page); q = params(l.href||'https://x/');
+  chk('fichier livré : « Oui » sur la vraie clé de la question', JSON.stringify(q.p.champ_Q2hhbXAtNzIxOTMxNQ)==='["Oui"]', JSON.stringify(q.p.champ_Q2hhbXAtNzIxOTMxNQ));
+  await page.close();
+  chk('« Non » n\'apparaît dans aucun des liens construits', liensVus.length>10 && !liensVus.some(h=>/=non(&|$)/i.test(h)), liensVus.length+' liens');
 
   console.log('RESULTAT §23 (Chromium) : '+ok+' OK, '+ko+' ECHEC');
   await b.close(); srv.close();

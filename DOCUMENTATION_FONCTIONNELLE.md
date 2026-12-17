@@ -1,7 +1,7 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.79 (décembre 2026)  
-**Dernière mise à jour:** 15 décembre 2026  
+**Version:** 2.80 (décembre 2026)  
+**Dernière mise à jour:** 17 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
 ---
@@ -601,6 +601,7 @@ Demande de Nicolas (18/11/2026) : compléter la donnée environnement avec les i
   - coralligène : « Le coralligène est un récif construit en plusieurs siècles par des algues calcaires et des animaux fixés : l'ancre et la chaîne le brisent. Pour mouiller, évitez ces fonds rocheux. Ancrez-vous dans les zones sableuses. »
   - Les messages de l'OFB (herbiers, sites oiseaux et phoques) restent **tels quels**, à la première personne : règle du 18/11/2026 inchangée.
   - Chiffres (« moins d'un millimètre par an », « plusieurs siècles ») **non vérifiés** dans une source.
+- **Recherche à 50 m, pour le lien DN seulement** *(v2.80)* : `herbierOuMaerlProche` interroge en plus les couches herbiers et maërl (pas le coralligène) à moins de 50 m du point. Le résultat n'est **jamais affiché** : les points de vigilance restent calculés au point exact. Voir §4.8.
 - **Un message par type d'herbier** : plusieurs polygones identiques au point ne donnent qu'une carte.
 - **Champs limités** (`propertyName`) : les inventaires portent aussi des noms d'auteurs et de validateurs, qui n'ont rien à faire dans la carte (dépôt public) — ils ne sont jamais demandés.
 - **Avertissement affiché une seule fois sous les habitats** : « Inventaire de l'OFB, indicatif : il ne fait pas foi. Sur place, c'est ce que vous voyez qui compte. » *(v2.47, raccourci à la demande de Nicolas ; avant : « … il ne fait pas foi. Un habitat peut exister hors des zones cartographiées ; sur place, c'est ce que vous voyez qui compte. »)*
@@ -989,6 +990,7 @@ La **carte fantôme** de détection terre/mer (§4.4) n'est pas concernée : ell
 | Natura 2000 | API Carto (ou son repli) a répondu : site trouvé → `true` + nom(s) ; vérifié vide → `false`. Service injoignable → **rien** (jamais « non » par défaut) | `true` / `false` ; noms séparés par des virgules |
 | Rayon d'évitage | calcul fait dans la carte (mouillage existant à moins de 100 m **et** longueur + colonne saisies, §4.2) | mètres entiers |
 | Nature du fond | le Shom répond : sables, vases → « Sable ou vase » ; roche, cailloutis → « Roche » ; graviers → rien. Jamais herbier, maërl ni matte morte (le Shom ne les voit pas). Même règle que la passe « contexte » de la base (arbitrage du 17/11/2026) | libellé exact de l'option DN |
+| Herbier ou maërl à moins de 50 m *(v2.80)* | un herbier ou un fond de maërl est connu de l'OFB à moins de 50 m (une seule des deux couches suffit, même si l'autre est muette) → « Oui ». Rien de connu ou service muet → **rien**, et **jamais « Non »** : l'inventaire n'est pas opposable, et un « Non » à tort ferait sauter la description des incidences (besoin validé par Nicolas le 17/12/2026). Même méthode que la base des AOT | `Oui`, libellé exact de l'option DN (choix simple) |
 
 **Jamais dans le lien** : longueur ou immatriculation du navire, colonne d'eau saisie, ni rien qui désigne l'usager. Le lien contient la position du mouillage souhaité, comme le bouton « Copier ».
 
@@ -1119,7 +1121,7 @@ Lien vers la Première demande — voir §4.8.
 const DN_PREREMPLISSAGE = {
   base: 'https://demarche.numerique.gouv.fr/commencer/',
   demarche: '',   // nom de la démarche 152356 dans l'adresse — vide : bouton caché
-  champs: { gps:'', departement:'', commune:'', lieuDit:'', natura:'', naturaSite:'', rayon:'', natureFond:'' },
+  champs: { gps:'', departement:'', commune:'', lieuDit:'', natura:'', naturaSite:'', rayon:'', natureFond:'', herbier50m:'' },
   natureFond: { sable:'Sable ou vase', vase:'Sable ou vase', dur:'Roche' },  // famille Shom → option DN
   communes: { 'Saint-Tropez':['83990','83119'], … }                         // [code postal, INSEE]
 };
@@ -1704,6 +1706,15 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.80 — 17 décembre 2026
+**Lien vers la Première demande : « Oui » prérempli quand un herbier ou du maërl est connu à moins de 50 m**
+- Besoin validé par Nicolas (17/12/2026) : en site Natura 2000, le formulaire demande si le mouillage est sur un herbier ou un fond de maërl, ou à moins de 50 m. La carte peut souvent le savoir (inventaires de l'OFB) mais ne le transmettait pas.
+- Ce qui change : le lien de « Débuter ma demande » porte `Oui` quand l'OFB en connaît un à moins de 50 m. Sinon (rien de connu, service muet), rien n'est envoyé et la question reste vide. Jamais « Non ». L'usager peut corriger la réponse.
+- Inchangé : l'affichage de la carte. Un herbier situé à 30 m préremplit « Oui » sans ajouter de point de vigilance, calculé au point exact.
+- Technique : `herbierOuMaerlProche` (deux requêtes de plus vers l'OFB, en parallèle des autres, même délai maximal), clé `herbier50m` de `DN_PREREMPLISSAGE`, relue le 17/12/2026 sur la page publique de préremplissage (options « Oui », « Non », « Je ne sais pas »). Piège de distance du service : `data/SOURCES.md` §4.
+- Conséquence : toutes les valeurs de la couche maërl comptent (rhodolithes, mosaïques, Peyssonnelia), comme au clic depuis la v2.39.
+- Tests : §23.8 de `TESTS_FONCTIONNELS.md`. **Non vérifié** : l'ouverture d'un vrai lien dans DN, qui crée un brouillon.
 
 ### v2.79 — 17 décembre 2026
 **Bandeau orange « habitat sensible » : invitation à déplacer le mouillage**
