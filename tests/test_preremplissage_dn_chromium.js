@@ -196,21 +196,26 @@ const params = href => { liensVus.push(href); const u=new URL(href); const p={};
 
   console.log('--- §23.8 Herbier ou maërl à moins de 50 m : « Oui » ou rien (v2.80) ---');
   const vigilance = p => p.evaluate(()=>[...document.querySelectorAll('#env-block .env-vig-nom')].map(x=>x.textContent).filter(x=>/herbier|maërl/i.test(x)).length);
-  const CAS = [ // libellé, point, OFB simulé, valeur attendue, points de vigilance herbier / maërl attendus
-    ['posidonie au point',                        '43.2678, 6.6228',  {herbiers:'exact'},                'Oui', 1],
-    ['posidonie à moins de 50 m, rien au point',  '43.0320, 6.1700',  {herbiers:'50m'},                  'Oui', 0],
-    ['maërl au point',                            '48.3000, -4.4500', {maerl:'exact'},                   'Oui', 1],
-    ['maërl à moins de 50 m, rien au point',      '48.3006, -4.4500', {maerl:'50m'},                     'Oui', 0],
-    ['rien à moins de 50 m',                      '48.3012, -4.4500', {},                                null,  0],
-    ['herbiers muets, maërl trouvé',              '48.3006, -4.4500', {herbiers:'muet', maerl:'50m'},    'Oui', 0],
-    ['herbiers muets, maërl vide',                '48.3012, -4.4500', {herbiers:'muet'},                 null,  0],
-    ['les deux couches muettes',                  '48.3000, -4.4500', {herbiers:'muet', maerl:'muet'},   null,  0] ];
-  for (const [nom, point, ofb, attendu, nbVig] of CAS) {
-    ({page,pe} = await ouvrir(b, {configure:true, numdep:'29', fond:'NFS', natura:'site', ofb}));   // 29 : pas de règle locale, bouton toujours proposé
+  const CAS = [ // libellé, point, OFB simulé, valeur attendue, points de vigilance herbier / maërl attendus, nature du fond attendue (v2.81 ; Shom : sables sauf mention)
+    ['posidonie au point',                        '43.2678, 6.6228',  {herbiers:'exact'},                'Oui', 1, '["Sable ou vase","Herbier (posidonie, zostère)"]'],
+    ['posidonie à moins de 50 m, rien au point',  '43.0320, 6.1700',  {herbiers:'50m'},                  'Oui', 0, '["Sable ou vase"]'],
+    ['maërl au point',                            '48.3000, -4.4500', {maerl:'exact'},                   'Oui', 1, '["Sable ou vase","Maërl"]'],
+    ['maërl à moins de 50 m, rien au point',      '48.3006, -4.4500', {maerl:'50m'},                     'Oui', 0, '["Sable ou vase"]'],
+    ['rien à moins de 50 m',                      '48.3012, -4.4500', {},                                null,  0, '["Sable ou vase"]'],
+    ['herbiers muets, maërl trouvé',              '48.3006, -4.4500', {herbiers:'muet', maerl:'50m'},    'Oui', 0, '["Sable ou vase"]'],
+    ['herbiers muets, maërl vide',                '48.3012, -4.4500', {herbiers:'muet'},                 null,  0, '["Sable ou vase"]'],
+    ['les deux couches muettes',                  '48.3000, -4.4500', {herbiers:'muet', maerl:'muet'},   null,  0, '["Sable ou vase"]'],
+    ['maërl au point, graviers (essai de Nicolas)','47.76827, -4.00691',{maerl:'exact'},                 'Oui', 1, '["Maërl"]', 'NFSG'],
+    ['maërl au point, Shom sans donnée',          '48.3000, -4.4500', {maerl:'exact'},                   'Oui', 1, '["Maërl"]', null],
+    ['herbier et maërl au point, roche',          '48.3000, -4.4500', {herbiers:'exact', maerl:'exact'}, 'Oui', 2, '["Roche","Herbier (posidonie, zostère)","Maërl"]', 'NFRoche'],
+    ['maërl à moins de 50 m, graviers',           '48.3006, -4.4500', {maerl:'50m'},                     'Oui', 0, undefined, 'NFSG'] ];
+  for (const [nom, point, ofb, attendu, nbVig, fondAttendu, fond='NFS'] of CAS) {
+    ({page,pe} = await ouvrir(b, {configure:true, numdep:'29', fond, natura:'site', ofb}));   // 29 : pas de règle locale, bouton toujours proposé
     await aller(page, point);
     l = await lien(page); q = params(l.href||'https://x/');
     chk(nom+' : '+(attendu ? '« Oui »' : 'valeur absente'), l.visible===true && JSON.stringify(q.p.champ_HERBIER)===(attendu ? '["Oui"]' : undefined) && !q.p['champ_HERBIER[]'], JSON.stringify(q.p.champ_HERBIER));
     chk(nom+' : autres valeurs toujours envoyées, '+nbVig+' point de vigilance herbier / maërl à l\'écran', !!q.p.champ_GPS && (q.p.champ_N2000||[])[0]==='true' && await vigilance(page)===nbVig, String(await vigilance(page)));
+    chk(nom+' : nature du fond '+(fondAttendu||'absente'), JSON.stringify(q.p['champ_FOND[]'])===fondAttendu && !q.p.champ_FOND, JSON.stringify(q.p['champ_FOND[]']));
     if (nom === 'posidonie à moins de 50 m, rien au point') {
       const r50 = page.ofbVues.filter(u=>/DWITHIN/.test(u));
       chk('recherche à 50 m : herbiers et maërl seulement, pas le coralligène', r50.length===2 && !r50.some(u=>/coralligene/.test(u)), r50.length+' requêtes');

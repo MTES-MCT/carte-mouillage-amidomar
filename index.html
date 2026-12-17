@@ -1182,9 +1182,13 @@
       },
       // Famille Shom (voir NATURES_FOND) → option de la liste DN. Arbitrage de
       // Nicolas du 17/11/2026, le même que la passe « contexte » de la base :
-      // graviers → rien ; jamais herbier, maërl ni matte morte (le Shom ne les
-      // voit pas).
+      // graviers → rien. Le Shom ne voit ni herbier, ni maërl : voir fondHabitat.
       natureFond: { sable: 'Sable ou vase', vase: 'Sable ou vase', dur: 'Roche' },
+      // v2.81 (Nicolas, 17/12/2026) : herbier et maërl connus de l'OFB AU POINT
+      // EXACT, ajoutés à la réponse du Shom. À 50 m seulement : rien, cela ne dit
+      // pas le fond sous le mouillage. Jamais la matte morte. Libellés exacts des
+      // options DN, relevés le 17/12/2026 (un libellé inexact est ignoré sans message).
+      fondHabitat: { herbiers: 'Herbier (posidonie, zostère)', maerl: 'Maërl' },
       /* Commune et lieu-dit : connus seulement DANS une zone de mouillage
          autorisée de la carte (Var, Morbihan) — arbitrage de Nicolas du
          19/11/2026, pas de nouvelle source. DN demande le code postal (et le
@@ -3239,7 +3243,7 @@
     function dnActif() {
       return dnConfigure() && !(DN_PREREMPLISSAGE.reserveAuTest && !new URLSearchParams(location.search).has('test'));
     }
-    /* ctx = { lat, lng, dep, natura, fond, zone, herbier50m } tels que reçus au clic ;
+    /* ctx = { lat, lng, dep, natura, fond, zone, habitats, herbier50m } tels que reçus au clic ;
        saisie = lireSaisieEvitage() ou null. Renvoie [[clé, valeur]…], une
        valeur tableau étant envoyée en « clé[]=… » (champ Commune de DN). */
     function valeursDN(ctx, saisie) {
@@ -3257,10 +3261,13 @@
         ajouter(c.naturaSite, ctx.natura.join(', '));
       }
       if (saisie && isFinite(saisie.r)) ajouter(c.rayon, String(Math.round(saisie.r)));
-      if (ctx.fond && ctx.fond.famille) {   // v2.73 : choix multiple côté DN → tableau d'un élément
-        const option = DN_PREREMPLISSAGE.natureFond[ctx.fond.famille];
-        if (option) ajouter(c.natureFond, [option]);
-      }
+      // v2.73 : choix multiple côté DN → tableau. v2.81 : Shom, puis habitats de l'OFB au point.
+      const fonds = [], hab = ctx.habitats || {};
+      if (ctx.fond && ctx.fond.famille) fonds.push(DN_PREREMPLISSAGE.natureFond[ctx.fond.famille]);
+      if (hab.herbiers && hab.herbiers.length) fonds.push(DN_PREREMPLISSAGE.fondHabitat.herbiers);
+      if (hab.maerl) fonds.push(DN_PREREMPLISSAGE.fondHabitat.maerl);
+      const options = fonds.filter(Boolean);
+      if (options.length) ajouter(c.natureFond, options);
       // v2.80 : « Oui » ou rien. Jamais « Non » : l'inventaire de l'OFB n'est pas
       // opposable, et un « Non » à tort ferait sauter la description des incidences.
       if (ctx.herbier50m === true) ajouter(c.herbier50m, 'Oui');
@@ -5656,7 +5663,7 @@
       if (/env-verdict--(non|pro)/.test(verdict)) coordonneesMasquees = true;
       // v2.45 : le point est vérifié, le lien DN peut partir (bouton dans le
       // bloc « à reporter », donc absent quand les coordonnées sont retenues).
-      majBoutonDN({ lat, lng, dep, fond, herbier50m, zone: zoneAOTauPoint(lngLat, zones),
+      majBoutonDN({ lat, lng, dep, fond, habitats, herbier50m, zone: zoneAOTauPoint(lngLat, zones),
                     natura: (natura.length || !echec) ? natura : null });
 
       /* v2.61 : « Non vérifié ici » remonte sous le bandeau (un verdict ne doit

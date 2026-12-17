@@ -550,6 +550,11 @@ Réponses constatées le 17/12/2026 :
 | 48.3006, -4.4500 | rien | maërl |
 | 48.3012, -4.4500 | rien | rien |
 
+**Au point exact, un usage de plus** (v2.81) : herbier ou maërl connu au
+point coche aussi l'option correspondante de « Nature du fond » dans le lien DN,
+que le Shom ne peut pas renseigner. Exemple du 17/12/2026 au 47.76827, -4.00691 :
+Shom « Sables et graviers », OFB « Mosaïque d'habitats avec le maërl ».
+
 **Message Nav&Co** (relu le 18/11, 3 527 secteurs) : titre unique « Zone
 fragile : vigilance mouillage » ; `subtitle` en quatre variantes (posidonie ;
 zostère marine ou naine « en évolution », avec ou sans « espèce protégée ») ;

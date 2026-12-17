@@ -3355,14 +3355,19 @@ OFB simulé, département 29 (pas de règle locale, donc bouton toujours propos�
 1. Deux requêtes `DWITHIN` (herbiers, maërl ; pas le coralligène), rayon `68.4` à 43,032° de latitude.
 2. Fichier livré : `Oui` sur la vraie clé de la question, en valeur simple (pas de `[]`).
 3. « Non » n'apparaît dans aucun des liens construits par le harnais.
+4. *(v2.81)* Nature du fond, tableau `[]` : réponse du Shom, plus l'habitat connu de l'OFB **au point exact**. Sables + posidonie au point → « Sable ou vase » et « Herbier (posidonie, zostère) » ; sables + maërl au point → « Sable ou vase » et « Maërl » ; graviers ou Shom sans donnée + maërl au point → « Maërl » seul ; roche + herbier + maërl → les trois ; habitat à moins de 50 m seulement, ou OFB muet → réponse du Shom seule (rien avec des graviers).
+
+> **Essai de Nicolas dans DN, 17 déc. 2026** (v2.80 publiée, `?test=1`, 47.76827, -4.00691) : Natura 2000 rempli, question herbier / maërl sur « Oui » avec la mention « Donnée remplie automatiquement ». « Nature du fond » vide, d'où la v2.81.
 
 **Exécution du 17 déc. 2026 (v2.80, sur la v2.79)** — `test_preremplissage_dn_chromium.js` 68/68 ; série complète au vert. Les cinq premiers points du tableau ont aussi été rejoués avec le **vrai service de l'OFB** (département simulé) : mêmes valeurs. Deux harnais instables : `test_accessibilite_couches_chromium.js` a dépassé son délai de chargement une fois, puis 22/22 trois fois ; `test_interface_chromium.js` échoue par moments sur 1 à 3 contrôles, **y compris sur la v2.78** : il interroge le vrai service de recherche d'adresses. Réseau coupé, la v2.78 et cette version donnent le même résultat.
 
 **Vérifié sur la version publiée (v2.80)** — 17 déc. 2026, navigateur intégré, `?test=1`, tous services réels : La Bouillabaisse et rade de Brest 48.3000 → `Oui` avec bandeau orange et point de vigilance ; rade de Brest 48.3006 → `Oui`, sans point de vigilance ; 48.3012 → valeur absente. 43.0320, 6.1700 : bandeau rouge (Var hors zone), donc pas de bouton — valeur contrôlée au harnais seulement. Aucune erreur JavaScript. Le lien n'a **pas** été ouvert. Aux points où le bouton est proposé, Natura 2000 vaut `false` : l'essai dans DN demande un autre point, en site Natura 2000.
 
+**Exécution du 17 déc. 2026 (v2.81)** — `test_preremplissage_dn_chromium.js` 92/92, série complète au vert.
+
 ### 23.6 Non couvert par le harnais — à vérifier sur DN, une fois les clés relevées
 - Ouvrir un vrai lien sur 152356 (crée un brouillon = écriture DN, avec l'accord de Nicolas) et vérifier champ par champ que chaque valeur arrive : format accepté par le champ formaté « Coordonnées GPS », option « Sable ou vase » / « Roche » existante, commune reconnue, `true` qui ouvre bien le bloc conditionnel Natura.
-- *(v2.80)* Avec `?test=1`, sur un point en site Natura 2000 proche d'un herbier : la question « herbier ou maërl » s'ouvre sur « Oui » et reste modifiable. Crée un brouillon, à ne pas déposer. **Pas encore fait.**
+- *(v2.80)* Avec `?test=1`, sur un point en site Natura 2000 proche d'un herbier : la question « herbier ou maërl » s'ouvre sur « Oui » (**fait** par Nicolas le 17/12/2026). *(v2.81)* Au 47.76827, -4.00691, « Nature du fond » s'ouvre sur « Maërl » : **pas encore fait**. Crée un brouillon, à ne pas déposer.
 - **À refaire après toute retouche du formulaire DN** : une clé changée est ignorée sans message.
 - Rendu à 390 px et dans l'iframe d'amidomar.beta.gouv.fr (ouverture du nouvel onglet).
 
