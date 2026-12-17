@@ -3374,6 +3374,8 @@ Fichier livré avec `?test=1` (vraie clé), département 29, zonages simulés au
 
 **Exécution du 17 déc. 2026 (v2.83)** — `test_preremplissage_dn_chromium.js` 100/100 ; reste de la série au vert, sauf deux harnais instables : `test_fond_recherche_chromium.js` (arrêt au §18.3 une fois, puis 29/29 deux fois) et `test_interface_chromium.js` (0 à 2 échecs selon le passage : virgule ambiguë, inversion). Mêmes échecs constatés sur la v2.82 rejouée le même jour. En local avec les **vrais services** : 47.76827, -4.00691 (Glénan) → « Archipel des Glénan ; Archipel de Glenan » ; 48.3012, -4.4500 → Natura `false`, aucun nom. Le point 43.00, 6.40 de la demande est à terre pour la carte : pas de bouton.
 
+**Vérifié sur la version publiée (v2.83)** — 17 déc. 2026, Chromium piloté (Playwright, 1 280 × 900), `?test=1`, services réels : 47.76827, -4.00691 → « Archipel des Glénan ; Archipel de Glenan » ; 48.3012, -4.4500 → Natura `false`, aucun nom. Aucune erreur JavaScript. Lien non ouvert.
+
 ### 23.6 Non couvert par le harnais — à vérifier sur DN, une fois les clés relevées
 - Ouvrir un vrai lien sur 152356 (crée un brouillon = écriture DN, avec l'accord de Nicolas) et vérifier champ par champ que chaque valeur arrive : format accepté par le champ formaté « Coordonnées GPS », option « Sable ou vase » / « Roche » existante, commune reconnue, `true` qui ouvre bien le bloc conditionnel Natura.
 - *(v2.80)* Avec `?test=1`, sur un point en site Natura 2000 proche d'un herbier : la question « herbier ou maërl » s'ouvre sur « Oui » (**fait** par Nicolas le 17/12/2026). *(v2.81)* Au 47.76827, -4.00691, « Nature du fond » s'ouvre sur « Maërl » : **pas encore fait**. Crée un brouillon, à ne pas déposer.
