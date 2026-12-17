@@ -3393,6 +3393,8 @@ Fichier livré avec `?test=1` (vraie clé `champ_Q2hhbXAtNzIxOTE3MQ[]`), répons
 
 **Exécution du 17 déc. 2026 (v2.84)** — `test_preremplissage_dn_chromium.js` 136/136 ; reste de la série au vert, sauf `test_interface_chromium.js`, instable : 0 à 3 échecs selon le passage (virgule ambiguë, inversion), les mêmes sur la v2.83 rejouée le même jour. Options du formulaire relues sur la page publique de préremplissage : les sept libellés attendus, sans « Sable ou vase ». Table identique à celle de la base. En local avec les **vrais services** : 47.76827, -4.00691 (sables et graviers) → « Sable », « Maërl » ; 43.2678, 6.6228 (vases et sables fins) → « Sable », « Vase », « Herbier (posidonie, zostère) » ; 48.3012, -4.4500 (Shom sans donnée) → rien.
 
+**Vérifié sur la version publiée (v2.84)** — 17 déc. 2026, Chromium piloté (Playwright, 1 280 × 900), `?test=1`, services réels : mêmes valeurs qu'en local aux trois points ci-dessus. Aucune erreur JavaScript. Lien non ouvert.
+
 ### 23.6 Non couvert par le harnais — à vérifier sur DN, une fois les clés relevées
 - Ouvrir un vrai lien sur 152356 (crée un brouillon = écriture DN, avec l'accord de Nicolas) et vérifier champ par champ que chaque valeur arrive : format accepté par le champ formaté « Coordonnées GPS », options « Sable » / « Vase » / « Roche » existantes, commune reconnue, `true` qui ouvre bien le bloc conditionnel Natura.
 - *(v2.80)* Avec `?test=1`, sur un point en site Natura 2000 proche d'un herbier : la question « herbier ou maërl » s'ouvre sur « Oui » (**fait** par Nicolas le 17/12/2026). *(v2.81)* Au 47.76827, -4.00691, « Nature du fond » s'ouvre sur « Sable » et « Maërl » *(v2.84)* : **pas encore fait**. Crée un brouillon, à ne pas déposer.
