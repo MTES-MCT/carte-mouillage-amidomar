@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.82 (décembre 2026)  
+**Version:** 2.83 (décembre 2026)  
 **Dernière mise à jour:** 17 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -989,7 +989,7 @@ La **carte fantôme** de détection terre/mer (§4.4) n'est pas concernée : ell
 | Département | un seul département au rattachement (§4.4ter) ; deux à égalité → rien | code, ex. `83` |
 | Commune | point **dans une zone de mouillage autorisée** de la carte (Var, Morbihan) — arbitrage de Nicolas du 19/11/2026 : pas de nouvelle source | `[code postal, code INSEE]` (exigé par DN), table `DN_PREREMPLISSAGE.communes` relevée sur geo.api.gouv.fr le 19/11/2026 (Le Palais, Sauzon et Gâvres retirés en v2.50, avec leurs zones) ; commune absente de la table → rien |
 | Lieu-dit | même condition | `lieu` de la zone, ex. « La Bouillabaisse » |
-| Natura 2000 | API Carto (ou son repli) a répondu : site trouvé → `true` + nom(s) ; vérifié vide → `false`. Service injoignable → **rien** (jamais « non » par défaut) | `true` / `false` ; noms séparés par des virgules |
+| Natura 2000 | API Carto (ou son repli) a répondu : site trouvé → `true` + nom(s) ; vérifié vide → `false`. Service injoignable → **rien** (jamais « non » par défaut) | `true` / `false` ; *(v2.83)* noms dans le champ « Nom du ou des sites Natura 2000 », séparés par « ; » (certains noms contiennent une virgule) |
 | Rayon d'évitage | calcul fait dans la carte (mouillage existant à moins de 100 m **et** longueur + colonne saisies, §4.2) | mètres entiers |
 | Nature du fond | le Shom répond : sables, vases → « Sable ou vase » ; roche, cailloutis → « Roche » ; graviers → rien. *(v2.81)* S'y ajoutent « Herbier (posidonie, zostère) » et « Maërl » quand l'OFB en connaît un **au point exact** (à 50 m seulement : rien, cela ne dit pas le fond sous le mouillage) ; jamais la matte morte. Pour la part du Shom, même règle que la passe « contexte » de la base (arbitrage du 17/11/2026) | libellé exact de l'option DN |
 | Herbier ou maërl à moins de 50 m *(v2.80)* | un herbier ou un fond de maërl est connu de l'OFB à moins de 50 m (une seule des deux couches suffit, même si l'autre est muette) → « Oui ». Rien de connu ou service muet → **rien**, et **jamais « Non »** : l'inventaire n'est pas opposable, et un « Non » à tort ferait sauter la description des incidences (besoin validé par Nicolas le 17/12/2026). Même méthode que la base des AOT | `Oui`, libellé exact de l'option DN (choix simple) |
@@ -1709,6 +1709,15 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.83 — 17 décembre 2026
+**Lien vers la Première demande : nom du ou des sites Natura 2000 prérempli**
+- Besoin validé par Nicolas (17/12/2026) : le formulaire a depuis ce jour un champ « Nom du ou des sites Natura 2000 » (facultatif). La carte connaît ces noms mais l'usager devait les recopier.
+- Ce qui change : le lien de « Débuter ma demande » porte aussi le nom du site. Deux sites sont séparés par « ; », comme dans la base des AOT, et non plus par une virgule : certains noms en contiennent une (« Golfe du Morbihan, côte ouest de Rhuys »).
+- Hors site, ou service muet : aucun nom envoyé. Si un seul des deux zonages (habitats, oiseaux) répond, seuls les noms trouvés partent. L'usager peut corriger.
+- Inchangé : l'affichage de la carte, y compris la ligne à copier « Nom de la zone Natura 2000 », qui garde la virgule entre deux sites.
+- Technique : clé `naturaSite` de `DN_PREREMPLISSAGE`, relue le 17/12/2026 sur la page publique de préremplissage.
+- Tests : §23.9 de `TESTS_FONCTIONNELS.md`.
 
 ### v2.82 — 17 décembre 2026
 **« Mouillages voisins : rayon d'évitage à vérifier » en bas du bandeau, avec un triangle d'attention**

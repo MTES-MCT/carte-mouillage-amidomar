@@ -3332,7 +3332,7 @@ LIMTM simulé (83) et un herbier de posidonie simulé. Dernière exécution : 14
 2. `?vue=existant` : pas de bouton. « Effacer le point » : bouton caché.
 
 ### 23.7 Fichier livré avec `?test=1` *(v2.73)*
-1. Bouton actif ; adresse `/commencer/<identifiant de la démarche en test>` ; cinq champs envoyés (GPS, commune, lieu-dit, Natura 2000, nature du fond), tous avec une vraie clé ; ni département ni nom de site.
+1. Bouton actif ; adresse `/commencer/<identifiant de la démarche en test>` ; six champs envoyés (GPS, commune, lieu-dit, Natura 2000, nom du site *(v2.83)*, nature du fond), tous avec une vraie clé ; pas de département.
 
 > **v2.73 vérifiée sur la version publiée**, navigateur intégré de l'app Claude, 15 déc. 2026, point `43.2678, 6.6228` : sans `?test=1`, bouton « Débuter ma demande » visible, grisé, sans lien, note « Bientôt disponible… » ; avec `?test=1`, bouton actif, adresse `/commencer/<identifiant>` et cinq champs (GPS, commune 83990 / 83119, lieu-dit « La Bouillabaisse », Natura `false`, nature du fond `[]=Sable ou vase`). Aucune erreur JavaScript. Le lien n'a **pas** été ouvert (il créerait un brouillon de dossier) : formulaire réellement prérempli non vérifié. Série complète rejouée avant publication : au vert (le harnais §18, instable, repassé à la relance).
 
@@ -3367,9 +3367,17 @@ OFB simulé, département 29 (pas de règle locale, donc bouton toujours propos�
 
 **Vérifié sur la version publiée (v2.81)** — 17 déc. 2026, navigateur intégré, `?test=1`, services réels : 47.76827, -4.00691 → Natura `true`, herbier `Oui`, nature du fond « Maërl » ; 48.3006, -4.4500 (maërl à moins de 50 m seulement) → `Oui`, pas de nature du fond ; 43.2678, 6.6228 → `Oui`, « Sable ou vase » et « Herbier (posidonie, zostère) ». Aucune erreur JavaScript. Lien non ouvert.
 
+### 23.9 Nom du ou des sites Natura 2000 *(v2.83)*
+Fichier livré avec `?test=1` (vraie clé), département 29, zonages simulés au 43.00, 6.40 :
+1. Un site → son nom. Deux sites, dont un nom avec une virgule → `Golfe du Morbihan, côte ouest de Rhuys ; Golfe du Morbihan`.
+2. Hors site, ou service muet : aucun nom dans le lien, bouton toujours utilisable.
+
+**Exécution du 17 déc. 2026 (v2.83)** — `test_preremplissage_dn_chromium.js` 100/100 ; reste de la série au vert, sauf deux harnais instables : `test_fond_recherche_chromium.js` (arrêt au §18.3 une fois, puis 29/29 deux fois) et `test_interface_chromium.js` (0 à 2 échecs selon le passage : virgule ambiguë, inversion). Mêmes échecs constatés sur la v2.82 rejouée le même jour. En local avec les **vrais services** : 47.76827, -4.00691 (Glénan) → « Archipel des Glénan ; Archipel de Glenan » ; 48.3012, -4.4500 → Natura `false`, aucun nom. Le point 43.00, 6.40 de la demande est à terre pour la carte : pas de bouton.
+
 ### 23.6 Non couvert par le harnais — à vérifier sur DN, une fois les clés relevées
 - Ouvrir un vrai lien sur 152356 (crée un brouillon = écriture DN, avec l'accord de Nicolas) et vérifier champ par champ que chaque valeur arrive : format accepté par le champ formaté « Coordonnées GPS », option « Sable ou vase » / « Roche » existante, commune reconnue, `true` qui ouvre bien le bloc conditionnel Natura.
 - *(v2.80)* Avec `?test=1`, sur un point en site Natura 2000 proche d'un herbier : la question « herbier ou maërl » s'ouvre sur « Oui » (**fait** par Nicolas le 17/12/2026). *(v2.81)* Au 47.76827, -4.00691, « Nature du fond » s'ouvre sur « Maërl » : **pas encore fait**. Crée un brouillon, à ne pas déposer.
+- *(v2.83)* Avec `?test=1`, sur un point en site Natura 2000 (47.76827, -4.00691) : « Nom du ou des sites Natura 2000 » s'ouvre rempli. **Pas encore fait** (crée un brouillon, à ne pas déposer).
 - **À refaire après toute retouche du formulaire DN** : une clé changée est ignorée sans message.
 - Rendu à 390 px et dans l'iframe d'amidomar.beta.gouv.fr (ouverture du nouvel onglet).
 

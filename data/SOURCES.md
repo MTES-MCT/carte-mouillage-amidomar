@@ -180,6 +180,11 @@ sur 4, et une réponse à 10 s a été observée sur `znieff2`.
 > chaque clic. **Ne pas les réintroduire** — les noms corrects sont
 > `natura-habitat` et `natura-oiseaux`.
 
+> **Un nom de site peut contenir une virgule, et un point peut être dans deux
+> sites** (constaté le 17/12/2026) : « Golfe du Morbihan, côte ouest de Rhuys »
+> (47.58, -2.85) ; « Rade d'Hyères » et « Iles d'Hyères » (43.00, 6.40).
+> Séparer les noms par « ; » dès qu'ils partent vers un formulaire ou une base.
+
 > **L'API Carto ne renvoie pas les ZNIEFF en mer.** C'est la raison du repli
 > WFS marin, pas une optimisation : sans `patrinat_znieff1_mer` et
 > `patrinat_znieff2_mer`, une ZNIEFF marine n'est jamais signalée.

@@ -27,7 +27,7 @@ function htmlConfigure() {
   return h;
 }
 
-/* o = { configure, numdep, fond (code Shom ou null), natura ('site' | 'vide' | 'panne'), query,
+/* o = { configure, numdep, fond (code Shom ou null), natura ('site' | 'deux' | 'vide' | 'panne'), query,
    ofb (v2.80) : { herbiers, maerl } → 'exact' (trouvé au point, donc aussi à 50 m) | '50m' (à 50 m seulement)
    | 'muet' (service coupé) ; absent = rien. Les requêtes reçues sont rangées dans page.ofbVues. */
 async function ouvrir(b, o) {
@@ -49,6 +49,10 @@ async function ouvrir(b, o) {
         body: FC(o.fond ? [{type:'Feature',properties:{typelem:o.fond}}] : [])});
     if (u.includes('apicarto.ign.fr/api/nature/')) {
       if (o.natura === 'panne') return route.abort();
+      // v2.83 : 'deux' = un site par zonage (habitats, oiseaux), dont un nom avec une virgule.
+      if (o.natura === 'deux' && /natura-(habitat|oiseaux)/.test(u))
+        return route.fulfill({status:200,contentType:'application/json',
+          body: FC([{type:'Feature',properties:{sitename: u.includes('natura-habitat') ? 'Golfe du Morbihan, côte ouest de Rhuys' : 'Golfe du Morbihan'}}])});
       const site = o.natura === 'site' && u.includes('natura-habitat');
       return route.fulfill({status:200,contentType:'application/json',
         body: FC(site ? [{type:'Feature',properties:{sitename:'Site de test'}}] : [])});
@@ -191,7 +195,7 @@ const params = href => { liensVus.push(href); const u=new URL(href); const p={};
   chk('bouton visible et actif avec « ?test=1 »', l.visible===true && await page.evaluate(()=>!document.getElementById('dn-commencer').hasAttribute('aria-disabled')));
   chk('adresse de la démarche en test', q.chemin==='/commencer/ad6910fa-75ca-4a1b-a1b7-d0c6b65ea73a', q.chemin);
   const cles = Object.keys(q.p).sort();
-  chk('cinq champs envoyés : GPS, commune, lieu-dit, Natura 2000, nature du fond ; ni département ni nom de site', cles.length===5 && cles.every(k=>/^champ_Q2hhbXAt[A-Za-z0-9]+(\[\])?$/.test(k)), cles.join(' '));
+  chk('six champs envoyés : GPS, commune, lieu-dit, Natura 2000, nom du site (v2.83), nature du fond ; pas de département', cles.length===6 && cles.every(k=>/^champ_Q2hhbXAt[A-Za-z0-9]+(\[\])?$/.test(k)), cles.join(' '));
   chk('aucune pageerror', pe.length===0, pe.slice(0,2).join(' / ')); await page.close();
 
   console.log('--- §23.8 Herbier ou maërl à moins de 50 m : « Oui » ou rien (v2.80) ---');
@@ -229,6 +233,18 @@ const params = href => { liensVus.push(href); const u=new URL(href); const p={};
   chk('fichier livré : « Oui » sur la vraie clé de la question', JSON.stringify(q.p.champ_Q2hhbXAtNzIxOTMxNQ)==='["Oui"]', JSON.stringify(q.p.champ_Q2hhbXAtNzIxOTMxNQ));
   await page.close();
   chk('« Non » n\'apparaît dans aucun des liens construits', liensVus.length>10 && !liensVus.some(h=>/=non(&|$)/i.test(h)), liensVus.length+' liens');
+
+  console.log('--- §23.9 Nom du ou des sites Natura 2000 : vraie clé, « ; » entre deux sites (v2.83) ---');
+  const SITE = 'champ_Q2hhbXAtNzM1MjY1MA';
+  for (const [nom, natura, attendu] of [ ['un site', 'site', '["Site de test"]'],
+      ['deux sites, un nom avec une virgule', 'deux', '["Golfe du Morbihan, côte ouest de Rhuys ; Golfe du Morbihan"]'],
+      ['hors site', 'vide', undefined], ['service muet', 'panne', undefined] ]) {
+    ({page,pe} = await ouvrir(b, {configure:false, numdep:'29', fond:'NFS', natura, query:'?test=1'}));
+    await aller(page, '43.00, 6.40');
+    l = await lien(page); q = params(l.href||'https://x/');
+    chk(nom+' : '+(attendu||'aucun nom envoyé'), l.visible===true && !!q.p.champ_Q2hhbXAtNjMxNDY4Mg && JSON.stringify(q.p[SITE])===attendu, JSON.stringify(q.p[SITE]));
+    chk(nom+' : aucune pageerror', pe.length===0, pe.slice(0,2).join(' / ')); await page.close();
+  }
 
   console.log('RESULTAT §23 (Chromium) : '+ok+' OK, '+ko+' ECHEC');
   await b.close(); srv.close();

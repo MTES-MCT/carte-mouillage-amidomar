@@ -1182,7 +1182,7 @@
         commune:     'champ_Q2hhbXAtNjgxMzcyOA', // « Commune » (communes) — [code postal, code INSEE]
         lieuDit:     'champ_Q2hhbXAtNjg1ODM4OQ', // « Lieu-dit » (texte)
         natura:      'champ_Q2hhbXAtNjMxNDc3NQ', // « …en zone Natura 2000 ? » (oui/non) — true / false
-        naturaSite:  '',          // nom du ou des sites Natura 2000 — pas de champ au 14/12/2026
+        naturaSite:  'champ_Q2hhbXAtNzM1MjY1MA', // « Nom du ou des sites Natura 2000 » (texte court) — noms séparés par « ; » (v2.83)
         rayon:       'champ_Q2hhbXAtNzIxOTE3Mw', // « Rayon d'évitage » (nombre) — mètres entiers
         natureFond:  'champ_Q2hhbXAtNzIxOTE3MQ', // « Nature du fond » (choix multiple) — tableau de libellés exacts
         herbier50m:  'champ_Q2hhbXAtNzIxOTMxNQ'  // « …sur un herbier ou un fond de maërl, ou à moins de 50 m ? » (choix simple) — « Oui » ou rien, jamais « Non » (v2.80)
@@ -3265,7 +3265,8 @@
       ajouter(c.lieuDit, pz.lieu || '');
       if (ctx.natura) {                                                  // null : service muet
         ajouter(c.natura, ctx.natura.length ? 'true' : 'false');
-        ajouter(c.naturaSite, ctx.natura.join(', '));
+        // v2.83 : « ; » comme dans la base — certains noms contiennent une virgule.
+        ajouter(c.naturaSite, ctx.natura.join(' ; '));
       }
       if (saisie && isFinite(saisie.r)) ajouter(c.rayon, String(Math.round(saisie.r)));
       // v2.73 : choix multiple côté DN → tableau. v2.81 : Shom, puis habitats de l'OFB au point.
