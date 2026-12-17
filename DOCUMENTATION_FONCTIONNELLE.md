@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.78 (décembre 2026)  
+**Version:** 2.79 (décembre 2026)  
 **Dernière mise à jour:** 15 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -197,6 +197,19 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 
 #### C5 — Autre point sur l'eau : contexte environnemental et valeurs à reporter *(réorganisé en v2.16, repassé en v2.40, quatre sections fixes en v2.61)*
 
+> **v2.79 — bandeau orange « habitat sensible »** (validé par Nicolas le 17/12/2026, après démonstration sur la carte en ligne). **Ce bloc complète le bloc v2.78 ci-dessous.** Besoin exprimé par Nicolas : quand le point tombe sur un herbier ou du maërl, le pétitionnaire doit être **invité à déplacer son mouillage hors de l'habitat sensible** — invité, pas contraint, car ce n'est pas interdit.
+>
+> 1. **Quand** : le point touche un herbier (posidonie, zostères), un banc de maërl ou du coralligène des inventaires de l'OFB (les mêmes que la ligne « Zone sensible », §4.4), **et** le bandeau serait vert ou neutre. Un bandeau rouge ou gris (demande impossible), un arrêté de biotope, une parcelle de cultures marines ne changent pas. Si l'inventaire est injoignable, le bandeau reste vert et « Non vérifié ici » le dit.
+> 2. **Bandeau orange `#b34000`**, texte blanc, repère de la carte orange :
+>    - titre « **Habitat sensible : nous vous invitons à déplacer votre mouillage** » ;
+>    - ligne « Cet emplacement est sur *un herbier de posidonie* (ou : *un banc de maërl*, *du coralligène* ; plusieurs habitats sont énumérés). Une ancre ou une chaîne l'abîme durablement, un fond de sable à proximité convient mieux. » ;
+>    - lien « **Afficher les herbiers sur la carte** » (« les bancs de maërl », « le coralligène », « ces habitats ») tant que la couche est décochée : il l'affiche, pour voir où se déplacer ;
+>    - puis, **comme dans le bandeau vert**, les cartouches des mouillages voisins et les paragraphes « Avant votre demande, vérifiez : » et « Pour effectuer votre demande : » (décision de Nicolas : ils restent, la demande n'est pas interdite). Sous un bandeau qui aurait été neutre, la mention des règles locales (« Règles locales non renseignées ici : … ») est gardée à leur place. **Département introuvable** (service muet, point loin des côtes ; ajout demandé par Nicolas le 17/12/2026) : le bandeau orange s'affiche quand même, avec « Règles locales non vérifiées ici : Renseignez-vous auprès de la DDTM avant de faire une demande. » ; sans habitat sensible, toujours pas de bandeau dans ce cas.
+> 3. **Ligne « Zone sensible »** : le conseil (« Voir ce que ça implique ») est déplié d'office.
+> 4. **Rien d'autre ne change** : rubrique du bas complète (bouton « Débuter ma demande », coordonnées), aucune ligne repliée.
+>
+> **Limites dites à Nicolas** : les inventaires de l'OFB sont indicatifs et non opposables (un herbier peut exister hors des zones dessinées, et l'inverse) ; pour la posidonie, espèce protégée, le ton « invitation » est à faire confirmer par la DDTM du Var ; le bandeau fait une dizaine de lignes (environ 280 px sur un téléphone, volet ouvert).
+>
 > **v2.78 — le bandeau dit la réponse, puis où aller** (validé par Nicolas le 16/12/2026, après plusieurs démonstrations sur la carte en ligne). **Ce bloc fait foi là où il contredit les blocs v2.76, v2.62 et v2.61 ci-dessous, ainsi que « Coordonnées retenues par une règle locale » (§ v2.33).** Principe de lecture donné par Nicolas : l'usager lit **d'abord le bloc de couleur**, qui est la réponse principale. En rouge, tout ce qui est dessous est facultatif, sauf les zones autorisées quand il y en a. En vert, il doit repérer les points d'attention secondaires (zone sensible, mouillages voisins). Le reste : le moins de redites possible.
 >
 > 1. **Bandeau vert.** Titre inchangé « **Demande d'autorisation possible dans cette zone** » (décision de Nicolas du 16/12/2026 : on demande une autorisation, pas un mouillage). Ligne « **Sous réserve de validation de la DDTM.** » (avant : « Sous réserve de places disponibles. »). Puis deux paragraphes de liens soulignés :
@@ -1691,6 +1704,15 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.79 — 17 décembre 2026
+**Bandeau orange « habitat sensible » : invitation à déplacer le mouillage**
+- Demande de Nicolas (17/12/2026) : sur un herbier ou du maërl, il faut absolument inviter le pétitionnaire à déplacer son mouillage hors des habitats sensibles. Constat : le bandeau restait vert, le conseil était deux clics plus bas (lien « Zone sensible », puis « Voir ce que ça implique »).
+- Ce qui change : voir le bloc « v2.79 » du §4.0 C5. Bandeau orange, titre « Habitat sensible : nous vous invitons à déplacer votre mouillage », ligne nommant l'habitat, lien « Afficher les herbiers sur la carte », paragraphes du bandeau vert gardés, conseil de la ligne « Zone sensible » déplié d'office, repère orange.
+- Arbitrages de Nicolas pendant la démonstration : le coralligène est inclus ; le ton est une invitation (ce n'est pas interdit) ; les paragraphes « Pour effectuer votre demande » restent dans le bandeau ; la ligne ne dit pas « Ce n'est pas interdit, mais… ».
+- Alternative écartée : bandeau rouge « demande impossible » — faux, l'inventaire de l'OFB est indicatif et rien n'interdit le dépôt.
+- Complément demandé par Nicolas (17/12/2026) : bandeau orange aussi quand le département n'est pas trouvé. Constaté sur la carte en ligne, en rade de Brest (48.36270, -4.44715, banc de maërl) : le rattachement départemental n'avait pas répondu et aucun bandeau ne s'affichait.
+- Tests : `test_bandeaux_chromium.js` passe à 41 contrôles (onze nouveaux, inventaires OFB simulés) ; quatre harnais qui simulent un herbier adaptés au bandeau orange. Voir `TESTS_FONCTIONNELS.md` §36.
 
 ### v2.78 — 16 décembre 2026
 **Bandeaux de réponse réécrits : la réponse, puis où aller ; coordonnées redonnées pour la poursuite**

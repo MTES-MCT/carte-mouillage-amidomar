@@ -471,6 +471,12 @@
       #env-block .env-zone-texte strong { color:#18753c; }
       #env-block .env-zone-note { margin:12px 0 0; font-size:11px; color:#666; font-style:italic; }
       #env-block .env-verdict--pro { background:#3a3a3a; }
+      /* v2.79 : habitat sensible au point (herbier, maërl, coralligène) — une
+         invitation à déplacer le mouillage, pas un refus : orange, pas rouge. */
+      #env-block .env-verdict--habitat { background:#b34000;
+        --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm-1-7v2h2v-2h-2Zm0-8v6h2V7h-2Z'/%3E%3C/svg%3E"); }
+      #env-block .env-verdict--habitat .env-verdict-habitat-lien { display:block; margin-top:4px; }
+      #env-block .env-verdict--habitat .env-verdict-habitat-lien[hidden] { display:none; }
       #env-block .env-verdict--neutre { background:#f6f6f6; color:#161616; border:1px solid #929292;
         --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm-1-11v6h2v-6h-2Zm0-4v2h2V7h-2Z'/%3E%3C/svg%3E"); }
       /* v2.61 : cartouches du bandeau (zone sensible, mouillages voisins) et
@@ -3485,7 +3491,7 @@
        il ne doit pas marquer un emplacement où la demande est possible).
        Gris tant que la réponse n'est pas connue. */
     const REPERE_GRIS = '#6a6a6a';
-    const REPERE_COULEURS = { ok:'#18753c', non:'#ce0500', pro:'#3a3a3a' };
+    const REPERE_COULEURS = { ok:'#18753c', non:'#ce0500', pro:'#3a3a3a', habitat:'#b34000' };   // v2.79 : orange sur un habitat sensible
     function teinterRepere() {
       if (!marker) return;
       const v = envBlock.querySelector('.env-verdict');
@@ -4384,6 +4390,21 @@
        sont masqués dans la barre réduite. `opts.sensible` : la ligne « Zone
        sensible » a quelque chose à dire ; `opts.poursuite` : les coordonnées
        sont affichées en bas (faux dans le flux « interdiction »). */
+    /* v2.79 : ce que le bandeau orange nomme, à partir des points de vigilance
+       « habitat » (herbiers, maërl, coralligène). null s'il n'y en a pas. */
+    function habitatAuPoint(pointsHabitat) {
+      const ps = (pointsHabitat || []).filter(p => p.inventaire);
+      if (!ps.length) return null;
+      const nommer = p => /maërl/i.test(p.nom) ? 'un banc de maërl' : /coralligène/i.test(p.nom) ? 'du coralligène'
+        : 'un ' + p.nom.charAt(0).toLowerCase() + p.nom.slice(1);
+      const noms = ps.map(nommer);
+      const quoi = noms.length > 1 ? noms.slice(0, -1).join(', ') + ' et ' + noms[noms.length - 1] : noms[0];
+      const couches = [...new Set(ps.flatMap(p => p.couches || []))];
+      const seul = ps.length === 1 || ps.every(p => /herbier/i.test(p.nom));
+      const couche = !seul ? 'ces habitats' : /maërl/i.test(ps[0].nom) ? 'les bancs de maërl'
+        : /coralligène/i.test(ps[0].nom) ? 'le coralligène' : 'les herbiers';
+      return { quoi, couches, couche };
+    }
     function bandeauVerdict(dep, messages, zones, lngLat, interdit, opts) {
       opts = opts || {};
       const saut = (cle, libelle) => `<button type="button" class="env-verdict-saut" data-saut="${cle}">${libelle}</button>`;
@@ -4403,7 +4424,24 @@
         : cas === 'pro' ? para('Pour une nouvelle demande, consultez :', [saut('zones', 'Zones autorisées les plus proches'), alternatives])
         : cas === 'interdit' ? para('Pour une nouvelle demande, consultez :', [alternatives])
         : '';
+      /* v2.79 (validé par Nicolas le 17/12/2026 après démonstration) : sur un
+         herbier, un banc de maërl ou du coralligène (inventaires de l'OFB), le
+         bandeau vert ou neutre devient orange et INVITE à déplacer le
+         mouillage. Ce n'est pas interdit : la demande reste possible, les
+         paragraphes du bandeau vert et le bas du panneau sont gardés. Un
+         bandeau rouge ou gris (demande impossible) n'est pas touché. */
+      const renduHabitat = (classe, titre, texte, cas) => {
+        const h = opts.habitat;
+        return `<div class="env-verdict env-verdict--habitat" data-local="${classe}" role="status"><div>
+           <span class="env-verdict-titre">Habitat sensible : nous vous invitons à déplacer votre mouillage</span>
+           <span class="env-verdict-texte">Cet emplacement est sur ${echapper(h.quoi)}. Une ancre ou une chaîne l’abîme durablement, un fond de sable à proximité convient mieux.</span>` +
+           (h.couches.length ? `<button type="button" class="env-couche-afficher env-verdict-saut env-verdict-habitat-lien" data-couches="${h.couches.join(',')}" hidden>Afficher ${echapper(h.couche)} sur la carte</button>` : '') +
+           (classe === 'neutre' ? `<span class="env-verdict-para">${echapper(titre)}${texte ? ' : ' + echapper(texte) : ''}</span>` : '') +
+           paragraphes(cas) +
+        `</div></div>`;
+      };
       const rendu = (classe, titre, texte, lien, cas) =>
+        (opts.habitat && (classe === 'ok' || classe === 'neutre')) ? renduHabitat(classe, titre, texte, cas) :
         `<div class="env-verdict env-verdict--${classe}" role="status"><div>
            <span class="env-verdict-titre">${echapper(titre)}</span>` +
            (texte ? `<span class="env-verdict-texte">${echapper(texte)}</span>` : '') +
@@ -4420,6 +4458,11 @@
       const local = verdictLocal(dep, messages, zones, lngLat);
       if (interdit && (!local || (local[0] !== 'non' && local[0] !== 'pro')))
         return rendu('non', TITRE_IMPOSSIBLE, interdit.phrase, 'interdit', 'interdit');
+      // v2.79 : département introuvable (service muet, point loin des côtes).
+      // Sans habitat sensible : pas de bandeau, comme avant. Avec : l'invitation à
+      // déplacer le mouillage ne dépend pas du département, le bandeau orange reste.
+      if (!local && opts.habitat) return rendu('neutre', 'Règles locales non vérifiées ici',
+        'Renseignez-vous auprès de la DDTM avant de faire une demande.');
       return local ? rendu(...local) : '';
     }
     function verdictLocal(dep, messages, zones, lngLat) {
@@ -5575,7 +5618,8 @@
 
       // v2.22 : les règles locales passent DEVANT le contexte environnemental.
       const reglesLocales = blocReglesLocales(dep, fiches, zones, lngLat);
-      const verdict = bandeauVerdict(dep, fiches, zones, lngLat, null, { sensible: points.length > 0, poursuite: true });
+      const verdict = bandeauVerdict(dep, fiches, zones, lngLat, null,
+        { sensible: points.length > 0, poursuite: true, habitat: habitatAuPoint(hab.points) });
       // v2.33 : la même règle locale peut retenir les coordonnées.
       masquerCoordonnees(decisionCoordonnees(dep, fiches, zones, lngLat));
       // v2.78 : sous un bandeau rouge ou gris, jamais de « Nouvelle demande »,
@@ -5618,6 +5662,13 @@
         : verdict + nonVerifie +
           '<p class="env-verifie-titre">Ce que la carte a vérifié</p>' + reglesLocales + contexte, 'cartes');
       if (impossible) replierAutres(true);
+      // v2.79 : sous le bandeau orange, le conseil de la ligne « Zone sensible »
+      // est affiché d'office (sans clic sur « Voir ce que ça implique »).
+      if (/env-verdict--habitat/.test(verdict)) {
+        const vig = envBlock.querySelector('.env-vigilance');
+        if (vig) basculerDetail(vig, true);
+      }
+      majLiensCouches();
       majSigneZone();
       majSauts();
       // v2.78 : plus de cartouche « zone sensible » — le lien « Zone sensible »

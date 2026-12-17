@@ -23,13 +23,17 @@ const PORT=8771;
  await new Promise(r=>srv.listen(PORT,r));
  const b=await chromium.launch(); const page=await b.newPage({viewport:{width:1440,height:900}});
  const pe=[]; page.on('pageerror',e=>pe.push(e.message));
- let dep='56';
+ let dep='56', habitat='';   // habitat : '' | 'herbier' | 'maerl' (inventaires OFB simulés, v2.79)
  await page.route('**/*', async route => {
    const u = route.request().url();
    if (u.startsWith('http://127.0.0.1:'+PORT+'/')) return route.continue();
+   if (u.includes('wxs.ofb.fr/geoserver/habitat/wfs'))
+     return route.fulfill({status:200,contentType:'application/json', body:
+       (habitat==='herbier' && u.includes('herbiers_emprise_simple')) ? FC([{type:'Feature',properties:{herbier:'Posidonie',subtitle:'Posidonie : espèce protégée.',url:''}}])
+       : (habitat==='maerl' && u.includes('banc_maerl')) ? FC([{type:'Feature',properties:{legende:'Banc de maërl'}}]) : FC([])});
    if (u.includes('services.data.shom.fr') && u.includes('LIMTM'))
      return route.fulfill({status:200,contentType:'application/json',
-       body: /DWITHIN/.test(decodeURIComponent(u)) ? FC([{type:'Feature',properties:{numdep:dep}}]) : FC([])});
+       body: /DWITHIN/.test(decodeURIComponent(u)) ? FC([{type:'Feature',properties:{numdep:dep}}].filter(()=>dep || u.includes('&count=1&'))) : FC([])});   // dep '' : département introuvable ; la détection terre / mer (count=1) répond toujours
    return route.abort();
  });
  await page.goto('http://127.0.0.1:'+PORT+'/index.html',{waitUntil:'load'});
@@ -144,6 +148,48 @@ const PORT=8771;
  s = await etat();
  chk('83 hors zone (brouillon) : rouge, ligne « Zones autorisées par la DDTM du Var », pas de « Nouvelle demande » sous un bandeau rouge',
    s.classe==='non' && s.noms[0]==='Zones autorisées par la DDTM du Var' && !s.nouvelle && !s.bouton && s.poursuite && !!s.coords, JSON.stringify([s.classe,s.noms[0],s.nouvelle,s.bouton,s.coords]));
+
+ // ---------- orange : habitat sensible (v2.79) ----------
+ const orange = () => page.evaluate(()=>{ const e=document.getElementById('env-block'), v=e.querySelector('.env-verdict');
+   const vis = el => !!el && el.offsetParent !== null; const txt = el => el ? el.textContent.replace(/\s+/g,' ').trim() : '';
+   const l=v.querySelector('.env-verdict-habitat-lien'), m=document.querySelector('.maplibregl-marker');
+   return { classe: v.className, fond: getComputedStyle(v).backgroundColor, titre: txt(v.querySelector('.env-verdict-titre')), ligne: txt(v.querySelector('.env-verdict-texte')),
+     lien: l && vis(l) ? txt(l) : '', couches: l ? l.dataset.couches : '',
+     paras: [...v.querySelectorAll('.env-verdict-para')].map(p=>p.firstChild.textContent.trim()),
+     conseil: vis(e.querySelector('.env-vigilance .env-detail-bloc')), repli: !!e.querySelector('.env-autres-toggle'),
+     bouton: vis(document.getElementById('dn-commencer')), coords: vis(document.getElementById('coords-row')),
+     repere: m ? m.dataset.couleur : '' }; });
+ habitat='herbier'; await aller('47.70703, -3.32736','56');
+ let o = await orange();
+ chk('herbier en zone autorisée : bandeau orange #b34000, titre « Habitat sensible : nous vous invitons à déplacer votre mouillage »',
+   /env-verdict--habitat/.test(o.classe) && o.fond==='rgb(179, 64, 0)' && o.titre==='Habitat sensible : nous vous invitons à déplacer votre mouillage', o.classe+' '+o.fond+' '+o.titre);
+ chk('… ligne « Cet emplacement est sur un herbier de posidonie. Une ancre ou une chaîne l’abîme durablement, un fond de sable à proximité convient mieux. »',
+   o.ligne==='Cet emplacement est sur un herbier de posidonie. Une ancre ou une chaîne l’abîme durablement, un fond de sable à proximité convient mieux.', o.ligne);
+ chk('… lien « Afficher les herbiers sur la carte » (couche décochée)', o.lien==='Afficher les herbiers sur la carte' && o.couches==='posidonie', o.lien+' / '+o.couches);
+ chk('… les deux paragraphes du bandeau vert sont gardés', o.paras.join('|')==='Avant votre demande, vérifiez :|Pour effectuer votre demande :', o.paras.join('|'));
+ chk('… conseil de la ligne « Zone sensible » affiché d\'office ; rien de replié ; bouton et coordonnées gardés ; repère orange',
+   o.conseil && !o.repli && o.bouton && o.coords && o.repere==='#b34000', JSON.stringify(o));
+ await page.click('.env-verdict-habitat-lien'); await page.waitForTimeout(400);
+ chk('… un clic sur le lien coche la couche, le lien disparaît', await page.evaluate(()=>document.getElementById('tg-posidonie').checked && document.querySelector('.env-verdict-habitat-lien').hidden));
+ await page.screenshot({path:'/tmp/amidomar_bandeaux_orange.png'});
+ habitat='maerl'; await aller('47.70703, -3.32736','56');
+ o = await orange();
+ chk('maërl : « Cet emplacement est sur un banc de maërl. », lien « Afficher les bancs de maërl sur la carte »',
+   /^Cet emplacement est sur un banc de maërl\./.test(o.ligne) && o.lien==='Afficher les bancs de maërl sur la carte', o.ligne+' / '+o.lien);
+ habitat='herbier'; await aller('47.6124, -3.2148','56');
+ o = await orange();
+ chk('herbier hors zone : le bandeau reste rouge (demande impossible), repère rouge', /env-verdict--non/.test(o.classe) && o.repere==='#ce0500', o.classe+' '+o.repere);
+ habitat='herbier'; await aller('48.17, -4.42','29');
+ o = await orange();
+ chk('herbier, département sans fiche : bandeau orange, la mention « Règles locales non renseignées ici » est gardée',
+   /env-verdict--habitat/.test(o.classe) && /^Règles locales non renseignées ici/.test(o.paras[0]||''), o.classe+' / '+o.paras.join('|'));
+ // Département introuvable : l'invitation ne dépend pas de lui (v2.79, Nicolas, 17/12/2026)
+ habitat='maerl'; await aller('48.36270, -4.44715','');
+ o = await orange();
+ chk('maërl, département introuvable : bandeau orange quand même, « Règles locales non vérifiées ici »',
+   /env-verdict--habitat/.test(o.classe) && /^Règles locales non vérifiées ici/.test(o.paras[0]||'') && o.repere==='#b34000', o.classe+' / '+o.paras.join('|')+' / '+o.repere);
+ habitat=''; await aller('48.17, -4.42','');
+ chk('département introuvable sans habitat : pas de bandeau, comme avant', await page.evaluate(()=>!document.querySelector('#env-block .env-verdict')));
 
  // ---------- barre réduite ----------
  await page.setViewportSize({width:390,height:800}); await page.waitForTimeout(600);

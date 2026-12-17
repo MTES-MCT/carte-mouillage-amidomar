@@ -109,7 +109,7 @@ const habitat = e => e.points.filter(p => /Herbier|maërl|Coralligène/.test(p.n
     console.log('   points :', e.points.map(p=>p.nom+' ['+p.etiquette+']').join(' | '));
     chk('un seul point d\'habitat (deux polygones identiques → un message)', h.length===1, h.map(p=>p.nom).join(' | '));
     chk('le point nomme l\'habitat : « Herbier de posidonie » [Espèce protégée]', h[0] && h[0].nom==='Herbier de posidonie' && h[0].etiquette==='Espèce protégée', h[0]&&JSON.stringify(h[0]));
-    chk('replié : détail caché, un seul bouton, plus de compteur dans l\'intitulé (v2.76)', e.detailCache===true && e.boutons===1 && e.compte==='', JSON.stringify([e.detailCache,e.boutons,e.compte]));
+    chk('bandeau orange : conseil affiché d\'office (v2.79), un seul bouton, plus de compteur dans l\'intitulé (v2.76)', e.detailCache===false && e.boutons===1 && e.compte==='', JSON.stringify([e.detailCache,e.boutons,e.compte]));
     chk('le détail cite le message OFB tel quel', e.detail.includes('Posidonie : espèce protégée. Pour mouiller j’évite les zones sombres'));
     chk("le détail renvoie à l'arrêté du préfet maritime", e.detail.includes(URL_POSI) && e.detail.includes('n°123/2019'));
     chk("l'avertissement « indicatif » est présent une seule fois", (e.detail.match(/il ne fait pas foi/g)||[]).length===1);

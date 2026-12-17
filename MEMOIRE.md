@@ -116,6 +116,15 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **17/12/2026** — v2.79 : bandeau orange « habitat sensible ». Règle
+  posée par Nicolas : sur un herbier, du maërl ou du coralligène, la carte
+  **invite** à déplacer le mouillage — jamais un ordre ni un refus, car ce
+  n'est pas interdit. Conséquence : la demande reste possible (paragraphes
+  du bandeau, bouton, coordonnées gardés). Il a refusé la tournure « Ce
+  n'est pas interdit, mais… » dans le texte : on dit l'effet (« l'abîme
+  durablement ») et la solution (« un fond de sable à proximité »), sans
+  commenter le droit. À faire confirmer par la DDTM du Var : le ton
+  « invitation » pour la posidonie, espèce protégée.
 - **16/12/2026** — v2.78 : bandeaux de réponse réécrits. **Principe de
   lecture fixé par Nicolas** : l'usager lit d'abord le bloc de couleur, qui
   est la réponse. En rouge, tout le reste est facultatif sauf les zones

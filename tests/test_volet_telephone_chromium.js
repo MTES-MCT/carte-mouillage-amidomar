@@ -60,7 +60,7 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  await aller('43.2678, 6.6228');
  s = await lire();
  chk('réponse : volet en position basse', s.bas && s.etat==='false', JSON.stringify(s));
- chk('position basse : bandeau entier (titre et cartouche), « Effacer le point », poignée', s.bandeau && /Demande d'autorisation possible/.test(s.titre) && s.cartouche && s.effacer && s.poignee);
+ chk('position basse : bandeau entier (titre et cartouche), « Effacer le point », poignée', s.bandeau && /Habitat sensible/.test(s.titre) /* v2.79 : herbier simulé, bandeau orange */ && s.cartouche && s.effacer && s.poignee);
  chk('v2.71 : volet collé au bas et aux deux bords de l\'écran', s.bord===844 && s.gauche===0 && s.droite===390, JSON.stringify(s));
  chk('v2.71 : sources repliées en bouton « i », posé au-dessus du volet', s.sources && !s.sources.ouvert && s.sources.visible && s.sources.largeur < 60 && s.sources.bas <= s.haut, JSON.stringify(s.sources)+' volet '+s.haut);
  chk('position basse : ni sections, ni « Non vérifié ici », ni coordonnées, ni ligne de résumé, ni lien du bandeau', s.sections===0 && !s.nonVerif && !s.report && !s.resume && !s.lien, JSON.stringify(s));

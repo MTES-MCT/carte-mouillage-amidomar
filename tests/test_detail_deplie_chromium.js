@@ -108,7 +108,7 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  await page.locator('#env-block .env-carte--ddtm .env-toggle-bloc').click(); await page.waitForTimeout(300);
  await aller('43.2678, 6.6228');
  s = await etat();
- chk('un nouvel emplacement repart replié', !s.listeZonesVisible && !s.detailVigVisible && await page.evaluate(()=>!document.querySelector('#env-block .env-carte--ouverte')), JSON.stringify(s));
+ chk('un nouvel emplacement repart replié pour les zones ; conseil de l\'habitat ouvert d\'office sous le bandeau orange (v2.79)', !s.listeZonesVisible && s.detailVigVisible && await page.evaluate(()=>!document.querySelector('#env-block .env-carte--ddtm-ok.env-carte--ouverte')), JSON.stringify(s));
 
  console.log('--- §22.6  Téléphone ---');
  await page.setViewportSize({width:390, height:844}); await page.waitForTimeout(1600);

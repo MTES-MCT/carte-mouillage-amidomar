@@ -20,8 +20,7 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
    const u = route.request().url();
    if (u.startsWith('http://127.0.0.1:8762/')) return route.continue();
    if (u.includes('wxs.ofb.fr/geoserver/habitat/wfs'))
-     return route.fulfill({status:200,contentType:'application/json', body: u.includes('herbiers_emprise_simple')
-       ? FC([{type:'Feature',properties:{herbier:'Posidonie',subtitle:'Posidonie : espèce protégée. Pour mouiller j’évite les zones sombres, j’ancre dans les zones sableuses.',url:''}}]) : FC([])});
+     return route.fulfill({status:200,contentType:'application/json', body: FC([])});   // v2.79 : sans herbier, sinon le bandeau est orange (repère orange contrôlé dans test_bandeaux_chromium.js)
    if (u.includes('services.data.shom.fr') && u.includes('LIMTM'))
      return route.fulfill({status:200,contentType:'application/json',
        body: /DWITHIN/.test(decodeURIComponent(u)) ? FC([{type:'Feature',properties:{numdep:'83'}}]) : FC([])});
