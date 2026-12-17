@@ -116,6 +116,9 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **17/12/2026** — v2.82 : l'alerte « mouillages voisins » passe en bas du
+  bandeau, avec un triangle d'attention (demande de Nicolas). Ordre de
+  lecture voulu d'un bandeau : la réponse, les liens, puis l'alerte.
 - **17/12/2026** — v2.80 : « Oui » prérempli à la question herbier / maërl
   du formulaire. Même règle que pour Natura 2000 : ne jamais envoyer un
   « Non » que la carte ne peut pas garantir. Piège : deux sessions

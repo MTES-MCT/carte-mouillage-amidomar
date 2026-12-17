@@ -50,6 +50,7 @@ async function cas(b, avecFond, nom){
   const cart=()=>page.evaluate(()=>{const c=document.querySelector('#env-block .env-verdict .env-verdict-cartouche--collision');return c?{t:c.textContent,rouge:c.classList.contains('env-verdict-cartouche--rouge')}:null;});
   let c0=await cart();
   chk(nom+' : cartouche « rayon d\'évitage à vérifier » dans le bandeau avant la saisie', !!c0 && /rayon d'évitage à vérifier/.test(c0.t) && !c0.rouge, JSON.stringify(c0));
+  chk(nom+' : la mention est en bas du bandeau, avec le triangle d\'attention (v2.82)', await page.evaluate(()=>{const c=document.querySelector('#env-block .env-verdict-cartouche--collision'); const p=getComputedStyle(c,'::before'); return c.parentNode.lastElementChild===c && p.width==='18px' && /url\(/.test(p.maskImage||p.webkitMaskImage||'');}));
   chk(nom+' : badge « À compléter » visible tant que la longueur est vide', await page.evaluate(()=>!document.getElementById('voisins-badge').hidden));
   const cls = await page.evaluate(()=>document.getElementById('proximite-block').className);
   chk(nom+' : bloc orange (jaune-box) tant que la longueur est vide', cls==='jaune-box', cls);
@@ -58,6 +59,7 @@ async function cas(b, avecFond, nom){
   await page.fill('#in-loa','12'); await page.fill('#in-depth','5'); await page.waitForTimeout(300);
   c0=await cart();
   chk(nom+' : cartouche rouge « Risque de collision » après la saisie', !!c0 && /^Risque de collision/.test(c0.t) && c0.rouge, JSON.stringify(c0));
+  chk(nom+' : le risque de collision est au même endroit, même triangle (v2.82)', await page.evaluate(()=>{const c=document.querySelector('#env-block .env-verdict-cartouche--collision'); const p=getComputedStyle(c,'::before'); return c.parentNode.lastElementChild===c && p.width==='18px' && /url\(/.test(p.maskImage||p.webkitMaskImage||'');}));
   chk(nom+' : titre du bandeau inchangé', /Demande d'autorisation possible dans cette zone/.test(await page.evaluate(()=>document.querySelector('#env-block .env-verdict-titre').textContent)));
   await page.fill('#in-loa',''); await page.waitForTimeout(300);
   c0=await cart();

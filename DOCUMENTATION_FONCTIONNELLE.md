@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.81 (décembre 2026)  
+**Version:** 2.82 (décembre 2026)  
 **Dernière mise à jour:** 17 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -197,6 +197,8 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 
 #### C5 — Autre point sur l'eau : contexte environnemental et valeurs à reporter *(réorganisé en v2.16, repassé en v2.40, quatre sections fixes en v2.61)*
 
+> **v2.82 — l'alerte « mouillages voisins » en bas du bandeau** (validé par Nicolas le 17/12/2026, après démonstration sur la carte en ligne). **Ce bloc fait foi sur la place et l'aspect des cartouches des mouillages voisins.** « Mouillages voisins : rayon d'évitage à vérifier » est la **dernière ligne du bandeau**, après les paragraphes de liens, sous un filet fin et précédée d'un **triangle d'attention** (avant : étiquette blanche entre la réponse et « Avant votre demande, vérifiez : »). Même place dans tous les bandeaux : vert, orange, rouge, gris, neutre (texte orange `#b34000` sur le neutre). « **Risque de collision : à lire ci-dessous** », qui la remplace une fois la longueur du navire saisie, prend la même place et le même triangle, et garde son fond rouge cerné de blanc. Volet réduit du téléphone : la mention reste visible, sous la réponse. Le texte et les conditions d'affichage ne changent pas.
+>
 > **v2.79 — bandeau orange « habitat sensible »** (validé par Nicolas le 17/12/2026, après démonstration sur la carte en ligne). **Ce bloc complète le bloc v2.78 ci-dessous.** Besoin exprimé par Nicolas : quand le point tombe sur un herbier ou du maërl, le pétitionnaire doit être **invité à déplacer son mouillage hors de l'habitat sensible** — invité, pas contraint, car ce n'est pas interdit.
 >
 > 1. **Quand** : le point touche un herbier (posidonie, zostères), un banc de maërl ou du coralligène des inventaires de l'OFB (les mêmes que la ligne « Zone sensible », §4.4), **et** le bandeau serait vert ou neutre. Un bandeau rouge ou gris (demande impossible), un arrêté de biotope, une parcelle de cultures marines ne changent pas. Si l'inventaire est injoignable, le bandeau reste vert et « Non vérifié ici » le dit.
@@ -1707,6 +1709,13 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.82 — 17 décembre 2026
+**« Mouillages voisins : rayon d'évitage à vérifier » en bas du bandeau, avec un triangle d'attention**
+- Demande de Nicolas (17/12/2026), validée après démonstration (« Oui, livre »). L'étiquette blanche coupait la lecture entre la réponse et les liens.
+- Ce qui change : voir le bloc « v2.82 » du §4.0 C5. « Risque de collision » suit la même place et le même triangle, sur fond rouge.
+- Alternative écartée : garder l'étiquette blanche en bas, avec le triangle elle ressemble à un bouton.
+- Tests : `test_mouillages_voisins_chromium.js` contrôle la place et le triangle, avant et après la saisie de la longueur.
 
 ### v2.81 — 17 décembre 2026
 **Lien vers la Première demande : herbier et maërl ajoutés à la « Nature du fond »**
