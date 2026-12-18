@@ -116,6 +116,11 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **17/12/2026** — v2.83 : nom du ou des sites Natura 2000 prérempli,
+  « ; » entre deux sites, car certains noms contiennent une virgule (essai
+  de Nicolas conforme aux Glénan). Piège : deux sessions ont travaillé en
+  même temps sur le lien vers le formulaire (v2.84 publiée par l'autre) —
+  `git fetch` juste avant chaque commit, comme prévu.
 - **17/12/2026** — v2.82 : l'alerte « mouillages voisins » passe en bas du
   bandeau, avec un triangle d'attention (demande de Nicolas). Ordre de
   lecture voulu d'un bandeau : la réponse, les liens, puis l'alerte.
