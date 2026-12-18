@@ -453,11 +453,13 @@
       #env-block .env-verdict::before { content:''; width:22px; height:22px; flex-shrink:0; margin-top:1px;
                                         background:currentColor; -webkit-mask:var(--ico) center / contain no-repeat;
                                         mask:var(--ico) center / contain no-repeat; }
-      #env-block .env-verdict-titre { display:block; font-size:15px; font-weight:700; line-height:1.25; }
-      #env-block .env-verdict-texte { display:block; font-size:12.5px; margin-top:2px; }
+      /* v2.85 (validé par Nicolas le 18/12/2026) : même taille de texte et de lien
+         dans tout le bandeau, même espace entre ses paragraphes. */
+      #env-block .env-verdict-titre { display:block; font-size:16px; font-weight:700; line-height:1.3; }
+      #env-block .env-verdict-texte { display:block; font-size:13.5px; line-height:1.5; margin-top:6px; }
       /* v2.41 : lien vers le détail de la règle locale (fiche en brouillon). */
       #env-block .env-verdict-lien { display:inline-block; margin-top:6px; padding:0; border:none; background:none;
-                                     font:inherit; font-size:12.5px; font-weight:700; color:inherit;
+                                     font:inherit; font-size:13.5px; font-weight:700; color:inherit;
                                      text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
       #env-block .env-verdict-lien:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
       #env-block .env-verdict--ok  { background:#18753c; --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm-1-6.4 6.4-6.4-1.4-1.4-5 5-2.6-2.6-1.4 1.4 4 4Z'/%3E%3C/svg%3E"); }
@@ -476,22 +478,27 @@
       #env-block .env-verdict--habitat { background:#b34000;
         --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm-1-7v2h2v-2h-2Zm0-8v6h2V7h-2Z'/%3E%3C/svg%3E"); }
       #env-block .env-verdict--habitat .env-verdict-habitat-lien { display:block; margin-top:4px; }
+      #env-block .env-verdict .env-verdict-habitat-lien.env-couche-afficher { font-size:13.5px; }   /* v2.85 : passe devant « font-size:inherit » plus bas */
       #env-block .env-verdict--habitat .env-verdict-habitat-lien[hidden] { display:none; }
       #env-block .env-verdict--neutre { background:#f6f6f6; color:#161616; border:1px solid #929292;
         --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm-1-11v6h2v-6h-2Zm0-4v2h2V7h-2Z'/%3E%3C/svg%3E"); }
       /* v2.61 : cartouches du bandeau (zone sensible, mouillages voisins) et
          ligne d'état d'une section sans carte. */
-      /* v2.82 (validé par Nicolas le 17/12/2026 après démonstration) : en bas du
-         bandeau, sous un filet, avec un triangle d'attention. Le risque de
-         collision, alerte plus forte, garde son fond rouge cerné de blanc. */
-      #env-block .env-verdict-cartouche { display:flex; align-items:flex-start; gap:8px; margin-top:12px; padding-top:10px;
-        border-top:1px solid rgba(255,255,255,.45); font-size:13.5px; font-weight:700; line-height:1.4; }
+      /* v2.82 : en bas du bandeau, avec un triangle d'attention. v2.85 (Nicolas,
+         18/12/2026) : dans un cartouche blanc, texte et triangle de la couleur du
+         bandeau. Le risque de collision, alerte plus forte, garde son fond rouge
+         cerné de blanc. */
+      #env-block .env-verdict-cartouche { display:flex; align-items:center; gap:8px; margin-top:16px; padding:8px 10px;
+        border-radius:4px; background:#fff; color:#18753c; font-size:13.5px; font-weight:700; line-height:1.4; }
       #env-block .env-verdict-cartouche::before { content:''; flex:0 0 18px; height:18px; background:currentColor;
         --att:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12.87 2.5 22.4 19a1 1 0 0 1-.87 1.5H2.47A1 1 0 0 1 1.6 19l9.53-16.5a1 1 0 0 1 1.74 0ZM11 15.5v2h2v-2h-2Zm0-7v5h2v-5h-2Z'/%3E%3C/svg%3E");
         -webkit-mask:var(--att) center/contain no-repeat; mask:var(--att) center/contain no-repeat; }
-      #env-block .env-verdict--neutre .env-verdict-cartouche { color:#b34000; border-top-color:#929292; }
-      #env-block .env-verdict .env-verdict-cartouche--rouge { padding:6px 8px; border-top:none; border-radius:3px;
-        background:#ce0500; color:#fff; box-shadow:0 0 0 1.5px #fff; }
+      #env-block .env-verdict--non .env-verdict-cartouche { color:#ce0500; }
+      #env-block .env-verdict--pro .env-verdict-cartouche { color:#3a3a3a; }
+      #env-block .env-verdict--info .env-verdict-cartouche { color:#0063cb; }
+      #env-block .env-verdict--habitat .env-verdict-cartouche, #env-block .env-verdict--neutre .env-verdict-cartouche { color:#b34000; }
+      #env-block .env-verdict--neutre .env-verdict-cartouche { box-shadow:0 0 0 1px #929292; }
+      #env-block .env-verdict .env-verdict-cartouche--rouge { background:#ce0500; color:#fff; box-shadow:0 0 0 1.5px #fff; }
       /* v2.65 : pastille de la couche (même dessin que dans le panneau Couches)
          à côté de ce que le volet annonce, et lien qui coche la couche. */
       .env-couche { display:inline-flex; gap:2px; vertical-align:-4px; flex-shrink:0; }
@@ -564,7 +571,7 @@
          paragraphes de liens qui mènent aux lignes du panneau (vert) ou aux
          autres solutions (rouge). En rouge, tout ce qui suit la ligne des zones
          est replié derrière « Autres informations sur cet emplacement ». */
-      #env-block .env-verdict-para { display:block; margin:8px 0 0; font-size:13.5px; line-height:1.55; font-weight:400; }
+      #env-block .env-verdict-para { display:block; margin:14px 0 0; font-size:13.5px; line-height:1.55; font-weight:400; }
       #env-block .env-verdict-saut { display:inline; margin:0; padding:0; border:none; background:none; font:inherit; font-weight:700;
         color:inherit; text-decoration:underline; text-underline-offset:2px; cursor:pointer; white-space:nowrap; }
       #env-block .env-verdict-saut:focus-visible { outline:2px solid #fff; outline-offset:2px; }
@@ -4463,7 +4470,7 @@
       const renduHabitat = (classe, titre, texte, cas) => {
         const h = opts.habitat;
         return `<div class="env-verdict env-verdict--habitat" data-local="${classe}" role="status"><div>
-           <span class="env-verdict-titre">Habitat sensible : nous vous invitons à déplacer votre mouillage</span>
+           <span class="env-verdict-titre">Habitat sensible : il est préférable de déplacer votre mouillage</span>
            <span class="env-verdict-texte">Cet emplacement est sur ${echapper(h.quoi)}. Une ancre ou une chaîne l’abîme durablement, un fond de sable à proximité convient mieux.</span>` +
            (h.couches.length ? `<button type="button" class="env-couche-afficher env-verdict-saut env-verdict-habitat-lien" data-couches="${h.couches.join(',')}" hidden>Afficher ${echapper(h.couche)} sur la carte</button>` : '') +
            (classe === 'neutre' ? `<span class="env-verdict-para">${echapper(titre)}${texte ? ' : ' + echapper(texte) : ''}</span>` : '') +
@@ -5783,6 +5790,12 @@
     // La carte s'ouvre sur son accueil, sans voler le focus. Appel placé ici, après la
     // déclaration de tout ce que la fonction lit (popup, boutons du volet).
     afficherAccueil();
+    /* v2.85 (Nicolas, 18/12/2026) : sur téléphone, toucher la recherche replie
+       l'accueil, qui laissait trop peu de place au champ une fois le clavier ouvert. */
+    wrap.addEventListener('focusin', e => {
+      if (!ECRAN_TELEPHONE.matches || !e.target.matches('.cartefacile-ctrl-search__input')) return;
+      if (popup.classList.contains('accueil') && !popup.classList.contains('reduit')) reduirePopup(true, { focus:false });
+    });
     document.addEventListener('keydown', e => {
       // v2.44 : dans une vue détail, Échap ramène d'abord à la synthèse.
       if (e.key === 'Escape' && popup.classList.contains('visible') && !popup.classList.contains('accueil')) {

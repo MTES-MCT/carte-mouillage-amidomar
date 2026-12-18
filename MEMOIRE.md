@@ -121,6 +121,12 @@
   de Nicolas conforme aux Glénan). Piège : deux sessions ont travaillé en
   même temps sur le lien vers le formulaire (v2.84 publiée par l'autre) —
   `git fetch` juste avant chaque commit, comme prévu.
+- **18/12/2026** — v2.85 : retour de l'essai de Nicolas sur son téléphone.
+  Il veut l'alerte des mouillages voisins dans un cartouche blanc distinct,
+  des espaces réguliers et un traitement homogène des titres et des liens
+  du bandeau. Titre orange en une phrase, sans retour à la ligne forcé.
+  L'émulation ne montre pas le clavier : un repli d'accueil se vérifie sur
+  un vrai téléphone.
 - **17/12/2026** — v2.82 : l'alerte « mouillages voisins » passe en bas du
   bandeau, avec un triangle d'attention (demande de Nicolas). Ordre de
   lecture voulu d'un bandeau : la réponse, les liens, puis l'alerte.

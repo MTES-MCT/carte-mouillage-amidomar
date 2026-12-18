@@ -56,6 +56,11 @@ const FC=f=>JSON.stringify({type:'FeatureCollection',features:f});
  s = await lire();
  chk('accueil réduit : pas de bandeau, la ligne de résumé porte le titre de l\'accueil', s.bas && s.resume && /Bienvenue sur la carte/.test(s.resumeTxt) && s.etat==='false' && s.nom==='Afficher le détail', JSON.stringify(s));
  await page.click('#coords-poignee'); await page.waitForTimeout(300);
+ // v2.85 : toucher la recherche replie l'accueil (place pour le clavier).
+ await page.click('.cartefacile-ctrl-search__input'); await page.waitForTimeout(300);
+ s = await lire();
+ chk('recherche touchée sur l\'accueil : l\'accueil se replie, le champ garde la main (v2.85)', s.accueil && s.bas && await page.evaluate(()=>document.activeElement.classList.contains('cartefacile-ctrl-search__input')), JSON.stringify(s));
+ await page.click('#coords-poignee'); await page.waitForTimeout(300);
  console.log('--- §34.2  Une réponse arrive en position basse ---');
  await aller('43.2678, 6.6228');
  s = await lire();

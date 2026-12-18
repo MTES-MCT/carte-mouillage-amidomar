@@ -161,8 +161,8 @@ const PORT=8771;
      repere: m ? m.dataset.couleur : '' }; });
  habitat='herbier'; await aller('47.70703, -3.32736','56');
  let o = await orange();
- chk('herbier en zone autorisée : bandeau orange #b34000, titre « Habitat sensible : nous vous invitons à déplacer votre mouillage »',
-   /env-verdict--habitat/.test(o.classe) && o.fond==='rgb(179, 64, 0)' && o.titre==='Habitat sensible : nous vous invitons à déplacer votre mouillage', o.classe+' '+o.fond+' '+o.titre);
+ chk('herbier en zone autorisée : bandeau orange #b34000, titre « Habitat sensible : il est préférable de déplacer votre mouillage »',
+   /env-verdict--habitat/.test(o.classe) && o.fond==='rgb(179, 64, 0)' && o.titre==='Habitat sensible : il est préférable de déplacer votre mouillage', o.classe+' '+o.fond+' '+o.titre);
  chk('… ligne « Cet emplacement est sur un herbier de posidonie. Une ancre ou une chaîne l’abîme durablement, un fond de sable à proximité convient mieux. »',
    o.ligne==='Cet emplacement est sur un herbier de posidonie. Une ancre ou une chaîne l’abîme durablement, un fond de sable à proximité convient mieux.', o.ligne);
  chk('… lien « Afficher les herbiers sur la carte » (couche décochée)', o.lien==='Afficher les herbiers sur la carte' && o.couches==='posidonie', o.lien+' / '+o.couches);

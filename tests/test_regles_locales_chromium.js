@@ -60,7 +60,7 @@ let numdep='83', ok=0,ko=0; const chk=(l,c,d)=>{c?ok++:ko++;console.log((c?'OK  
  chk('barre réduite : pas de coordonnées', e.resume==='', e.resume);
  // v2.61 : le panneau porte quatre sections fixes, le paragraphe est plus bas : on l'amène à l'écran en faisant défiler le panneau.
  const rc = await page.evaluate(()=>{const el=document.getElementById('coords-row');el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect();return {h:r.height,bottom:r.bottom,win:innerHeight};});
- chk('coordonnées réellement rendues et atteignables en faisant défiler le panneau (v2.78)', rc.h>0 && rc.bottom<=rc.win, JSON.stringify(rc));
+ chk('coordonnées réellement rendues et atteignables en faisant défiler le panneau (v2.78)', rc.h>0 && rc.bottom<=rc.win+1 /* v2.85 : arrondi du défilement, moins d'un pixel */, JSON.stringify(rc));
  await page.screenshot({path:'/tmp/amidomar_shot_var_hors_zone.png'});
  console.log('--- Var, dans la zone 1 La Bouillabaisse (43.2678, 6.6228) ---');
  e = await aller('43.2678, 6.6228');

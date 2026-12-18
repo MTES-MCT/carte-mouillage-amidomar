@@ -1,6 +1,6 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.84 (décembre 2026)  
+**Version:** 2.85 (décembre 2026)  
 **Dernière mise à jour:** 17 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
@@ -197,13 +197,19 @@ Les variables sont notées `{…}`. Les textes sont reproduits tels qu'affichés
 
 #### C5 — Autre point sur l'eau : contexte environnemental et valeurs à reporter *(réorganisé en v2.16, repassé en v2.40, quatre sections fixes en v2.61)*
 
+> **v2.85 — bandeau harmonisé, alerte en cartouche blanc, accueil replié au toucher de la recherche** (validé par Nicolas le 18/12/2026 après démonstration, retour de son essai sur téléphone). **Ce bloc complète les blocs v2.82 et v2.79.**
+> 1. Titre du bandeau orange : « **Habitat sensible : il est préférable de déplacer votre mouillage** », sur une seule phrase (décision de Nicolas : pas de retour à la ligne forcé).
+> 2. « Mouillages voisins : rayon d'évitage à vérifier » reste la dernière ligne du bandeau, avec le triangle, mais **dans un cartouche blanc** (le filet disparaît) : texte et triangle de la couleur du bandeau (vert `#18753c`, rouge `#ce0500`, orange `#b34000`, gris `#3a3a3a`, bleu `#0063cb` ; orange cerné de gris sur le neutre). « Risque de collision » garde son fond rouge cerné de blanc.
+> 3. Homogénéité du bandeau : titre en 16 px ; texte, phrases d'introduction et **tous les liens** en 13,5 px (le texte et « Afficher les herbiers sur la carte » étaient en 12,5 px) ; 14 px entre les paragraphes, 16 px avant le cartouche.
+> 4. Téléphone : toucher le champ de recherche quand l'accueil est ouvert **replie l'accueil** en position basse (la barre « Bienvenue… ▴ » le rouvre). Avant : l'accueil occupait jusqu'à 60 % de l'écran et, clavier ouvert, laissait trop peu de place au champ et à ses suggestions. Sans effet sur ordinateur, ni quand un point est affiché.
+>
 > **v2.82 — l'alerte « mouillages voisins » en bas du bandeau** (validé par Nicolas le 17/12/2026, après démonstration sur la carte en ligne). **Ce bloc fait foi sur la place et l'aspect des cartouches des mouillages voisins.** « Mouillages voisins : rayon d'évitage à vérifier » est la **dernière ligne du bandeau**, après les paragraphes de liens, sous un filet fin et précédée d'un **triangle d'attention** (avant : étiquette blanche entre la réponse et « Avant votre demande, vérifiez : »). Même place dans tous les bandeaux : vert, orange, rouge, gris, neutre (texte orange `#b34000` sur le neutre). « **Risque de collision : à lire ci-dessous** », qui la remplace une fois la longueur du navire saisie, prend la même place et le même triangle, et garde son fond rouge cerné de blanc. Volet réduit du téléphone : la mention reste visible, sous la réponse. Le texte et les conditions d'affichage ne changent pas.
 >
 > **v2.79 — bandeau orange « habitat sensible »** (validé par Nicolas le 17/12/2026, après démonstration sur la carte en ligne). **Ce bloc complète le bloc v2.78 ci-dessous.** Besoin exprimé par Nicolas : quand le point tombe sur un herbier ou du maërl, le pétitionnaire doit être **invité à déplacer son mouillage hors de l'habitat sensible** — invité, pas contraint, car ce n'est pas interdit.
 >
 > 1. **Quand** : le point touche un herbier (posidonie, zostères), un banc de maërl ou du coralligène des inventaires de l'OFB (les mêmes que la ligne « Zone sensible », §4.4), **et** le bandeau serait vert ou neutre. Un bandeau rouge ou gris (demande impossible), un arrêté de biotope, une parcelle de cultures marines ne changent pas. Si l'inventaire est injoignable, le bandeau reste vert et « Non vérifié ici » le dit.
 > 2. **Bandeau orange `#b34000`**, texte blanc, repère de la carte orange :
->    - titre « **Habitat sensible : nous vous invitons à déplacer votre mouillage** » ;
+>    - titre « **Habitat sensible : il est préférable de déplacer votre mouillage** » *(v2.85 ; avant : « nous vous invitons à déplacer votre mouillage »)* ;
 >    - ligne « Cet emplacement est sur *un herbier de posidonie* (ou : *un banc de maërl*, *du coralligène* ; plusieurs habitats sont énumérés). Une ancre ou une chaîne l'abîme durablement, un fond de sable à proximité convient mieux. » ;
 >    - lien « **Afficher les herbiers sur la carte** » (« les bancs de maërl », « le coralligène », « ces habitats ») tant que la couche est décochée : il l'affiche, pour voir où se déplacer ;
 >    - puis, **comme dans le bandeau vert**, les cartouches des mouillages voisins et les paragraphes « Avant votre demande, vérifiez : » et « Pour effectuer votre demande : » (décision de Nicolas : ils restent, la demande n'est pas interdite). Sous un bandeau qui aurait été neutre, la mention des règles locales (« Règles locales non renseignées ici : … ») est gardée à leur place. **Département introuvable** (service muet, point loin des côtes ; ajout demandé par Nicolas le 17/12/2026) : le bandeau orange s'affiche quand même, avec « Règles locales non vérifiées ici : Renseignez-vous auprès de la DDTM avant de faire une demande. » ; sans habitat sensible, toujours pas de bandeau dans ce cas.
@@ -1720,6 +1726,13 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.85 — 18 décembre 2026
+**Bandeau : nouveau titre orange, alerte en cartouche blanc, texte et liens harmonisés ; téléphone : l'accueil se replie quand on touche la recherche**
+- Retour de Nicolas après essai sur son téléphone (18/12/2026), validé après démonstration (« OUI »).
+- Ce qui change : voir le bloc « v2.85 » du §4.0 C5.
+- Alternative écartée : titre sur deux lignes (« Habitat sensible », puis la phrase) ; Nicolas préfère une seule phrase.
+- Tests : §15 (cartouche blanc), §34.1 point 3 (accueil replié), §36 (titre). Non vérifié : vrai téléphone avec le clavier ouvert.
 
 ### v2.84 — 17 décembre 2026
 **Lien vers la Première demande : « Sable » et « Vase » séparés dans la « Nature du fond »**

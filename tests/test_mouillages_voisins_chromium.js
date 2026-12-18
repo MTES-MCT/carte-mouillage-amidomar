@@ -51,6 +51,7 @@ async function cas(b, avecFond, nom){
   let c0=await cart();
   chk(nom+' : cartouche « rayon d\'évitage à vérifier » dans le bandeau avant la saisie', !!c0 && /rayon d'évitage à vérifier/.test(c0.t) && !c0.rouge, JSON.stringify(c0));
   chk(nom+' : la mention est en bas du bandeau, avec le triangle d\'attention (v2.82)', await page.evaluate(()=>{const c=document.querySelector('#env-block .env-verdict-cartouche--collision'); const p=getComputedStyle(c,'::before'); return c.parentNode.lastElementChild===c && p.width==='18px' && /url\(/.test(p.maskImage||p.webkitMaskImage||'');}));
+  chk(nom+' : la mention est dans un cartouche blanc, texte de la couleur du bandeau (v2.85)', await page.evaluate(()=>{const c=document.querySelector('#env-block .env-verdict-cartouche--collision'); const s=getComputedStyle(c), b=getComputedStyle(c.closest('.env-verdict')); return s.backgroundColor==='rgb(255, 255, 255)' && s.color===b.backgroundColor;}));
   chk(nom+' : badge « À compléter » visible tant que la longueur est vide', await page.evaluate(()=>!document.getElementById('voisins-badge').hidden));
   const cls = await page.evaluate(()=>document.getElementById('proximite-block').className);
   chk(nom+' : bloc orange (jaune-box) tant que la longueur est vide', cls==='jaune-box', cls);
