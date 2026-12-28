@@ -229,6 +229,47 @@ dézoomé.
 > Avant la v2.24, six suffisaient à déclencher à tort « Fond de carte
 > indisponible ».
 
+> **Cause précise des 404 IGN (vérifiée le 28/12/2026 sur la v2.85 en ligne).**
+> Un simple chargement en montre 30, toutes sur `Patrinat_SIC` et
+> `Patrinat_ZPS` (Natura 2000), **aucune sur le fond de carte**. Trois causes :
+> 1. **Niveaux de zoom non servis** (la quasi-totalité). Le GetCapabilities ne
+>    déclare `Patrinat_SIC`, `_ZPS`, `_PNM`, `_APB` et `_ZNIEFF1_MER` que du
+>    **niveau de tuile 6 au niveau 16**. Jusqu'à la v2.85, la carte ne l'indiquait pas à
+>    MapLibre (pas de `minzoom` / `maxzoom`) : il demandait aussi les
+>    niveaux 0 à 5 et 17 à 19. Niveau de tuile = zoom de la carte + 1. Relevé :
+>    0 erreur aux zooms 8 et 12, 48 par vue au zoom 16 (12 par couche × 4).
+> 2. **Hors emprise** : au niveau 6, rangée 24 (Espagne), la couche s'arrête
+>    à la rangée 23.
+> 3. **404 passager gardé en mémoire par le navigateur.** L'IGN envoie
+>    `cache-control: private, max-age=1814400` (**21 jours**) même sur ses
+>    404. La tuile `Patrinat_ZPS` 6/32/22 était en 404 dans le cache du
+>    navigateur de test et en 200 sur le serveur ; même cas pour
+>    `Patrinat_SIC` 16/32221/22549 et 16/32248/22894. Soit 3 tuiles repérées
+>    pour environ 2 200 chargées, dans un seul navigateur. Non reproduit en
+>    360 requêtes directes : fréquence réelle et origine côté IGN inconnues.
+>
+> **Effet visible.** Causes 1 et 2 : aucun aux zooms d'usage, MapLibre agrandit
+> ou réduit le niveau voisin (Natura 2000 bien affiché aux zooms 16,5 et 17 ;
+> absent seulement en arrivant directement au zoom 3,5, échelle de l'Europe).
+> Cause 3 : au niveau 6 (vue France à l'ouverture), **un carré sans zones
+> oiseaux** sur le centre de la France, revenu après rechargement forcé de la
+> tuile ; aux niveaux supérieurs, le niveau du dessous prend le relais. Le
+> clic n'est pas concerné : il interroge d'autres services.
+>
+> **Correctif (v2.86)** : `minzoom:6, maxzoom:16` sur ces cinq sources
+> (`NIVEAUX_PATRINAT` dans `index.html`). Mesuré en l'essayant sur la page
+> publiée, avant livraison. Ouverture : 30 → 5 erreurs (4 en local, sans la
+> tuile de la cause 3) ; golfe du Morbihan au zoom 16,5 :
+> 117 → 1 ; Port-Cros au zoom 16,5 : 116 → 0 ; Bréhat au zoom 18 : 88 → 0.
+> Affichage inchangé au zoom 16,5 dans le golfe et au zoom 4,6. Ne corrige pas
+> la cause 3.
+>
+> **Photo aérienne au large** (`ORTHOIMAGERY.ORTHOPHOTOS`) : au point
+> 6,40 / 43,05 (large d'Hyères), tuiles blanches aux niveaux 13 à 16, puis 404
+> aux niveaux 17 et 18 ; à 5 km au nord de Bréhat, 404 au niveau 18. L'écran
+> est blanc dans les deux cas : limite des prises de vue, pas une panne. Ces
+> 404 ne déclenchent pas « Fond de carte indisponible ».
+
 **Aires marines protégées** : WMS `https://wxs.ofb.fr/geoserver/gestion/ows`,
 couche `ges_omon_amp_ofb_pol_3857_vue`. Affichage seulement, masquée par défaut.
 

@@ -1377,6 +1377,12 @@
       `&LAYER=${couche}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${format}` +
       `&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`;
 
+    /* v2.86 : l'IGN ne sert les couches « Patrinat » que du niveau de tuile 6 au
+       niveau 16 (GetCapabilities relu le 28/12/2026). Sans ces bornes, la carte
+       demandait aussi les niveaux 0 à 5 et 17 à 19 : 404 à chaque fois. Au-delà
+       de 16, MapLibre agrandit le niveau 16, sans rien demander de plus. */
+    const NIVEAUX_PATRINAT = { minzoom: 6, maxzoom: 16 };
+
     const WMS = (base, couches) =>
       `${base}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${couches}` +
       `&STYLES=&FORMAT=image/png&TRANSPARENT=true&SRS=EPSG:3857` +
@@ -1398,25 +1404,25 @@
       { groupe:'Protection de la nature',
         id:'natura_sic', label:'Natura 2000 — habitats (SIC/ZSC)', couleur:'#d4b01c',
         picto:'aplat', statut:'verifie',
-        tiles: WMTS('Patrinat_SIC','image/png'), visible:true,
+        tiles: WMTS('Patrinat_SIC','image/png'), niveaux: NIVEAUX_PATRINAT, visible:true,
         attribution:'© IGN / INPN' },
 
       { groupe:'Protection de la nature',
         id:'natura_zps', label:'Natura 2000 — oiseaux (ZPS)', couleur:'#a7c827',
         picto:'aplat', statut:'verifie',
-        tiles: WMTS('Patrinat_ZPS','image/png'), visible:true,
+        tiles: WMTS('Patrinat_ZPS','image/png'), niveaux: NIVEAUX_PATRINAT, visible:true,
         attribution:'© IGN / INPN' },
 
       { groupe:'Protection de la nature',
         id:'pnm', label:'Parcs naturels marins', couleur:'#53d4d4',
         picto:'aplat', statut:'verifie',
-        tiles: WMTS('Patrinat_PNM','image/png'), visible:true,
+        tiles: WMTS('Patrinat_PNM','image/png'), niveaux: NIVEAUX_PATRINAT, visible:true,
         attribution:'© IGN / INPN' },
 
       { groupe:'Protection de la nature',
         id:'znieff_mer', label:'ZNIEFF marines (type 1)', couleur:'#0179d8',
         picto:'aplat', statut:'verifie',
-        tiles: WMTS('Patrinat_ZNIEFF1_MER','image/png'), visible:false,
+        tiles: WMTS('Patrinat_ZNIEFF1_MER','image/png'), niveaux: NIVEAUX_PATRINAT, visible:false,
         attribution:'© IGN / INPN' },
 
       { groupe:'Protection de la nature',
@@ -1428,7 +1434,7 @@
       { groupe:'Protection de la nature',
         id:'apb', label:'Arrêtés de protection de biotope (APB)', couleur:'#ff8000',
         picto:'aplat', statut:'verifie',
-        tiles: WMTS('Patrinat_APB','image/png'), visible:true,
+        tiles: WMTS('Patrinat_APB','image/png'), niveaux: NIVEAUX_PATRINAT, visible:true,
         attribution:'© IGN / INPN' },
 
       /* v2.39 : les quatre inventaires nationaux de l'OFB (Life intégré Marha)
@@ -3023,7 +3029,8 @@
           const flux = Array.isArray(c.tiles) ? c.tiles : [c.tiles];
           flux.forEach((u, i) => {
             const idSrc = i ? c.id + '-' + i : c.id;
-            map.addSource(idSrc, { type:'raster', tiles:[u], tileSize:256, attribution:c.attribution });
+            map.addSource(idSrc, { type:'raster', tiles:[u], tileSize:256, attribution:c.attribution,
+              ...(c.niveaux || {}) });
             map.addLayer({ id:idSrc+'-layer', type:'raster', source:idSrc,
               layout:{ visibility: c.visible ? 'visible':'none' },
               paint:{ 'raster-opacity':0.7 } });

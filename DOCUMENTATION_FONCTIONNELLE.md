@@ -1,7 +1,7 @@
 # Carte AMIDOMAR — Documentation Fonctionnelle
 
-**Version:** 2.85 (décembre 2026)  
-**Dernière mise à jour:** 17 décembre 2026  
+**Version:** 2.86 (décembre 2026)  
+**Dernière mise à jour:** 28 décembre 2026  
 **URL déploiement:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
 ---
@@ -1099,6 +1099,7 @@ Ces sources n'apparaissent pas dans le panneau « Couches » : elles ne sont jam
 ### État des sources problématiques
 - **Habitats sensibles (OFB)** *(v2.39)* : inventaires indicatifs, non opposables ; la posidonie n'est pas mise en cache par l'OFB (WMS plus lent). Remplacent la couche Ifremer, limitée à l'Occitanie
 - **Parcs naturels marins, Aires marines protégées:** Aucune API d'identification de zone au clic identifiée à ce jour (contrairement à Natura 2000 et ZNIEFF, couverts par l'API Carto IGN — module *nature*, endpoints `natura-habitat`, `natura-oiseaux`, `znieff1`, `znieff2`) — restent affichées/masquables normalement, simplement absentes de la vérification automatique au clic
+- **Niveaux de zoom des calques IGN / INPN** *(v2.86)* : Natura 2000 habitats et oiseaux, parcs naturels marins, ZNIEFF marines et APB ne sont demandés qu'aux niveaux servis par l'IGN (6 à 16) ; au-delà, l'image du niveau 16 est agrandie
 - **APB:** couche WMTS `Patrinat_APB` ajoutée en v1.8, tuiles confirmées ; pas d'identification au clic
 - **Zones de baignade, zones réglementaires:** Aucune source publique interrogeable identifiée — regroupées dans l'entrée « À venir » du panneau (voir ci-dessus)
 - **Zones portuaires** *(v2.58)* : Shom, millésime 07/2021, couverture partielle (voir « Usages de la mer ») ; absence de zone ≠ hors port. Pas de données de secours : en panne, pas de couche ni de fenêtre
@@ -1726,6 +1727,15 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 ---
 
 ## 11. Historique des corrections
+
+### v2.86 — 28 décembre 2026
+**Calques nature de l'IGN : la carte ne demande plus d'images qui n'existent pas**
+- Constat du 28/12/2026 sur la version en ligne : 30 erreurs 404 à l'ouverture, plus de 100 par vue de près. Elles venaient des calques Natura 2000, pas du fond de carte (détail : `data/SOURCES.md` §3).
+- Ce qui change : les cinq calques IGN / INPN sont limités aux niveaux de tuile 6 à 16, les seuls servis. Validé par Nicolas le 28/12/2026 (« Prépare le correctif »).
+- Pour l'usager : affichage identique aux zooms utiles, moins de demandes réseau. Une vraie panne redevient visible dans la console.
+- Alternative écartée : ne rien changer (gêne presque nulle).
+- Reste : 4 erreurs à l'ouverture (images hors de la zone couverte, côté Espagne) ; une erreur passagère de l'IGN peut être gardée 21 jours par le navigateur et laisser un trou sur la vue France.
+- Tests : §37.
 
 ### Dépôt — 28 décembre 2026 (carte inchangée, toujours v2.85)
 - Contrôle des données personnelles, des secrets et des exports avant chaque commit (`.gitleaks.toml` et hook git `pre-commit`), validé par Nicolas. Limites : ni noms, ni adresses postales, ni contenu des images et des fichiers binaires. Détail dans `CLAUDE.md` (règle 2) et `MEMOIRE.md`.

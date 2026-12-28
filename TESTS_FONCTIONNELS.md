@@ -3787,3 +3787,17 @@ Harnais `test_bandeaux_chromium.js` (réseau coupé, département simulé) :
 
 
 **Exécution du 28 déc. 2026 (contrôle avant commit, carte inchangée, v2.85)** — sur un clone temporaire, données fictives : e-mail, téléphone (deux formats), n° de sécurité sociale, IBAN, secret, CSV, Excel et PDF refusés ; adresses de service, téléphone de fiction, Excel autorisé, `data/zmel*.geojson` modifiés et dépôt entier (71 fichiers) acceptés ; un vrai format de téléphone ajouté dans `data/zmel.geojson` reste refusé. Carte : 3 harnais Node, données AOT et 22 harnais navigateur au vert, 0 échec. Contrôle non automatisé dans `tests/` : à rejouer si `.gitleaks.toml` ou le hook change.
+
+---
+
+## 37. Niveaux de zoom demandés à l'IGN *(v2.86)*
+
+Automatisé : `tests/test_niveaux_ign_chromium.js` (faux serveur IGN : images du niveau 6 au niveau 16, 404 ailleurs). *Pourquoi ce test existe* : jusqu'à la v2.85, la carte demandait aussi les niveaux 0 à 5 et 17 à 19, qui n'existent pas (`data/SOURCES.md` §3).
+
+1. Natura 2000 habitats et oiseaux, parcs naturels marins, ZNIEFF marines et APB : bornés aux niveaux 6 à 16.
+2. Ouverture, puis zooms 3,5 / 5 / 8 / 12 / 15 / 16,5 / 18 : aucune demande hors de ces niveaux.
+3. Zooms 16,5 et 18 : les cinq calques restent dessinés (niveau 16 agrandi).
+4. Changement de fond (Aérienne → Simple) : bornes conservées, mêmes résultats.
+5. **À vérifier en réel** : à l'ouverture, les seuls 404 IGN restants sont hors emprise (niveau 6, rangée 24) ; de près, plus aucun 404 de niveau 17 ou plus.
+
+**Exécution du 28 déc. 2026 (v2.86)** — §37 22/22 ; contre-épreuve sur la v2.85 : 8 échecs, comme attendu. Série complète : 27 harnais, tous au vert sauf `test_interface_chromium.js`, instable (aléa connu du géocodeur) : 0 à 3 échecs selon le passage, les mêmes sur la v2.85 rejouée en alternance (3 passages chacune). En local avec les **vraies images de l'IGN**, navigateur intégré : 4 erreurs 404 à l'ouverture (niveau 6, rangée 24), 1 dans le golfe du Morbihan au zoom 16,5 (réponse gardée en mémoire), 0 à Port-Cros, Bréhat et Brest ; Natura 2000 bien affiché de près sur les deux fonds. Playwright 1.65.1 attendait Chromium 1255, absent du poste : tests joués avec le Chromium 1259 déjà installé.
