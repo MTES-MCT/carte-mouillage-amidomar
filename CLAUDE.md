@@ -25,6 +25,7 @@ dans l'autre dépôt (privé) : le signaler à Nicolas et ne rien faire ici.
 ├── DOCUMENTATION_FONCTIONNELLE.md   doc de référence (fait foi = spécifications)
 ├── TESTS_FONCTIONNELS.md            tests à rejouer avant toute livraison
 ├── README.md                        usage / déploiement
+├── .gitleaks.toml                   règles du contrôle avant commit (secrets, données personnelles)
 ├── data/                            GeoJSON / JSON publics + SOURCES.md + donnees_carte_amidomar.xlsx
 ├── vendor/                          maplibre-gl, carte-facile figés (pas de CDN — volontaire)
 └── tests/                           harnais de test (Node, Python, Playwright) + README.md
@@ -99,6 +100,14 @@ doit être validée.
 - Aucune clé, aucun jeton, aucune adresse de service privé dans `index.html`
   ni ailleurs dans le dépôt. Ne jamais demander à Nicolas de coller une clé
   dans le chat.
+- **Contrôle automatique avant commit** (28/12/2026) : le hook git
+  `pre-commit` refuse secrets, e-mails, téléphones, n° de sécurité sociale,
+  IBAN (règles dans `.gitleaks.toml`) et exports / documents (CSV, Excel,
+  PDF…, sauf `data/donnees_carte_amidomar.xlsx`). Il ne voit **ni les noms,
+  ni les adresses postales**, ni le contenu des images et des fichiers
+  binaires (Excel autorisé, `.dbf` des ZMEL) : relire ce qu'on committe
+  reste obligatoire. Ne jamais le contourner (`--no-verify`). Données de
+  test : `@example.com`, `06 39 98 xx xx`.
 
 ### 3. Git / GitHub
 

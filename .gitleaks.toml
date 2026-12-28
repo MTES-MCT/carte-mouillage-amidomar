@@ -1,0 +1,50 @@
+# Carte AMIDOMAR : contrôle lancé avant chaque commit (hook git pre-commit).
+# Règles gitleaks par défaut (secrets) + données personnelles (28/12/2026,
+# d'après https://github.com/betagouv/csplab/pull/3106).
+# Non détectés : noms, adresses postales, contenu des images et des fichiers
+# binaires (Excel, PDF, .dbf…).
+# Faux positif : compléter la liste « allowlists » de la règle concernée,
+# jamais pour une vraie donnée de plaisancier ou d'agent.
+# Ce fichier est PUBLIC : n'y écrire aucune adresse personnelle.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "donnee-personnelle-email"
+description = "Adresse e-mail (données de test : @example.com)"
+regex = '''[\w.%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}'''
+[[rules.allowlists]]
+description = "Exemples et boîtes de service (jamais une adresse nominative)"
+regexes = [
+  '''(?i)@([\w-]+\.)*example\.com$''',
+  '''(?i)^geolittoral@cerema\.fr$''',
+  '''(?i)^sig@ofb\.gouv\.fr$''',
+  '''(?i)^git@github\.com$''',
+  '''(?i)^noreply@anthropic\.com$''',
+]
+
+[[rules]]
+id = "donnee-personnelle-telephone"
+description = "Numéro de téléphone (données de test : 06 39 98 xx xx)"
+regex = '''(?:^|[^\w.+/-])((?:(?:\+|00)33[ .\x{00a0}\x{2009}\x{202f}-]?(?:\(0\)[ .\x{00a0}\x{2009}\x{202f}-]?)?|0)[1-9](?:[ .\x{00a0}\x{2009}\x{202f}-]?\d{2}){4})(?:$|[^\w-])'''
+secretGroup = 1
+[[rules.allowlists]]
+description = "Numéros mobiles réservés à la fiction (Arcep)"
+regexes = ['''^(0|(\+|00)33\D{0,5})6\D?39\D?98(\D?\d{2}){2}$''']
+[[rules.allowlists]]
+description = "Numéro d'arrêté préfectoral des ZMEL, qui a la forme d'un téléphone"
+condition = "AND"
+paths = ['''^data/zmel(-reel)?\.geojson$''']
+regexes = ['''^02 2021 04 09$''']
+
+[[rules]]
+id = "donnee-personnelle-numero-secu"
+description = "Numéro de sécurité sociale"
+regex = '''(?i)(?:^|[^\w.-])([12][ \x{00a0}\x{202f}-]?\d{2}[ \x{00a0}\x{202f}-]?(?:0[1-9]|1[0-2]|[2-9]\d)[ \x{00a0}\x{202f}-]?(?:\d{2}|2[AB])(?:[ \x{00a0}\x{202f}-]?\d{3}){2}[ \x{00a0}\x{202f}-]?\d{2})(?:$|[^\w-])'''
+secretGroup = 1
+
+[[rules]]
+id = "donnee-personnelle-iban"
+description = "IBAN français"
+regex = '''(?i)\bFR\d{2}(?:[ \x{00a0}\x{202f}-]?[0-9A-Z]{4}){5}[ \x{00a0}\x{202f}-]?[0-9A-Z]{3}\b'''

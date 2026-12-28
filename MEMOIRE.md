@@ -116,6 +116,21 @@
 > relève du fonctionnement de la carte va dans la spec ; ce qui relève d'une
 > source va dans `SOURCES.md` ; ici, le reste.
 
+- **28/12/2026** — Contrôle des données personnelles avant chaque commit,
+  validé par Nicolas (idée reprise de la PR 3106 de `betagouv/csplab`, déjà
+  en place côté base) : règles dans `.gitleaks.toml`, refus des exports et
+  documents dans le hook `pre-commit`. Écarté : GitHub Actions, car on pousse
+  directement sur `main` et l'alerte arriverait après la mise en ligne.
+  Limites : ni noms, ni adresses postales, ni contenu des images et des
+  fichiers binaires (Excel, `.dbf`). Pièges : (1) le hook vit dans `.git/`,
+  il n'est pas versionné — à réinstaller sur un nouveau poste ou un nouveau
+  clone ; il est partagé par les worktrees ; (2) une branche antérieure au
+  28/12 n'a pas `.gitleaks.toml` : e-mails, téléphones, n° de sécurité
+  sociale et IBAN n'y sont pas contrôlés tant qu'elle n'a pas repris
+  `main` ; (3) faux positif connu : le numéro d'un arrêté préfectoral a la
+  forme d'un téléphone dans `data/zmel*.geojson`, exception limitée à ce
+  numéro et à ces deux fichiers. L'adresse e-mail du responsable de projet a
+  été retirée de la doc ; elle reste dans l'historique git (Nicolas le sait).
 - **17/12/2026** — v2.83 : nom du ou des sites Natura 2000 prérempli,
   « ; » entre deux sites, car certains noms contiennent une virgule (essai
   de Nicolas conforme aux Glénan). Piège : deux sessions ont travaillé en

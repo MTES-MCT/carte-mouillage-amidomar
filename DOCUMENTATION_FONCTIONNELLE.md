@@ -1727,6 +1727,10 @@ sur le fond. Pour s'en convaincre, interroger le WFS `LIMTM` sur une emprise de
 
 ## 11. Historique des corrections
 
+### Dépôt — 28 décembre 2026 (carte inchangée, toujours v2.85)
+- Contrôle des données personnelles, des secrets et des exports avant chaque commit (`.gitleaks.toml` et hook git `pre-commit`), validé par Nicolas. Limites : ni noms, ni adresses postales, ni contenu des images et des fichiers binaires. Détail dans `CLAUDE.md` (règle 2) et `MEMOIRE.md`.
+- Adresse e-mail retirée du §12.
+
 ### v2.85 — 18 décembre 2026
 **Bandeau : nouveau titre orange, alerte en cartouche blanc, texte et liens harmonisés ; téléphone : l'accueil se replie quand on touche la recherche**
 - Retour de Nicolas après essai sur son téléphone (18/12/2026), validé après démonstration (« OUI »).
@@ -2694,8 +2698,8 @@ Un document dédié, `claude_AMIDOMAR_Spec_Reactions_Clic_v1.md`, décrit désor
 
 **URL en production:** https://mtes-mct.github.io/carte-mouillage-amidomar/
 
-**Responsable projet:** Nicolas Viennot (nviennot@gmail.com)
+**Responsable projet:** Nicolas Viennot
 
 ---
 
-**Dernière mise à jour:** 13 novembre 2026
+**Dernière mise à jour:** 28 décembre 2026
